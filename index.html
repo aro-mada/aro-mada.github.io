@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="mg"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ARO – Miaro ny Trosa, Hofa, Boutique</title>
+<meta name="claude:search" content="Landing page for ARO, a free Malagasy app and website to track debts (trosa), house rent (hofa-trano) and small shop credit, with an AI helper, large-button simple mode and Malagasy, French and English languages. Blue shield logo, mobile-first, similar to a fintech or ledger app homepage.">
+<meta name="description" content="ARO : application et site 100 % gratuits pour suivre vos dettes, loyers et boutique à Madagascar. Malagasy, Français, English.">
+<meta name="theme-color" content="#1A73E8"><meta property="og:title" content="ARO – Miaro ny volanao"><meta property="og:description" content="Miaro ny Trosa, Hofa, Boutique. Maimaim-poana.">
+<meta property="og:type" content="website"><meta property="og:image" content="icon-512.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{--ink:#0B2A5B;--b:#1A73E8;--bg:#F5F8FF;--c:#fff;--t:#14213d;--m:#44546e;--bd:#c5d3ea;--sun:#FFC845;--ok:#137a40;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--b:#7db3ff;--on:#061a3a;--ink:#cfe0ff;--bg:#0c1424;--c:#152239;--t:#eaf0fb;--m:#9aabc7;--bd:#25365a;--ok:#4cc582}}
+:root[data-theme=dark]{--b:#7db3ff;--on:#061a3a;--ink:#cfe0ff;--bg:#0c1424;--c:#152239;--t:#eaf0fb;--m:#9aabc7;--bd:#25365a;--ok:#4cc582}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--t);font:18px/1.6 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;color:var(--ink);line-height:1.1;margin:0}
+.w{max-width:960px;margin:auto;padding:0 18px}
+top-bar,.top{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
+.logo{display:flex;align-items:center;gap:8px;font:800 24px "Bricolage Grotesque",system-ui;color:var(--ink)}.logo svg{width:36px;height:36px}
+select{font:inherit;padding:7px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--c);color:var(--t)}
+.hero{display:grid;gap:26px;padding:22px 0 40px}
+.hero h1{font-size:clamp(34px,8vw,60px);font-weight:800;max-width:14ch}
+.hero p{color:var(--m);max-width:44ch;margin:14px 0 0}
+.btns{display:grid;gap:10px;margin-top:20px}
+a.bt{display:block;text-align:center;text-decoration:none;font-weight:600;padding:15px 18px;border-radius:14px;background:var(--b);color:var(--on)}a:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+a.bt.o{background:transparent;color:var(--b);border:2px solid var(--b)}a.bt.y{background:var(--sun);color:#3a2c00}
+.demo{background:var(--c);border:1px solid var(--bd);border-radius:20px;padding:18px;box-shadow:0 14px 40px rgba(26,115,232,.14)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bar{height:10px;background:var(--bd);border-radius:8px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;width:60%;background:var(--ok);border-radius:8px}
+.tag{font-size:13px;padding:3px 10px;border-radius:20px;background:#fdecea;color:#b3261e}
+.amt{font:800 34px "Bricolage Grotesque",system-ui;color:var(--ink)}
+.mini{display:flex;gap:8px;margin-top:12px}.mini span{flex:1;text-align:center;padding:9px 4px;border-radius:10px;background:var(--bg);font-size:14px;font-weight:600;color:var(--b)}
+section{padding:34px 0;border-top:1px solid var(--bd)}section h2{font-size:30px;margin-bottom:16px}
+.g{display:grid;gap:12px}
+.card{background:var(--c);border:1px solid var(--bd);border-radius:16px;padding:16px}.card h3{font-size:20px;margin-bottom:6px}.card p{margin:0;color:var(--m);font-size:15px}
+.steps{display:flex;gap:8px;flex-wrap:wrap;font-weight:600}.steps span{background:var(--c);border:1px solid var(--bd);border-radius:20px;padding:8px 14px}
+.wall{border:2px dashed var(--bd);border-radius:16px;padding:22px;color:var(--m);text-align:center}
+.bellb{position:relative;background:var(--c);border:1px solid var(--bd);border-radius:10px;padding:7px 10px;font-size:18px;cursor:pointer}#bn{position:absolute;top:-6px;right:-6px;background:#c0392b;color:#fff;border-radius:10px;font-size:11px;padding:0 6px}.nl{background:var(--c);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px}.nl p{margin:0 0 8px;font-size:15px}
+button.bt{border:0;font:inherit;cursor:pointer;width:100%;padding:15px;border-radius:14px;background:var(--b);color:var(--on);font-weight:600}input,textarea{width:100%;font:inherit;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--c);color:var(--t)}form.g input,form.g textarea{margin:0}
+footer{padding:26px 0 40px;color:var(--m);font-size:14px;border-top:1px solid var(--bd)}footer a{color:var(--b)}
+@media(min-width:720px){.hero{grid-template-columns:1.1fr .9fr;align-items:center}.g.three{grid-template-columns:repeat(3,1fr)}.btns{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<div class="w" id="doc" hidden></div>
+<div class="w" id="home">
+<div class="top"><div class="logo"><svg viewBox="0 0 48 48" role="img" aria-label="ARO"><path d="M24 3 42 9v13c0 11-7.5 19-18 23C13.500 41 6 33 6 22V9z" fill="#1A73E8"/><circle cx="24" cy="23" r="8" fill="none" stroke="#fff" stroke-width="5"/></svg>ARO</div>
+<div style="display:flex;gap:8px;align-items:center"><button id="bell" class="bellb" aria-label="Notifications">🔔<span id="bn"></span></button><select id="lg" aria-label="Langue"><option value="mg">Malagasy</option><option value="fr">Français</option><option value="en">English</option></select></div></div>
+<div id="nl" class="nl" hidden></div>
+
+<div class="hero"><div>
+<h1 data-i="h1"></h1><p data-i="sub"></p>
+<div class="btns">
+<a class="bt" href="app.html" data-i="dl"></a>
+<a class="bt o" href="app.html" data-i="web"></a>
+<a class="bt o" href="#modules" data-i="own"></a>
+<a class="bt o" href="#modules" data-i="shop"></a>
+</div></div>
+<div class="demo" aria-hidden="true"><div class="row"><b>Rabe</b><span class="tag" data-i="late"></span></div><div class="amt">150.000 Ar</div><div class="bar"><i></i></div><div class="row" style="color:var(--m);font-size:14px"><span data-i="paid"></span><span>60%</span></div>
+<div class="mini"><span>📞</span><span>WhatsApp</span><span>Mvola</span></div></div></div>
+
+<section id="modules"><h2 data-i="mod"></h2><div class="g three">
+<div class="card"><h3 data-i="m1"></h3><p data-i="m1d"></p></div>
+<div class="card"><h3 data-i="m2"></h3><p data-i="m2d"></p></div>
+<div class="card"><h3 data-i="m3"></h3><p data-i="m3d"></p></div></div></section>
+
+<section><h2 data-i="ai"></h2><div class="card"><p data-i="aid" style="font-size:18px;color:var(--t)"></p></div></section>
+
+<section><h2 data-i="how"></h2><div class="steps"><span data-i="s1"></span><span data-i="s2"></span><span data-i="s3"></span></div><p style="color:var(--m)" data-i="howd"></p></section>
+
+<section><h2 data-i="share"></h2><p data-i="shared" style="color:var(--m);margin-top:0"></p><a class="bt y" href="app.html" data-i="shareb"></a></section>
+
+<section><h2 data-i="wall"></h2><div class="wall" data-i="walld"></div></section>
+
+<section><h2 data-i="inv"></h2><p data-i="invd" style="color:var(--m);margin-top:0"></p><a class="bt o" href="mailto:invest.aro@gmail.com?subject=Investisseur%20ARO" data-i="invb"></a></section>
+
+<footer><p><b>ARO</b> · <span data-i="free"></span></p><p><a href="#politique" data-i="pol"></a> · <a href="#conditions" data-i="cond"></a> · <a href="#apropos" data-i="about"></a></p><p><a href="mailto:fanampiana.aro@gmail.com">fanampiana.aro@gmail.com</a> · <a href="mailto:ekipa.aro@gmail.com">ekipa.aro@gmail.com</a></p><p data-i="age"></p></footer>
+</div>
+<script>
+const D={
+mg:{pol:"Politique de confidentialité",cond:"Conditions",about:"À propos",h1:"Miaro ny Trosa, Hofa, Boutique",sub:"Ny ARO no mitahiry ny trosa, ny hofa-trano ary ny crédit amin'ny boutique-nao, miaraka amin'ny IA mampahatsiahy. Maimaim-poana.",dl:"Mampiasa maimaim-poana",web:"Hampiasa amin'ny Web",own:"Tompon-trano aho",shop:"Mpivarotra aho",late:"Tara",paid:"Efa voaloa",mod:"Zavatra telo ilaina",m1:"Trosa",m1d:"Soraty ny trosa, jereo ny vola sisa, ary alefaso ny rappel amin'ny WhatsApp. Contrat azo soniana ho an'ny trosa lehibe.",m2:"Hofa-trano",m2d:"Ny mpanofa rehetra, ny daty sy ny reçu azo ampiasaina avy hatrany.",m3:"Boutique",m3d:"Produit, stock mihena ho azy, ary ny crédit an'ny mpanjifa.",ai:"Anontanio ny ARO IA",aid:"“Ohatrinona ny trosan'i Rabe?” Tsotra ny fanontaniana, ary ny ARO no mamaly.",how:"Ahoana no hampiasana azy?",s1:"Sokafy ny site",s2:"Ampio amin'ny écran d'accueil",s3:"Hampiasa",howd:"Tsy mila Play Store. Mandeha amin'ny finday, ordinatera ary téléphone touche. Ho avy ny APK: Télécharger, Autoriser, Installer.",share:"Zarao, mahazoa bonus",shared:"Rehefa mizara ny ARO ianao dia mahazo Premium maimaim-poana raha misy olona mampiasa azy.",shareb:"Hizara ny ARO",wall:"Mur des Ambassadeurs",walld:"Ho hita eto ny anaran'ireo namana nizara ny ARO betsaka indrindra.",inv:"Hampiditra vola ao amin'ny ARO?",invd:"Alefaso ny fangatahanao, hiverina izahay ao anatin'ny 48 ora.",invb:"Mamoaka fangatahana",free:"100% maimaim-poana. Tsy mitahiry ny PIN Mvola.",age:"Ho an'ny 18 taona mahery."},
+fr:{pol:"Politique de confidentialité",cond:"Conditions d'utilisation",about:"À propos",h1:"Protégez vos dettes, loyers et boutique",sub:"ARO garde la trace de vos dettes, de vos loyers et du crédit de votre boutique, avec une IA qui vous rappelle les échéances. 100 % gratuit.",dl:"Télécharger gratuit",web:"Utiliser sur le web",own:"Je suis propriétaire",shop:"Je suis commerçant",late:"En retard",paid:"Déjà payé",mod:"Trois outils essentiels",m1:"Dettes",m1d:"Notez les dettes, voyez le reste à payer et envoyez un rappel WhatsApp. Contrat signable pour les grosses dettes.",m2:"Loyers",m2d:"Tous vos locataires, les dates et des reçus prêts à envoyer.",m3:"Boutique",m3d:"Produits, stock qui baisse tout seul, et crédit de vos clients.",ai:"Demandez à ARO IA",aid:"« Combien Rabe me doit-il ? » Posez la question simplement, ARO répond.",how:"Comment l'utiliser ?",s1:"Ouvrez le site",s2:"Ajoutez à l'écran d'accueil",s3:"Utilisez",howd:"Pas besoin de Play Store. Fonctionne sur téléphone, ordinateur et téléphone à touches. L'APK arrive : Télécharger, Autoriser, Installer.",share:"Partagez et gagnez des bonus",shared:"Quand vous partagez ARO, vous gagnez du Premium si des personnes l'utilisent.",shareb:"Partager ARO",wall:"Mur des Ambassadeurs",walld:"Les noms de ceux qui partagent le plus ARO apparaîtront ici.",inv:"Investir dans ARO ?",invd:"Envoyez votre demande, nous répondons sous 48 h.",invb:"Envoyer une demande",free:"100 % gratuit. ARO ne stocke jamais votre PIN Mvola.",age:"Réservé aux 18 ans et plus."},
+en:{pol:"Privacy policy",cond:"Terms of use",about:"About",h1:"Protect your debts, rent and shop",sub:"ARO keeps track of your debts, rent and shop credit, with an AI that reminds you of due dates. 100% free.",dl:"Download free",web:"Use on the web",own:"I'm a landlord",shop:"I'm a shopkeeper",late:"Late",paid:"Already paid",mod:"Three essential tools",m1:"Debts",m1d:"Record debts, see what's left and send a WhatsApp reminder. Signable contract for large debts.",m2:"Rent",m2d:"All your tenants, due dates and receipts ready to send.",m3:"Shop",m3d:"Products, stock that drops by itself, and customer credit.",ai:"Ask ARO AI",aid:"“How much does Rabe owe me?” Ask simply and ARO answers.",how:"How to use it",s1:"Open the site",s2:"Add to home screen",s3:"Use it",howd:"No Play Store needed. Works on phones, computers and keypad phones. The APK is coming: Download, Allow, Install.",share:"Share and earn bonuses",shared:"When you share ARO you earn free Premium when people use it.",shareb:"Share ARO",wall:"Ambassador Wall",walld:"The people who share ARO the most will appear here.",inv:"Invest in ARO?",invd:"Send your request and we reply within 48 hours.",invb:"Send a request",free:"100% free. ARO never stores your Mvola PIN.",age:"For ages 18 and over."}};
+function set(l){document.documentElement.lang=l;document.querySelectorAll("[data-i]").forEach(e=>{e.textContent=D[l][e.dataset.i]});try{localStorage.setItem("arolg",l)}catch(e){}bell()}
+const NEWS=[["2026-12-09","Vaovao: Lalao, Tsena, Kalandrie ary fizarana bonus ao amin'ny ARO!","Nouveau : Jeux, Marché, Calendrier et bonus de partage dans ARO !","New: Games, Market, Calendar and sharing bonuses in ARO!"],["2026-12-01","Mandeha maimaim-poana ny ARO: Trosa, Hofa, Boutique.","ARO est gratuit : Dettes, Loyers, Boutique.","ARO is free: Debts, Rent, Shop."]];
+function bell(){let seen="";try{seen=localStorage.getItem("aronews")||""}catch(e){}const i={mg:1,fr:2,en:3}[document.documentElement.lang]||1;document.getElementById("bn").textContent=NEWS.filter(x=>x[0]>seen).length||"";document.getElementById("nl").innerHTML=NEWS.map(x=>"<p><b>"+x[0]+"</b> "+x[i]+"</p>").join("")}
+document.getElementById("bell").onclick=()=>{const b=document.getElementById("nl");b.hidden=!b.hidden;if(!b.hidden){try{localStorage.setItem("aronews",NEWS[0][0])}catch(e){}document.getElementById("bn").textContent=""}};
+const sel=document.getElementById("lg");let l="mg";try{l=localStorage.getItem("arolg")||"mg"}catch(e){}if(!D[l])l="mg";sel.value=l;const P={mg:{politique:["Politique de confidentialité",["Angona ilainay: numéro, anarana, email, ary ny trosa, hofa-trano ary boutique soratanao.","Tsy alainay mihitsy ny PIN Mvola, Orange na Airtel. Ianao ihany no mampiditra azy amin'ny finday-nao.","Voatahiry ao amin'ny Firebase ny angona, ary ianao ihany no mahita azy.","Tsy amidinay amin'olona ny angonao.","Rehefa mamafa compte ianao dia voafafa tanteraka ao anatin'ny 30 andro."]],conditions:["Conditions d'utilisation",["Ho an'ny olona 18 taona na mihoatra ny ARO.","Tsy azo atao ny mamorona compte sandoka. Fafana ny compte sandoka.","Fitaovana fitanana trosa fotsiny ny ARO. Tsy mandray andraikitra amin'ny fifanarahana eo amin'ny olona roa izy.","Ny contrat sy ny sonia ao amin'ny ARO dia modely tsotra, ka tsara ny mampijery azy amin'ny mpandalina lalàna.","Tsy mitahiry PIN ny ARO."]],apropos:["À propos",["ARO: Miaro ny volanao, miaro ny fifandraisanao.","Namorona azy: ekipa Malagasy telo (PDG, Design, Technique), maimaim-poana ho an'ny rehetra.","Hanampy ny Gasy rehetra hitantana ny volany, na dia tsy mahay mamaky teny aza.","Fifandraisana: fanampiana.aro@gmail.com"]]},fr:{politique:["Politique de confidentialité",["Données collectées : numéro, nom, email, ainsi que les dettes, loyers et produits que vous saisissez.","Nous ne demandons jamais votre PIN Mvola, Orange ou Airtel. Vous le saisissez uniquement sur votre téléphone.","Les données sont stockées dans Firebase et vous seul y avez accès.","Nous ne vendons pas vos données.","Si vous supprimez votre compte, les données sont effacées sous 30 jours."]],conditions:["Conditions d'utilisation",["ARO est réservé aux personnes de 18 ans et plus.","Les faux comptes sont interdits et seront supprimés.","ARO est un simple outil de suivi des dettes. Il n'est pas partie aux accords entre deux personnes.","Les contrats et signatures dans ARO sont des modèles simples ; faites-les vérifier par un juriste avant tout usage officiel.","ARO ne stocke aucun PIN."]],apropos:["À propos",["ARO : protégez votre argent, protégez vos relations.","Créé par une équipe malgache de trois fondateurs (PDG, Design, Technique), gratuit pour tous.","Pour aider chaque Malgache à gérer son argent, même sans savoir lire.","Contact : fanampiana.aro@gmail.com"]]}};
+function route(){const h=location.hash.slice(1),x=(P[sel.value]||P.fr)[h];home.hidden=!!x;doc.hidden=!x;if(x){doc.innerHTML='<p><a href="#">←</a></p><h1 style="font-size:34px;margin-bottom:14px">'+x[0]+'</h1>'+x[1].map(t=>'<p>'+t+'</p>').join('');scrollTo(0,0)}}
+const home=document.getElementById("home"),doc=document.getElementById("doc");
+sel.onchange=()=>{set(sel.value);route()};set(l);route();addEventListener("hashchange",route);
+(()=>{const q=location.search;if(q)document.querySelectorAll('a[href="app.html"]').forEach(a=>a.href="app.html"+q);if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})})();
+</script></body></html>
