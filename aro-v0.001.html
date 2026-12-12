@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="mg"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ARO v0.001</title>
+<style>
+:root{--bg:#0f172a;--card:#1a2540;--in:#0b1220;--bl:#1a73e8;--tx:#f1f5f9;--mu:#94a3b8;--ln:#243457}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px system-ui,sans-serif;padding-bottom:90px}
+header{background:var(--bl);padding:16px;font-size:24px;font-weight:700}
+header small{display:block;font-size:14px;font-weight:400}
+main{padding:14px;max-width:560px;margin:auto}
+h2,h3{margin:6px 0 10px}
+h3{font-size:18px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:16px;margin-bottom:12px}
+input,select,textarea{width:100%;padding:14px;margin:6px 0;background:var(--in);border:1px solid var(--ln);border-radius:14px;color:var(--tx);font:inherit;font-size:16px}
+button{font:inherit;border:0;border-radius:14px;padding:13px;background:var(--bl);color:#fff;font-weight:700;width:100%;margin:4px 0}
+button.o{background:none;border:2px solid var(--bl);color:var(--bl)}
+button.s{width:auto;padding:8px 12px;margin:0 0 0 6px}
+.r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--ln)}
+.mu{color:var(--mu);font-size:14px}
+.row{display:flex;align-items:center;gap:10px;margin:8px 0}
+.row input[type=checkbox]{width:22px;height:22px;margin:0}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);display:flex;border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;text-align:center;padding:8px 2px;font-size:12px;color:var(--mu)}
+nav a.on{color:var(--bl);font-weight:700}
+nav a span{display:block;font-size:22px}
+</style></head>
+<body>
+<header>🛡️ ARO<small id="hs">Miaro ny volanao, miaro ny fifandraisanao</small></header>
+<main id="m"></main><nav id="nav"></nav>
+<script>
+// Soloy ity tsipika ity raha misy URL vaovao ny Worker
+const API="https://aro-api.francisfanirintsoa.workers.dev";
+const FREE=10;
+const PLANS={1:5000,3:12000,12:40000};
+// Laharana fandoavana: soloy ireto amin'ny laharana marina
+const PAY={"MVola":"034 00 000 00","Orange Money":"032 00 000 00","Airtel Money":"033 00 000 00"};
+const COUNTRIES=["Madagascar","France","Comores","Maurice","Canada","other"];
+const K={t:{icon:"💰"},h:{icon:"🏡"},b:{icon:"🛒"}};
+
+const T={
+mg:{
+ app:"Miaro ny volanao, miaro ny fifandraisanao",
+ login:"Miditra", register:"Hamorona kaonty", newAcc:"Hamorona kaonty vaovao", haveAcc:"Efa manana kaonty",
+ name:"Anarana", phone:"Laharana finday (034 12 345 67)", pw:"Teny miafina (6 farafahakeliny)",
+ needInfo:"Laharana 9 isa farafahakeliny, teny miafina 6+.", needName:"Soraty ny anaranao.",
+ sending:"Mandefa...", loading:"Mamandrika...", retry:"Andramo indray",
+ home:"Fandraisana", profile:"Profil", adminPanel:"Panelin'ny admin",
+ welcome:n=>`Tongasoa ato amin'ny ARO, ${n}!`,
+ planFree:"Plan Gratuit", planPremium:"Premium",
+ premiumUntil:d=>`Premium hatramin'ny ${d}`,
+ unpaid:"tsy voaloa", cat_t:"Trosa", cat_h:"Hofa-trano", cat_b:"Boutique",
+ hint_t:"Anaran'ny olona", hint_h:"Trano / mpibahiny", hint_b:"Entana / mpividy",
+ amountPh:"Vola", add:"Hanampy", paid:"✔ Voaloa", notPaid:"Tsy voaloa", del:"🗑", confirmDel:"Fafana ve?",
+ empty:"Mbola tsy misy. Ampio ny voalohany etsy ambony.",
+ limitNote:n=>`Gratuit: hatramin'ny ${n} isa ho an'ny sokajy tsirairay.`,
+ fillNameAmt:"Fenoy ny anarana sy ny vola.", limitReached:"Tapitra ny fetra Gratuit. Mandehana any amin'ny Profil, dia Premium.",
+ balance:"Solde", totalUnpaid:"Tsy voaloa rehetra", totalPaid:"Voaloa rehetra",
+ premium:"Premium", premiumDesc:"Premium: tsy misy fetra isa ny sokajy.",
+ choosePlan:"Safidio ny plan", months:m=>`${m} volana`,
+ payInfo:"Mandoa amin'ny laharana ambany, dia soraty ny référence.",
+ reference:"Référence an'ny transaction", sendReq:"Alefa ny fangatahana",
+ refNeeded:"Soraty ny référence (4 litera farafahakeliny).", reqSent:"Voaray ny fangatahana. Hamarinina avy amin'ny admin.",
+ myReq:"Ny fangatahako", noMyReq:"Tsy misy fangatahana mbola.",
+ settings:"Paramètres", lang:"Fiteny", country:"Firenena", currency:"Vola", notif:"Fampahafantarana",
+ notifHint:"Miseho rehefa misokatra ny app raha misy trosa tsy voaloa.", save:"Tehirizo", saved:"Voatahiry.",
+ remind:a=>`Misy tsy voaloa: ${a}`,
+ pwTitle:"Teny miafina", oldPw:"Teny miafina taloha", newPw:"Teny miafina vaovao", changePw:"Ovaina ny teny miafina", pwChanged:"Voaova ny teny miafina.",
+ aboutTitle:"Momba ny app sy hevitra", aboutPh:"Hevitra, fanazavana, na olana...", send:"Alefa", thanks:"Misaotra!",
+ logout:"Hivoaka", other:"Hafa",
+ status_pending:"Miandry", status_approved:"Nekena", status_rejected:"Nolavina",
+ users:"Mpampiasa", requests:"Fangatahana Premium", approve:"Ekena", reject:"Lavina", noReq:"Tsy misy fangatahana miandry.",
+ feedbackList:"Hevitra avy amin'ny mpampiasa", addAdmin:"Ampio admin", addFounder:"Ampio fondateur", removeRole:"Esory ny sahany", rename:"Ovaina anarana", newName:"Anarana vaovao",
+ founderOnly:"Ny fondateur ihany no afaka manova admin.", phone_lbl:"Laharana",
+ role_founder:"Fondateur", role_admin:"Admin", role_user:"Mpampiasa",
+ err_need_login:"Miditra indray.", err_bad_input:"Diso ny vaovao nampidirina.", err_phone_taken:"Efa misy kaonty amin'io laharana io.",
+ err_bad_login:"Diso ny laharana na ny teny miafina.", err_bad_old:"Diso ny teny miafina taloha.", err_short_pw:"Teny miafina 6 farafahakeliny.",
+ err_limit:"Tapitra ny fetra Gratuit.", err_not_found:"Tsy hita.", err_forbidden:"Tsy ampy ny alalana.",
+ err_server:"Diso ny serveur.", err_network:"Tsy mahatratra ny serveur. Jereo ny internet, dia andramo indray."
+},
+fr:{
+ app:"Protégez votre argent, protégez vos relations",
+ login:"Connexion", register:"Créer un compte", newAcc:"Nouveau compte", haveAcc:"J'ai déjà un compte",
+ name:"Nom", phone:"Numéro (034 12 345 67)", pw:"Mot de passe (6 caractères minimum)",
+ needInfo:"Numéro d'au moins 9 chiffres, mot de passe d'au moins 6 caractères.", needName:"Saisissez votre nom.",
+ sending:"Envoi...", loading:"Chargement...", retry:"Réessayer",
+ home:"Accueil", profile:"Profil", adminPanel:"Espace admin",
+ welcome:n=>`Bienvenue sur ARO, ${n} !`,
+ planFree:"Plan Gratuit", planPremium:"Premium",
+ premiumUntil:d=>`Premium jusqu'au ${d}`,
+ unpaid:"impayé", cat_t:"Dettes", cat_h:"Loyers", cat_b:"Boutique",
+ hint_t:"Nom de la personne", hint_h:"Maison / locataire", hint_b:"Article / acheteur",
+ amountPh:"Montant", add:"Ajouter", paid:"✔ Payé", notPaid:"Non payé", del:"🗑", confirmDel:"Supprimer ?",
+ empty:"Rien pour l'instant. Ajoutez le premier ci-dessus.",
+ limitNote:n=>`Gratuit : ${n} éléments maximum par catégorie.`,
+ fillNameAmt:"Remplissez le nom et le montant.", limitReached:"Limite gratuite atteinte. Allez dans Profil pour Premium.",
+ balance:"Solde", totalUnpaid:"Total impayé", totalPaid:"Total payé",
+ premium:"Premium", premiumDesc:"Premium : aucune limite d'éléments par catégorie.",
+ choosePlan:"Choisissez une offre", months:m=>`${m} mois`,
+ payInfo:"Envoyez le paiement au numéro ci-dessous, puis saisissez la référence.",
+ reference:"Référence de la transaction", sendReq:"Envoyer la demande",
+ refNeeded:"Saisissez la référence (4 caractères minimum).", reqSent:"Demande reçue. Elle sera validée par un admin.",
+ myReq:"Mes demandes", noMyReq:"Aucune demande pour l'instant.",
+ settings:"Paramètres", lang:"Langue", country:"Pays", currency:"Devise", notif:"Notifications",
+ notifHint:"S'affiche à l'ouverture de l'app s'il reste des impayés.", save:"Enregistrer", saved:"Enregistré.",
+ remind:a=>`Montant impayé : ${a}`,
+ pwTitle:"Mot de passe", oldPw:"Ancien mot de passe", newPw:"Nouveau mot de passe", changePw:"Changer le mot de passe", pwChanged:"Mot de passe modifié.",
+ aboutTitle:"À propos et suggestions", aboutPh:"Vos idées, remarques ou problèmes...", send:"Envoyer", thanks:"Merci !",
+ logout:"Se déconnecter", other:"Autre",
+ status_pending:"En attente", status_approved:"Validée", status_rejected:"Refusée",
+ users:"Utilisateurs", requests:"Demandes Premium", approve:"Valider", reject:"Refuser", noReq:"Aucune demande en attente.",
+ feedbackList:"Retours des utilisateurs", addAdmin:"Ajouter admin", addFounder:"Ajouter fondateur", removeRole:"Retirer le rôle", rename:"Modifier le nom", newName:"Nouveau nom",
+ founderOnly:"Seul le fondateur peut gérer les admins.", phone_lbl:"Numéro",
+ role_founder:"Fondateur", role_admin:"Admin", role_user:"Utilisateur",
+ err_need_login:"Reconnectez-vous.", err_bad_input:"Données invalides.", err_phone_taken:"Ce numéro a déjà un compte.",
+ err_bad_login:"Numéro ou mot de passe incorrect.", err_bad_old:"Ancien mot de passe incorrect.", err_short_pw:"Mot de passe : 6 caractères minimum.",
+ err_limit:"Limite gratuite atteinte.", err_not_found:"Introuvable.", err_forbidden:"Accès refusé.",
+ err_server:"Erreur du serveur.", err_network:"Impossible de joindre le serveur. Vérifiez votre connexion."
+},
+en:{
+ app:"Protect your money, protect your relationships",
+ login:"Log in", register:"Create account", newAcc:"New account", haveAcc:"I already have an account",
+ name:"Name", phone:"Phone number (034 12 345 67)", pw:"Password (6 characters minimum)",
+ needInfo:"Phone with at least 9 digits, password of 6+ characters.", needName:"Enter your name.",
+ sending:"Sending...", loading:"Loading...", retry:"Retry",
+ home:"Home", profile:"Profile", adminPanel:"Admin panel",
+ welcome:n=>`Welcome to ARO, ${n}!`,
+ planFree:"Free plan", planPremium:"Premium",
+ premiumUntil:d=>`Premium until ${d}`,
+ unpaid:"unpaid", cat_t:"Debts", cat_h:"Rent", cat_b:"Shop",
+ hint_t:"Person's name", hint_h:"House / tenant", hint_b:"Item / buyer",
+ amountPh:"Amount", add:"Add", paid:"✔ Paid", notPaid:"Not paid", del:"🗑", confirmDel:"Delete?",
+ empty:"Nothing yet. Add the first one above.",
+ limitNote:n=>`Free: up to ${n} items per category.`,
+ fillNameAmt:"Fill in the name and amount.", limitReached:"Free limit reached. Go to Profile for Premium.",
+ balance:"Balance", totalUnpaid:"Total unpaid", totalPaid:"Total paid",
+ premium:"Premium", premiumDesc:"Premium: no item limit per category.",
+ choosePlan:"Choose a plan", months:m=>`${m} month${m>1?"s":""}`,
+ payInfo:"Send the payment to the number below, then enter the reference.",
+ reference:"Transaction reference", sendReq:"Send request",
+ refNeeded:"Enter the reference (4 characters minimum).", reqSent:"Request received. An admin will confirm it.",
+ myReq:"My requests", noMyReq:"No requests yet.",
+ settings:"Settings", lang:"Language", country:"Country", currency:"Currency", notif:"Notifications",
+ notifHint:"Shown when you open the app if anything is unpaid.", save:"Save", saved:"Saved.",
+ remind:a=>`Unpaid amount: ${a}`,
+ pwTitle:"Password", oldPw:"Current password", newPw:"New password", changePw:"Change password", pwChanged:"Password changed.",
+ aboutTitle:"About and feedback", aboutPh:"Your ideas, comments or problems...", send:"Send", thanks:"Thank you!",
+ logout:"Log out", other:"Other",
+ status_pending:"Pending", status_approved:"Approved", status_rejected:"Rejected",
+ users:"Users", requests:"Premium requests", approve:"Approve", reject:"Reject", noReq:"No pending requests.",
+ feedbackList:"User feedback", addAdmin:"Add admin", addFounder:"Add founder", removeRole:"Remove role", rename:"Rename", newName:"New name",
+ founderOnly:"Only the founder can manage admins.", phone_lbl:"Phone",
+ role_founder:"Founder", role_admin:"Admin", role_user:"User",
+ err_need_login:"Please log in again.", err_bad_input:"Invalid input.", err_phone_taken:"This number already has an account.",
+ err_bad_login:"Wrong number or password.", err_bad_old:"Current password is wrong.", err_short_pw:"Password: at least 6 characters.",
+ err_limit:"Free limit reached.", err_not_found:"Not found.", err_forbidden:"Access denied.",
+ err_server:"Server error.", err_network:"Cannot reach the server. Check your internet connection."
+}
+};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const t=k=>{const d=T[LANG]||T.mg;return d[k]!==undefined?d[k]:(T.mg[k]!==undefined?T.mg[k]:k)};
+const errMsg=e=>t("err_"+(e.code||"server"));
+const money=n=>{const c=(ME&&ME.currency)||"Ar",v=Number(n||0).toLocaleString("fr-FR");return c==="Ar"?v+" Ar":c==="EUR"?v+" €":"$"+v};
+const fmtDate=ts=>new Date(ts).toLocaleDateString(LANG==="en"?"en-GB":"fr-FR");
+const owed=k=>DT[k].filter(x=>!x.ok).reduce((a,x)=>a+x.v,0);
+const paidSum=k=>DT[k].filter(x=>x.ok).reduce((a,x)=>a+x.v,0);
+const totalOwed=()=>owed("t")+owed("h")+owed("b");
+const totalPaid=()=>paidSum("t")+paidSum("h")+paidSum("b");
+
+let LANG=localStorage.getItem("aro_lang")||"mg";
+let TOK=localStorage.getItem("aro_tok")||"";
+let ME=null, DT={t:[],h:[],b:[]}, tab="home", mode="login", MYREQ=[], ADM=null;
+
+async function api(path,opt={}){
+  let r;
+  try{
+    r=await fetch(API+path,{method:opt.method||"GET",body:opt.body,
+      headers:{"content-type":"application/json",...(TOK?{authorization:"Bearer "+TOK}:{})},
+      signal:AbortSignal.timeout(15000)});
+  }catch(e){
+    const x=new Error("network");x.code="network";throw x;
+  }
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const x=new Error(j.error||"server");x.code=j.error||"server";x.status=r.status;throw x}
+  return j;
+}
+
+function langSel(id,onch=""){
+  return `<select id="${id}" ${onch?`onchange="${onch}"`:""}>${[["mg","Malagasy"],["fr","Français"],["en","English"]]
+    .map(([v,l])=>`<option value="${v}" ${LANG===v?"selected":""}>${l}</option>`).join("")}</select>`;
+}
+function countrySel(id,cur){
+  return `<select id="${id}">${COUNTRIES.map(c=>`<option value="${c}" ${cur===c?"selected":""}>${c==="other"?t("other"):c}</option>`).join("")}</select>`;
+}
+function curSel(id,cur){
+  return `<select id="${id}">${["Ar","EUR","USD"].map(c=>`<option value="${c}" ${cur===c?"selected":""}>${c}</option>`).join("")}</select>`;
+}
+const roleLabel=r=>t("role_"+(r||"user"));
+
+function setLangAuth(v){LANG=v;localStorage.setItem("aro_lang",v);render()}
+function setMode(m){mode=m;render()}
+function setMsg(x){const e=$("msg");if(e)e.textContent=x}
+
+function authView(){
+  const reg=mode==="reg";
+  $("m").innerHTML=`<div class="card"><h2>${reg?t("register"):t("login")}</h2>
+    ${reg?`<input id="n" placeholder="${t("name")}">`:""}
+    <input id="p" type="tel" placeholder="${t("phone")}">
+    <input id="w" type="password" placeholder="${t("pw")}">
+    <button onclick="submitAuth()">${reg?t("register"):t("login")}</button>
+    <button class="o" onclick="setMode('${reg?"login":"reg"}')">${reg?t("haveAcc"):t("newAcc")}</button>
+    <div id="msg" class="mu"></div></div>
+    <div class="card"><div class="row"><span class="mu">${t("lang")}</span>${langSel("la","setLangAuth(this.value)")}</div></div>`;
+  $("nav").innerHTML="";
+}
+
+async function loadAll(){
+  ME=await api("/api/me");
+  DT=(await api("/api/data")).data;
+  LANG=ME.lang||LANG;
+  localStorage.setItem("aro_lang",LANG);
+}
+
+async function submitAuth(){
+  const p=$("p").value,w=$("w").value,n=mode==="reg"?$("n").value.trim():"";
+  if(mode==="reg"&&!n)return setMsg(t("needName"));
+  if(p.replace(/\D/g,"").length<9||w.length<6)return setMsg(t("needInfo"));
+  setMsg(t("sending"));
+  try{
+    const body=mode==="reg"?{phone:p,name:n,password:w,lang:LANG}:{phone:p,password:w};
+    const j=await api(mode==="reg"?"/api/register":"/api/login",{method:"POST",body:JSON.stringify(body)});
+    TOK=j.token;localStorage.setItem("aro_tok",TOK);
+    await loadAll();
+    tab="home";render();
+  }catch(e){setMsg(errMsg(e))}
+}
+
+function logout(){
+  TOK="";ME=null;DT={t:[],h:[],b:[]};ADM=null;MYREQ=[];
+  tab="home";mode="login";
+  localStorage.removeItem("aro_tok");
+  render();
+}
+
+function notifyOnOpen(){
+  try{
+    const u=totalOwed();
+    if(ME.notif&&u>0&&"Notification" in window&&Notification.permission==="granted")
+      new Notification("ARO",{body:t("remind")(money(u))});
+  }catch(e){}
+}
+
+async function boot(){
+  $("hs").textContent=t("app");
+  if(!TOK)return render();
+  $("m").innerHTML=`<div class="card">${t("loading")}</div>`;$("nav").innerHTML="";
+  try{
+    await loadAll();
+    notifyOnOpen();
+    render();
+  }catch(e){
+    if(e.status===401){logout();return}
+    $("m").innerHTML=`<div class="card">${errMsg(e)}<button onclick="boot()">${t("retry")}</button></div>`;
+    $("nav").innerHTML="";
+  }
+}
+
+async function sv(){
+  try{await api("/api/data",{method:"PUT",body:JSON.stringify(DT)})}
+  catch(e){alert(errMsg(e))}
+  render();
+}
+
+function home(){
+  const pl=ME.admin?t("planPremium"):ME.premium?t("premiumUntil")(fmtDate(ME.premium_until)):t("planFree");
+  return `<div class="card"><h2>${t("welcome")(esc(ME.name))}</h2><div class="mu">${pl}</div></div>`+
+    Object.keys(K).map(k=>`<div class="card" onclick="go('${k}')"><div class="mu">${K[k].icon} ${t("cat_"+k)} (${t("unpaid")})</div><h2>${money(owed(k))}</h2></div>`).join("");
+}
+
+function list(k){
+  const a=DT[k];
+  return `<h2>${K[k].icon} ${t("cat_"+k)}</h2>
+  <div class="card">
+    <input id="ln" placeholder="${t("hint_"+k)}">
+    <input id="lv" type="number" inputmode="numeric" placeholder="${t("amountPh")}">
+    <button onclick="add('${k}')">${t("add")}</button>
+    <div class="mu">${t("limitNote")(FREE)}</div>
+  </div>
+  <div class="card">${a.length?a.map((x,i)=>`<div class="r"><div><b>${esc(x.n)}</b><div class="mu">${money(x.v)}</div></div><div><button class="s ${x.ok?"":"o"}" onclick="tg('${k}',${i})">${x.ok?t("paid"):t("notPaid")}</button><button class="s o" onclick="rm('${k}',${i})">${t("del")}</button></div></div>`).join(""):`<div class="mu">${t("empty")}</div>`}</div>`;
+}
+
+function add(k){
+  const n=$("ln").value.trim(),v=+$("lv").value;
+  if(!n||!(v>0))return alert(t("fillNameAmt"));
+  if(!ME.premium&&DT[k].length>=FREE)return alert(t("limitReached"));
+  DT[k].push({n,v,ok:0});
+  sv();
+}
+function tg(k,i){DT[k][i].ok^=1;sv()}
+function rm(k,i){if(!confirm(t("confirmDel")))return;DT[k].splice(i,1);sv()}
+
+function profile(){
+  const pl=ME.admin?t("planPremium"):ME.premium?t("premiumUntil")(fmtDate(ME.premium_until)):t("planFree");
+  const months=[1,3,12].map(m=>`<option value="${m}">${t("months")(m)} — ${money(PLANS[m])}</option>`).join("");
+  const methods=Object.keys(PAY).map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join("");
+  const payLines=Object.keys(PAY).map(m=>`<div class="mu">${esc(m)} : <b>${esc(PAY[m])}</b></div>`).join("");
+  const myReqs=MYREQ.length
+    ?MYREQ.map(r=>`<div class="r"><span>${t("months")(r.months)} · ${money(r.amount)} · ${esc(r.method)}</span><span class="mu">${t("status_"+r.status)}</span></div>`).join("")
+    :`<div class="mu">${t("noMyReq")}</div>`;
+  return `<h2>👤 ${esc(ME.name)}</h2>
+  <div class="card"><div class="mu">${pl}</div>${ME.founder||ME.role!=="user"?`<div class="mu">${roleLabel(ME.founder?"founder":ME.role)}</div>`:""}</div>
+
+  <div class="card"><h3>${t("balance")}</h3>
+    <div class="r"><span>${t("totalUnpaid")}</span><b>${money(totalOwed())}</b></div>
+    <div class="r"><span>${t("totalPaid")}</span><b>${money(totalPaid())}</b></div>
+  </div>
+
+  ${ME.admin?"":`<div class="card"><h3>${t("premium")}</h3>
+    <div class="mu">${t("premiumDesc")}</div>
+    <div class="mu">${t("choosePlan")}</div>
+    <select id="pm">${months}</select>
+    <select id="pmeth">${methods}</select>
+    <div class="mu">${t("payInfo")}</div>${payLines}
+    <input id="pref" placeholder="${t("reference")}">
+    <button onclick="sendPremium()">${t("sendReq")}</button>
+    <h3>${t("myReq")}</h3>${myReqs}
+  </div>`}
+
+  <div class="card"><h3>${t("settings")}</h3>
+    <input id="sn" value="${esc(ME.name)}" placeholder="${t("name")}">
+    <div class="row"><span class="mu" style="width:110px">${t("lang")}</span>${langSel("sl")}</div>
+    <div class="row"><span class="mu" style="width:110px">${t("country")}</span>${countrySel("sc",ME.country)}</div>
+    <div class="row"><span class="mu" style="width:110px">${t("currency")}</span>${curSel("scu",ME.currency)}</div>
+    <label class="row"><input type="checkbox" id="sno" ${ME.notif?"checked":""}><span>${t("notif")}</span></label>
+    <div class="mu">${t("notifHint")}</div>
+    <button onclick="saveSettings()">${t("save")}</button>
+  </div>
+
+  <div class="card"><h3>${t("pwTitle")}</h3>
+    <input id="po" type="password" placeholder="${t("oldPw")}">
+    <input id="pn" type="password" placeholder="${t("newPw")}">
+    <button onclick="changePw()">${t("changePw")}</button>
+  </div>
+
+  <div class="card"><h3>${t("aboutTitle")}</h3>
+    <textarea id="fb" rows="3" placeholder="${t("aboutPh")}"></textarea>
+    <button onclick="sendFb()">${t("send")}</button>
+  </div>
+
+  ${ME.admin?`<button onclick="go('admin')">🛠 ${t("adminPanel")}</button>`:""}
+  <button class="o" onclick="logout()">${t("logout")}</button>`;
+}
+
+async function saveSettings(){
+  const body={name:$("sn").value.trim(),lang:$("sl").value,country:$("sc").value,currency:$("scu").value,notif:$("sno").checked};
+  if(!body.name)return alert(t("err_bad_input"));
+  try{
+    if(body.notif&&"Notification" in window&&Notification.permission==="default")await Notification.requestPermission();
+    ME=await api("/api/me",{method:"PUT",body:JSON.stringify(body)});
+    LANG=ME.lang;localStorage.setItem("aro_lang",LANG);
+    alert(t("saved"));
+    render();
+  }catch(e){alert(errMsg(e))}
+}
+
+async function changePw(){
+  try{
+    await api("/api/password",{method:"POST",body:JSON.stringify({old:$("po").value,new:$("pn").value})});
+    alert(t("pwChanged"));
+    render();
+  }catch(e){alert(errMsg(e))}
+}
+
+async function sendFb(){
+  const x=$("fb").value.trim();
+  if(!x)return;
+  try{
+    await api("/api/feedback",{method:"POST",body:JSON.stringify({text:x})});
+    alert(t("thanks"));
+    $("fb").value="";
+  }catch(e){alert(errMsg(e))}
+}
+
+async function loadReqs(){MYREQ=(await api("/api/premium")).requests;render()}
+
+async function sendPremium(){
+  const months=+$("pm").value,method=$("pmeth").value,ref=$("pref").value.trim();
+  if(ref.length<4)return alert(t("refNeeded"));
+  try{
+    await api("/api/premium",{method:"POST",body:JSON.stringify({months,method,reference:ref})});
+    alert(t("reqSent"));
+    await loadReqs();
+  }catch(e){alert(errMsg(e))}
+}
+
+async function loadAdmin(){
+  try{ADM=await api("/api/admin");render()}
+  catch(e){alert(errMsg(e))}
+}
+async function adm(path,body){
+  try{await api(path,{method:"POST",body:JSON.stringify(body)});await loadAdmin()}
+  catch(e){alert(errMsg(e))}
+}
+const approve=id=>adm("/api/admin/approve",{id});
+const reject=id=>adm("/api/admin/reject",{id});
+const setRole=role=>adm("/api/admin/role",{phone:$("ap").value,role});
+async function renameUser(ph){
+  const n=prompt(t("newName"));
+  if(!n||!n.trim())return;
+  await adm("/api/admin/rename",{phone:ph,name:n.trim()});
+}
+
+function admin(){
+  const A=ADM||{users:[],requests:[],feedback:[]};
+  return `<h2>🛠 ${t("adminPanel")}</h2>
+  <div class="card"><h3>${t("requests")}</h3>${A.requests.length
+    ?A.requests.map(r=>`<div class="r"><div><b>${esc(r.name)}</b><div class="mu">${esc(r.phone)} · ${t("months")(r.months)} · ${money(r.amount)} · ${esc(r.method)} · ${esc(r.reference)}</div></div><div><button class="s" onclick="approve(${r.id})">${t("approve")}</button><button class="s o" onclick="reject(${r.id})">${t("reject")}</button></div></div>`).join("")
+    :`<div class="mu">${t("noReq")}</div>`}</div>
+
+  <div class="card"><h3>${t("addAdmin")}</h3>${ME.founder
+    ?`<input id="ap" type="tel" placeholder="${t("phone")}">
+      <button onclick="setRole('admin')">${t("addAdmin")}</button>
+      <button onclick="setRole('founder')">${t("addFounder")}</button>
+      <button class="o" onclick="setRole('user')">${t("removeRole")}</button>`
+    :`<div class="mu">${t("founderOnly")}</div>`}</div>
+
+  <div class="card"><h3>${t("users")}</h3>${A.users.map(u=>`<div class="r"><div><b>${esc(u.name)}</b><div class="mu">${esc(u.phone)} · ${roleLabel(u.role)}${u.premium_until>Date.now()?" · Premium":""}</div></div>${ME.founder?`<button class="s o" onclick="renameUser('${esc(u.phone)}')">✏️ ${t("rename")}</button>`:""}</div>`).join("")}</div>
+
+  <div class="card"><h3>${t("feedbackList")}</h3>${A.feedback.length
+    ?A.feedback.map(f=>`<div class="r"><div><b>${esc(f.name)}</b><div>${esc(f.text)}</div></div></div>`).join("")
+    :`<div class="mu">—</div>`}</div>`;
+}
+
+function go(x){
+  tab=x;render();scrollTo(0,0);
+  if(x==="me"&&ME&&!ME.admin)loadReqs().catch(()=>{});
+  if(x==="admin")loadAdmin();
+}
+
+function render(){
+  $("hs").textContent=t("app");
+  document.documentElement.lang=LANG;
+  if(!TOK||!ME){authView();return}
+  let h="";
+  if(tab==="home")h=home();
+  else if(K[tab])h=list(tab);
+  else if(tab==="me")h=profile();
+  else if(tab==="admin")h=ME.admin?admin():home();
+  $("m").innerHTML=h;
+  const NAV=[["home","🏠",t("home")],["t","💰",t("cat_t")],["h","🏡",t("cat_h")],["b","🛒",t("cat_b")],["me","👤",t("profile")]];
+  $("nav").innerHTML=NAV.map(x=>`<a class="${tab===x[0]||(tab==="admin"&&x[0]==="me")?"on":""}" onclick="go('${x[0]}')"><span>${x[1]}</span>${x[2]}</a>`).join("");
+}
+
+boot();
+</script></body></html>
