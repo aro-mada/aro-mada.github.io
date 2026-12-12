@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="mg"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ARO</title>
+<style>
+:root{--bg:#0f172a;--card:#1a2540;--in:#0b1220;--bl:#1a73e8;--tx:#f1f5f9;--mu:#94a3b8;--ln:#243457}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px system-ui,sans-serif;padding-bottom:90px}
+header{background:var(--bl);padding:16px;font-size:24px;font-weight:700}
+header small{display:block;font-size:14px;font-weight:400}
+main{padding:14px;max-width:560px;margin:auto}
+h2,h3{margin:6px 0 10px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:16px;margin-bottom:12px}
+input,select{width:100%;padding:14px;margin:6px 0;background:var(--in);border:1px solid var(--ln);border-radius:14px;color:var(--tx);font-size:16px}
+button{font:inherit;border:0;border-radius:14px;padding:13px;background:var(--bl);color:#fff;font-weight:700;width:100%;margin:4px 0}
+button.o{background:none;border:2px solid var(--bl);color:var(--bl)}
+button.s{width:auto;padding:8px 12px;margin:0 0 0 6px}
+.r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--ln)}
+.mu{color:var(--mu);font-size:14px}
+.b{font-size:12px;padding:3px 8px;border-radius:99px;background:var(--ln)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);display:flex;border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;text-align:center;padding:8px 2px;font-size:12px;color:var(--mu)}
+nav a.on{color:var(--bl);font-weight:700}
+nav a span{display:block;font-size:22px}
+.eye{position:relative}
+.eye button{position:absolute;right:4px;top:8px;width:auto;background:none;font-size:20px;padding:8px}
+</style></head>
+<body>
+<header>🛡️ ARO<small>Miaro ny volanao, miaro ny fifandraisanao</small></header>
+<main id="m"></main><nav id="nav"></nav>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,createUserWithEmailAndPassword as cu,signInWithEmailAndPassword as si,onAuthStateChanged as oa,signOut as so}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{initializeFirestore,doc,getDoc,setDoc,updateDoc,collection,getDocs,addDoc,query,where}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyAuHibryNYl0Dm7J8Zb0JB3W7oYWU4gWWE",authDomain:"aro-mada.firebaseapp.com",projectId:"aro-mada",storageBucket:"aro-mada.firebasestorage.app",messagingSenderId:"243093469937",appId:"1:243093469937:web:134546c1abe1e627720750"});
+const A=getAuth(app),F=initializeFirestore(app,{experimentalForceLongPolling:true,useFetchStreams:false});
+const CFG={FREE:10,PLANS:[{m:1,p:5000},{m:3,p:12000},{m:12,p:40000}],PAY:{"MVola":"034 00 000 00","Orange Money":"032 00 000 00","Airtel Money":"033 00 000 00"}};
+const $=id=>document.getElementById(id);
+const ar=n=>Number(n||0).toLocaleString("fr-FR")+" Ar";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ph=s=>s.replace(/\D/g,"").slice(-9),em=id=>"261"+id+"@aro.mg";
+const dt=t=>new Date(t).toLocaleDateString("fr-FR");
+let P=null,UID=null,DT={t:[],h:[],b:[]},US=[],RQ=[],MQ=[],tab="home",auth=false,reging=false,ready=false;
+const isF=u=>u.role=="founder",isA=u=>u.role=="founder"||u.role=="admin",isP=u=>(u.until||0)>Date.now();
+const K={t:["Trosa","💰","Anaran'ny olona"],h:["Hofa-trano","🏠","Trano / mpibahiny"],b:["Boutique","🛒","Entana / mpividy"]};
+const ERR={"unavailable":"Tsy hita ny serveur. Jereo ny internet, dia avereno.","auth/network-request-failed":"Tsy misy internet.","auth/email-already-in-use":"Efa misy compte amin'io laharana io. Tsindrio Efa manana compte, dia Miditra amin'ny teny miafina taloha.","auth/invalid-credential":"Diso ny laharana na ny teny miafina.","auth/network-request-failed":"Tsy misy internet.","permission-denied":"Tsy navela (jereo ny Rules ao amin'ny Firebase).","auth/operation-not-allowed":"Tsy mbola alefa ny Email/Password ao amin'ny Firebase."};
+const tmo=p=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({code:"unavailable"}),20000))]);
+const wait=()=>{$("m").innerHTML='<div class="card">Mamandrika...</div>'};
+const fail=e=>alert(ERR[e.code]||e.code||e.message);
+function eyes(){document.querySelectorAll("input[type=password]").forEach(i=>{if(i.parentNode.className=="eye")return;const w=document.createElement("div");w.className="eye";i.before(w);w.append(i);i.style.paddingRight="52px";const b=document.createElement("button");b.type="button";b.textContent="👁️";b.onclick=()=>{const s=i.type=="password";i.type=s?"text":"password";b.textContent=s?"🙈":"👁️"};w.append(b)})}
+async function load(uid){UID=uid;P=(await getDoc(doc(F,"v3users",uid))).data()||null;
+  if(!P){const id=(A.currentUser.email||"").slice(3,12);const n=(prompt("Soraty ny anaranao:")||"").trim()||"Mpampiasa";
+    await setDoc(doc(F,"v3users",uid),{id,name:n,role:id=="337519784"?"founder":"user",until:0,created:Date.now()});
+    P=(await getDoc(doc(F,"v3users",uid))).data()}
+  if(!P)return;
+  DT=(await getDoc(doc(F,"v3data",uid))).data()||{t:[],h:[],b:[]};
+  MQ=(await getDocs(query(collection(F,"v3reqs"),where("uid","==",uid)))).docs.map(d=>({...d.data(),_id:d.id}));
+  if(isA(P)){US=(await getDocs(collection(F,"v3users"))).docs.map(d=>({...d.data(),_id:d.id}));RQ=(await getDocs(collection(F,"v3reqs"))).docs.map(d=>({...d.data(),_id:d.id}))}}
+oa(A,async u=>{if(reging)return;ready=true;try{if(u)await tmo(load(u.uid));else P=null}catch(e){fail(e)}render()});
+function authV(r){return `<div class="card"><h2>${r?"Hamorona compte":"Miditra"}</h2>${r?'<input id="n" placeholder="Anarana">':""}<input id="p" type="tel" placeholder="Laharana finday (034 12 345 67)"><input id="w" type="password" placeholder="Teny miafina (6 farafahakeliny)"><button onclick="${r?"reg()":"login()"}">${r?"Hamorona compte":"Miditra"}</button><button class="o" onclick="setAuth(${!r})">${r?"Efa manana compte":"Hamorona compte vaovao"}</button></div>`}
+async function reg(){const n=$("n").value.trim(),id=ph($("p").value),w=$("w").value;if(!n||id.length<9||w.length<6)return alert("Fenoy ny anarana, ny laharana ary ny teny miafina (6+).");
+  wait();reging=true;try{const c=await cu(A,em(id),w),f=id=="337519784";
+  await setDoc(doc(F,"v3users",c.user.uid),{id,name:n,role:f?"founder":"user",until:0,created:Date.now()});
+  await setDoc(doc(F,"v3data",c.user.uid),{t:[],h:[],b:[]});tab="home";await load(c.user.uid)}catch(e){fail(e)}reging=false;render()}
+async function login(){const id=ph($("p").value),w=$("w").value;wait();try{await si(A,em(id),w);tab="home"}catch(e){fail(e);render()}}
+const out=()=>so(A);
+const home=u=>{const s=k=>DT[k].filter(x=>!x.ok).reduce((a,x)=>a+x.v,0);
+  return `<div class="card"><h2>Tongasoa ato amin'ny ARO, ${esc(u.name)}!</h2><div class="mu">${isP(u)?"⭐ Premium hatramin'ny "+dt(u.until):"Plan Gratuit"}</div></div>`+Object.keys(K).map(k=>`<div class="card" onclick="go('${k}')"><div class="mu">${K[k][1]} ${K[k][0]} (tsy voaloa)</div><h2>${ar(s(k))}</h2></div>`).join("")};
+const list=(k,u)=>{const a=DT[k];return `<h2>${K[k][1]} ${K[k][0]}</h2><div class="card"><input id="ln" placeholder="${K[k][2]}"><input id="lv" type="number" inputmode="numeric" placeholder="Vola (Ar)"><button onclick="add('${k}')">Hanampy</button>${isP(u)?"":`<div class="mu">Gratuit: hatramin'ny ${CFG.FREE} isa. Premium: tsy voafetra.</div>`}</div><div class="card">${a.length?a.map((x,i)=>`<div class="r"><div><b>${esc(x.n)}</b><div class="mu">${ar(x.v)}</div></div><div><button class="s ${x.ok?"":"o"}" onclick="tg('${k}',${i})">${x.ok?"✔ Voaloa":"Tsy voaloa"}</button><button class="s o" onclick="rm('${k}',${i})">🗑</button></div></div>`).join(""):'<div class="mu">Mbola tsy misy. Ampio ny voalohany etsy ambony.</div>'}</div>`};
+const sv=async()=>{try{await setDoc(doc(F,"v3data",UID),DT)}catch(e){fail(e)}render()};
+function add(k){const n=$("ln").value.trim(),v=+$("lv").value;if(!n||!(v>0))return alert("Fenoy ny anarana sy ny vola.");if(!isP(P)&&DT[k].length>=CFG.FREE)return alert("Tapitra ny fetra Gratuit. Mandehana any amin'ny Profil, dia Premium.");DT[k].push({n,v,ok:0});sv()}
+function tg(k,i){DT[k][i].ok^=1;sv()}
+function rm(k,i){if(!confirm("Fafana ve?"))return;DT[k].splice(i,1);sv()}
+const STL={wait:"⏳ Miandry",ok:"✅ Ekena",no:"❌ Nolavina"};
+const prof=u=>`<h2>👤 Profil</h2><div class="card"><div style="font-size:20px;font-weight:700">${esc(u.name)}</div><div class="mu">+261${u.id}</div><div style="margin:8px 0">⭐ ${isP(u)?"Premium hatramin'ny "+dt(u.until):"Gratuit"}</div>${isF(u)?'<span class="b">Fondateur</span>':isA(u)?'<span class="b">Admin</span>':""}</div>
+<div class="card"><h3>⭐ Ho Premium</h3><select id="pl">${CFG.PLANS.map((p,i)=>`<option value="${i}">${p.m} volana · ${ar(p.p)}</option>`).join("")}</select><select id="mt">${Object.keys(CFG.PAY).map(x=>`<option>${x}</option>`).join("")}</select><div class="mu">Alefaso ny vola amin'ny:<br>${Object.entries(CFG.PAY).map(([a,b])=>`${a}: <b>${b}</b>`).join("<br>")}</div><input id="rf" placeholder="Référence an'ny transaction"><button onclick="sendReq()">Alefaso ny fangatahana</button>${MQ.sort((a,b)=>b.t-a.t).slice(0,3).map(r=>`<div class="r"><div>${r.m} volana · ${ar(r.p)}<div class="mu">${r.via}</div></div><div>${STL[r.st]}</div></div>`).join("")}</div><button class="o" onclick="out()">Hivoaka</button>`;
+async function sendReq(){const p=CFG.PLANS[$("pl").value],r=$("rf").value.trim();if(r.length<4)return alert("Soraty ny référence an'ny transaction.");
+  try{await addDoc(collection(F,"v3reqs"),{uid:UID,name:P.name,m:p.m,p:p.p,via:$("mt").value,ref:r,st:"wait",t:Date.now()});await load(UID);alert("Nalefa. Miandrasa ny fankatoavan'ny admin.")}catch(e){fail(e)}render()}
+const adm=u=>{const w=RQ.filter(r=>r.st=="wait");return `<h2>🛡️ Admin</h2><div class="card">Mpampiasa: <b>${US.length}</b> · Premium: <b>${US.filter(isP).length}</b> · Miandry: <b>${w.length}</b></div>
+<div class="card"><h3>Fangatahana Premium</h3>${w.length?w.map(r=>`<div class="r"><div><b>${esc(r.name)}</b><div class="mu">${r.m} volana · ${ar(r.p)} · ${r.via}<br>Réf: ${esc(r.ref)}</div></div><div><button class="s" onclick="dec('${r._id}',1)">Ekena</button><button class="s o" onclick="dec('${r._id}',0)">Lavina</button></div></div>`).join(""):'<div class="mu">Tsy misy fangatahana miandry.</div>'}</div>
+<div class="card"><h3>Mpampiasa</h3>${US.map(x=>`<div class="r"><div><b>${esc(x.name)}</b> ${isF(x)?'<span class="b">Fondateur</span>':x.role=="admin"?'<span class="b">Admin</span>':""}<div class="mu">+261${x.id} · ${isP(x)?"⭐ "+dt(x.until):"Gratuit"}</div></div><div><button class="s" onclick="giv('${x._id}',1)">+1 volana</button>${isF(u)&&!isF(x)?`<button class="s o" onclick="adminT('${x._id}')">${x.role=="admin"?"−Admin":"+Admin"}</button>`:""}</div></div>`).join("")}</div>`};
+async function giv(uid,m,q){const x=US.find(a=>a._id==uid);try{await updateDoc(doc(F,"v3users",uid),{until:Math.max(Date.now(),x.until||0)+m*30*864e5});await load(UID)}catch(e){fail(e)}render()}
+async function dec(id,ok){const r=RQ.find(x=>x._id==id);try{await updateDoc(doc(F,"v3reqs",id),{st:ok?"ok":"no"});if(ok){const x=US.find(a=>a._id==r.uid);await updateDoc(doc(F,"v3users",r.uid),{until:Math.max(Date.now(),x.until||0)+r.m*30*864e5})}await load(UID)}catch(e){fail(e)}render()}
+async function adminT(uid){const x=US.find(a=>a._id==uid);try{await updateDoc(doc(F,"v3users",uid),{role:x.role=="admin"?"user":"admin"});await load(UID)}catch(e){fail(e)}render()}
+function render(){const m=$("m");
+  if(!ready){m.innerHTML='<div class="card">Mamandrika...</div>';return}
+  if(!P){m.innerHTML=authV(auth);$("nav").innerHTML="";eyes();return}
+  const u=P;let h="";
+  if(tab=="home")h=home(u);else if(K[tab])h=list(tab,u);else if(tab=="me")h=prof(u);else if(tab=="adm"&&isA(u))h=adm(u);
+  m.innerHTML=h;
+  const T=[["home","🏠","Fandraisana"],["t","💰","Trosa"],["h","🏡","Hofa-trano"],["b","🛒","Boutique"],["me","👤","Profil"]];if(isA(u))T.push(["adm","🛡️","Admin"]);
+  $("nav").innerHTML=T.map(x=>`<a class="${tab==x[0]?"on":""}" onclick="go('${x[0]}')"><span>${x[1]}</span>${x[2]}</a>`).join("");eyes()}
+Object.assign(window,{reg,login,out,add,tg,rm,sendReq,giv,dec,adminT,go:t=>{tab=t;render();scrollTo(0,0)},setAuth:v=>{auth=v;render()}});
+render();
+</script></body></html>
