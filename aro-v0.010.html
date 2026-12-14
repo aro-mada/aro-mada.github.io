@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="mg"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ARO</title>
+<meta name="description" content="ARO: fitantanana ny volanao sy ny fifandraisanao, amin'ny finday. Misoratra anarana maimaim-poana.">
+<link rel="canonical" href="https://aro-mada.github.io/aro-v0.010.html">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#2563eb">
+<meta name="mobile-web-app-capable" content="yes">
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+<meta name="theme-color" content="#0b1222">
+<style>
+:root{--bg:#0b1222;--card:#16203a;--in:#0a1020;--bl:#2563eb;--bl2:#0ea5e9;--tx:#f1f5f9;--mu:#94a3b8;--ln:#24355f;--ok:#16a34a;--warn:#f59e0b;--bad:#dc2626;--nav:rgba(22,32,58,.96);--warnbg:#3b2a05}
+html.light{--bg:#eef3fb;--card:#ffffff;--in:#f3f6fb;--tx:#0f172a;--mu:#475569;--ln:#cbd5e1;--nav:rgba(255,255,255,.97);--warnbg:#fff7e6;--warn:#d97706;--ok:#15803d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:90px;-webkit-tap-highlight-color:transparent}
+header{background:linear-gradient(135deg,var(--bl),var(--bl2));padding:18px 16px;font-size:24px;font-weight:800;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+header small{display:block;font-size:14px;font-weight:400;opacity:.9}
+#nb{display:none;background:var(--warn);color:#111;padding:12px 14px;font-weight:700;cursor:pointer;position:sticky;top:0;z-index:5}
+main{padding:14px;max-width:560px;margin:auto}
+h2,h3{margin:6px 0 10px}
+h3{font-size:18px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.hero{background:linear-gradient(135deg,#1e3a8a,#0e7490)}.hero{color:#fff}.hero .mu{color:#e0f2fe}.hero button.o{color:#fff;border-color:#fff}
+.tile{cursor:pointer;transition:transform .15s}
+.tile:active{transform:scale(.98)}
+.warn{background:var(--warnbg);border-color:var(--warn)}
+input,select,textarea{width:100%;padding:14px;margin:6px 0;background:var(--in);border:1px solid var(--ln);border-radius:14px;color:var(--tx);font:inherit;font-size:16px}
+input:disabled{opacity:.6}
+input[type=checkbox]{width:22px;height:22px;margin:0;flex:none}
+button,a.btn{display:block;font:inherit;border:0;border-radius:14px;padding:13px;background:var(--bl);color:#fff;font-weight:700;width:100%;margin:6px 0;text-align:center;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.o,a.btn.o{background:none;border:2px solid var(--bl);color:var(--bl)}
+button.g{background:var(--ok)}
+button.s{display:inline-block;width:auto;padding:8px 12px;margin:0 4px 0 0}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.acts button{margin:0}
+.r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--ln)}
+.mu{color:var(--mu);font-size:14px}
+.amt{text-align:right;font-weight:800;font-size:18px;white-space:nowrap}
+.row{display:flex;align-items:center;gap:10px;margin:8px 0}
+.row select{margin:0}
+.lbl{width:105px;flex:none}
+.bar{height:10px;background:var(--in);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),#22c55e)}
+.pw{position:relative}
+.pw input{padding-right:52px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:auto;padding:6px 10px;margin:0;background:none;color:var(--mu)}
+.shr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.shr a.btn{margin:0;font-size:14px;padding:11px}
+.av{border-radius:50%;object-fit:cover;flex:none;background:var(--in)}
+.av.ph{display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--bl),var(--bl2))}
+.avbig{text-align:center;margin:10px 0}
+.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--in);border:1px solid var(--ln);color:var(--mu);margin-left:4px}
+.badge.f{color:#fde68a;border-color:var(--warn)}
+.badge.a{color:#93c5fd;border-color:var(--bl)}
+.legal{max-height:52vh;overflow:auto;background:var(--in);border-radius:14px;padding:12px;font-size:14px;line-height:1.5}
+.legal h3{font-size:16px;margin:10px 0 6px}
+.legal ol{padding-left:20px;margin:0}
+.legal li{margin-bottom:6px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:50;overflow:auto;padding:14px}
+.ov .card{max-width:560px;margin:auto}
+.mcard{transition:opacity .2s}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--nav);backdrop-filter:blur(8px);display:flex;border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;text-align:center;padding:8px 2px;font-size:12px;color:var(--mu);cursor:pointer}
+nav a.on{color:var(--bl2);font-weight:800}
+nav a span{display:block;font-size:22px}
+/* Mode Simple */
+body.simple{font-size:22px}
+body.simple nav{display:none}
+body.simple header{font-size:30px}
+.bigh{font-size:30px;text-align:center}
+.big-b{display:block;width:100%;padding:28px 16px;font-size:28px;font-weight:800;border-radius:24px;margin:14px 0}
+.big-b small{font-size:22px;font-weight:600;opacity:.95}
+.bigc{padding:22px}
+.bigt{font-size:34px;font-weight:900;margin-bottom:6px}
+body.simple input{font-size:22px;padding:18px}
+
+.shr{grid-template-columns:1fr 1fr 1fr}
+.shr button.btn2{margin:0;font-size:13px;padding:11px 4px;border-radius:14px}
+.stars{display:flex;justify-content:center;gap:6px;margin:10px 0}
+.stars b{font-size:38px;line-height:1;cursor:pointer;color:var(--ln);user-select:none;transition:transform .1s}
+.stars b.on{color:#f59e0b}
+.stars b:active{transform:scale(1.2)}
+.adbox{margin:18px 0 6px;border:1px dashed var(--ln);border-radius:14px;padding:8px 10px;text-align:center}
+.adbox small{display:block;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--mu);margin-bottom:4px}
+.adbox a{color:inherit;text-decoration:none;font-weight:700;display:block}
+.adbox img{max-width:100%;max-height:90px;border-radius:10px}
+</style></head>
+<body><div id="splash" style="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#2563eb;transition:opacity .8s ease"><div style="color:#fff;font-size:40px;font-weight:800;letter-spacing:8px;font-family:system-ui,sans-serif;opacity:0;animation:aroFade 1.2s ease-out 2.6s forwards;margin-bottom:24px">ARO</div><svg viewBox="0 0 120 120" width="150" height="150" style="opacity:0;animation:aroPop 2.4s ease-out .2s forwards"><path d="M60 8 L108 24 L108 62 Q108 98 60 114 Q12 98 12 62 L12 24 Z" fill="#fff"/><circle cx="60" cy="58" r="22" fill="#2563eb"/><circle cx="60" cy="58" r="10" fill="#fff"/></svg></div><style>@keyframes aroPop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}@keyframes aroFade{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}</style>
+<header>🛡️ ARO<small id="hs"></small></header>
+<div id="nb"></div>
+<main id="m"></main><nav id="nav"></nav>
+<script>
+// Soloy ity tsipika ity raha misy URL vaovao ny Worker
+const API="https://aro-api-v9.francisfanirintsoa.workers.dev";
+const FREE=3;
+const DAY=86400000;
+const PLANS={1:5000,3:12000,12:40000};
+// Laharana fandoavana: soloy ireto amin'ny laharana marina
+const PAY={"MVola":"034 00 000 00","Orange Money":"032 00 000 00","Airtel Money":"033 00 000 00"};
+const MOMO=["MVola","Orange Money","Airtel Money"];
+const PERMS=["users","support","announce","requests","rename","phone"];
+const COUNTRIES=[["Madagascar","Ar"],["Comores","KMF"],["Maurice","MUR"],["Seychelles","SCR"],["France","EUR"],["Belgique","EUR"],["Suisse","CHF"],["Canada","CAD"],["Royaume-Uni","GBP"],["États-Unis","USD"],["Sénégal","XOF"],["Côte d'Ivoire","XOF"],["Bénin","XOF"],["Togo","XOF"],["Burkina Faso","XOF"],["Mali","XOF"],["Niger","XOF"],["Cameroun","XAF"],["Gabon","XAF"],["Tchad","XAF"],["Congo","XAF"],["Maroc","MAD"],["Afrique du Sud","ZAR"],["Kenya","KES"],["Nigeria","NGN"],["Ghana","GHS"],["Tanzanie","TZS"],["Chine","CNY"],["Inde","INR"],["Émirats arabes unis","AED"],["other","USD"]];
+const CUR_OF=Object.fromEntries(COUNTRIES);
+const CUR={Ar:["Ar","Ariary"],EUR:["€","Euro"],USD:["$","Dollar américain"],GBP:["£","Livre sterling"],CHF:["CHF","Franc suisse"],CAD:["CA$","Dollar canadien"],AUD:["A$","Dollar australien"],NZD:["NZ$","Dollar néo-zélandais"],
+JPY:["¥","Yen japonais"],CNY:["¥","Yuan chinois"],HKD:["HK$","Dollar de Hong Kong"],SGD:["S$","Dollar de Singapour"],INR:["₹","Roupie indienne"],PKR:["₨","Roupie pakistanaise"],LKR:["Rs","Roupie srilankaise"],NPR:["Rs","Roupie népalaise"],BDT:["৳","Taka bangladais"],
+IDR:["Rp","Roupie indonésienne"],MYR:["RM","Ringgit malaisien"],THB:["฿","Baht thaïlandais"],VND:["₫","Dong vietnamien"],PHP:["₱","Peso philippin"],KRW:["₩","Won sud-coréen"],KPW:["₩","Won nord-coréen"],TWD:["NT$","Dollar taïwanais"],MNT:["₮","Tugrik mongol"],
+MOP:["MOP$","Pataca macanaise"],BND:["B$","Dollar brunéien"],MVR:["Rf","Rufiyaa maldivienne"],BTN:["Nu.","Ngultrum bhoutanais"],MMK:["K","Kyat birman"],LAK:["₭","Kip laotien"],KHR:["៛","Riel cambodgien"],
+AFN:["؋","Afghani"],IRR:["IRR","Rial iranien"],IQD:["IQD","Dinar irakien"],SAR:["SR","Riyal saoudien"],QAR:["QR","Riyal qatari"],KWD:["KD","Dinar koweïtien"],BHD:["BD","Dinar bahreïni"],OMR:["OMR","Rial omanais"],JOD:["JD","Dinar jordanien"],ILS:["₪","Shekel israélien"],TRY:["₺","Livre turque"],AED:["د.إ","Dirham des Émirats arabes unis"],EGP:["E£","Livre égyptienne"],
+MAD:["DH","Dirham marocain"],DZD:["DA","Dinar algérien"],TND:["DT","Dinar tunisien"],LYD:["LD","Dinar libyen"],MRU:["UM","Ouguiya mauritanienne"],
+XOF:["FCFA","Franc CFA (Ouest)"],XAF:["FCFA","Franc CFA (Centre)"],KMF:["CF","Franc comorien"],MUR:["₨","Roupie mauricienne"],SCR:["₨","Roupie seychelloise"],
+NGN:["₦","Naira nigérian"],GHS:["₵","Cedi ghanéen"],KES:["KSh","Shilling kényan"],UGX:["USh","Shilling ougandais"],TZS:["TSh","Shilling tanzanien"],ETB:["Br","Birr éthiopien"],RWF:["FRw","Franc rwandais"],BIF:["FBu","Franc burundais"],CDF:["FC","Franc congolais"],DJF:["Fdj","Franc djiboutien"],SOS:["SOS","Shilling somalien"],SDG:["SDG","Livre soudanaise"],
+ZAR:["R","Rand sud-africain"],BWP:["P","Pula botswanais"],NAD:["N$","Dollar namibien"],SZL:["E","Lilangeni swazi"],LSL:["L","Loti lesothan"],ZMW:["ZK","Kwacha zambien"],MWK:["MK","Kwacha malawien"],MZN:["MT","Metical mozambicain"],ZWL:["Z$","Dollar zimbabwéen"],AOA:["Kz","Kwanza angolais"],
+CVE:["CVE","Escudo cap-verdien"],GMD:["D","Dalasi gambien"],GNF:["FG","Franc guinéen"],LRD:["L$","Dollar libérien"],SLE:["Le","Leone sierra-léonais"],STN:["Db","Dobra santoméen"],
+XPF:["₣","Franc CFP"],MXN:["MX$","Peso mexicain"],BRL:["R$","Real brésilien"],ARS:["AR$","Peso argentin"],CLP:["CL$","Peso chilien"],COP:["COL$","Peso colombien"],PEN:["S/","Sol péruvien"],UYU:["$U","Peso uruguayen"],BOB:["Bs","Boliviano"],PYG:["₲","Guaraní paraguayen"],VES:["Bs.S","Bolívar vénézuélien"],
+DOP:["RD$","Peso dominicain"],GTQ:["Q","Quetzal guatémaltèque"],HNL:["L","Lempira hondurien"],NIO:["C$","Córdoba nicaraguayen"],CRC:["₡","Colón costaricain"],PAB:["B/.","Balboa panaméen"],JMD:["J$","Dollar jamaïcain"],TTD:["TT$","Dollar de Trinité-et-Tobago"],BBD:["Bds$","Dollar barbadien"],BSD:["B$","Dollar bahaméen"],HTG:["G","Gourde haïtienne"],GYD:["G$","Dollar guyanien"],SRD:["Sr$","Dollar surinamais"],BZD:["BZ$","Dollar bélizien"],XCD:["EC$","Dollar des Caraïbes orientales"],BMD:["BD$","Dollar bermudien"],ANG:["ƒ","Florin antillais"],AWG:["ƒ","Florin arubais"],
+PLN:["zł","Zloty polonais"],CZK:["Kč","Couronne tchèque"],HUF:["Ft","Forint hongrois"],RON:["lei","Leu roumain"],BGN:["лв","Lev bulgare"],RSD:["дин.","Dinar serbe"],ALL:["L","Lek albanais"],MKD:["ден","Denar macédonien"],BAM:["KM","Mark convertible"],MDL:["L","Leu moldave"],BYN:["Br","Rouble biélorusse"],UAH:["₴","Hryvnia ukrainienne"],RUB:["₽","Rouble russe"],
+GEL:["₾","Lari géorgien"],AMD:["֏","Dram arménien"],AZN:["₼","Manat azerbaïdjanais"],KZT:["₸","Tenge kazakh"],UZS:["so'm","Sum ouzbek"],KGS:["сом","Som kirghize"],TJS:["SM","Somoni tadjik"],TMT:["m","Manat turkmène"],
+ISK:["kr","Couronne islandaise"],SEK:["kr","Couronne suédoise"],NOK:["kr","Couronne norvégienne"],DKK:["kr","Couronne danoise"],
+FJD:["FJ$","Dollar fidjien"],PGK:["K","Kina papou-néo-guinéen"],WST:["WS$","Tala samoan"],TOP:["T$","Paʻanga tongien"],VUV:["VT","Vatu vanuatuan"],SBD:["SI$","Dollar des îles Salomon"],FKP:["FK£","Livre des Malouines"],SHP:["£","Livre de Sainte-Hélène"]};
+const CURS=Object.keys(CUR);
+const symOf=c=>(CUR[c]||[c])[0];
+const K={t:{icon:"💰"},h:{icon:"🏡"},b:{icon:"🛒"}};
+
+// Fepetra sy conditions — soratra mirariana amin'ny fiteny telo
+const LEGAL={
+mg:{rT:"Fitsipika ao amin'ny ARO",
+ r:["Ny mpikambana tsotra dia tsy afaka mamafa ny fanamarihana na ny lisitry ny olona manana trosa. Raha tsy mety, mangataka famafana amin'ny mpitantana (📨).",
+ "Ny mpanorina sy ny mpitantana dia mahita ny anarana, ny laharana, ny imailaka, ny sary profil, ary ny trosa sy ny hetsika ataon'ny mpikambana rehetra.",
+ "Kaonty iray ihany isaky ny laharana finday. Tsy azo ampiasaina intsony ny laharana efa misy kaonty.",
+ "Ny mpikambana tsotra dia tsy afaka manova ny laharana finday. Voaaro ny imailaka rehefa voatahiry; ny mpitantana ihany no afaka manova azy.",
+ "Ny mpikambana tsotra dia afaka manampy entana 3 ihany (trosa na olona) isaky ny sokajy. Mihoatra izany dia mila Premium (fandoavana isam-bolana).",
+ "Ny sary profil dia tsy maintsy ho an'ny mpikambana rehetra, mba ahafantarana azy.",
+ "Ny fitenenana tsy mety, ny fandrahonana, na ny fampiasana ratsy dia mahatonga ny kaonty ho voafafa avy hatrany ataon'ny mpitantana na ny mpanorina.",
+ "Ny lotterie sy ny point dia ho an'ny mpikambana tsotra. Ny vokatra dia voamarina ataon'ny ekipa."],
+ cT:"Fepetra fampiasana",
+ c:["Ny app dia ho an'ny fitantanana ny trosa, ny hofan-trano, ary ny boutique ihany.",
+ "Ianao no tompon'ny angona nampidirinao. Ny mpitantana sy ny mpanorina dia afaka mijery sy mamafa araka ity fitsipika ity.",
+ "Ny teny miafina dia voaaro: tsy azon'ny mpitantana na ny mpanorina jerena izany.",
+ "Ny Premium dia alefa amin'ny tanana (MVola, Orange Money, Airtel Money) ary ekena amin'ny mpitantana. Tsy misy famandoavana ho azy.",
+ "Ny Premium dia mandeha 30 andro isaky ny volana voafidy.",
+ "Ny bonus, ny point, ary ny lotterie dia azo ovaina na ajanona raha ilaina ny ekipa.",
+ "Ny ekipa dia afaka manova ireo fepetra ireo. Raha misy fanovana, dia hangataka indray ny fanekenao.",
+ "Ny fampiasana ny app dia midika fa nanaiky izany ianao."]},
+fr:{rT:"Règlement d'ARO",
+ r:["Les membres simples ne peuvent pas supprimer les notes ni la liste des personnes qui doivent de l'argent. Pour supprimer, ils font une demande (📨) auprès de l'admin.",
+ "Les fondateurs et admins voient le nom, le numéro, l'e-mail, la photo de profil, ainsi que les dettes et l'activité de tous les membres.",
+ "Un seul compte par numéro de téléphone. Un numéro déjà utilisé ne peut pas servir à créer un nouveau compte.",
+ "Les membres simples ne peuvent pas modifier leur numéro. L'e-mail est verrouillé une fois enregistré ; seul l'admin peut le modifier.",
+ "Les membres simples ne peuvent ajouter que 3 éléments (dettes ou personnes) par catégorie. Au-delà, il faut le Premium (abonnement mensuel).",
+ "La photo de profil est obligatoire pour tous les membres, afin de pouvoir les reconnaître.",
+ "Les propos injurieux, menaces ou mauvais usages entraînent la suppression immédiate du compte par l'admin ou le fondateur.",
+ "Les lotteries et les points sont réservés aux membres simples. Les résultats sont validés par l'équipe."],
+ cT:"Conditions d'utilisation",
+ c:["L'application sert uniquement à gérer les dettes, les loyers et la boutique.",
+ "Vous êtes responsable des données que vous saisissez. Les admins et fondateurs peuvent consulter et supprimer selon ce règlement.",
+ "Le mot de passe est protégé : ni l'admin ni le fondateur ne peuvent le consulter.",
+ "Le Premium se paie manuellement (MVola, Orange Money, Airtel Money) et est validé par l'admin. Aucun prélèvement automatique.",
+ "Le Premium dure 30 jours par mois choisi.",
+ "Les bonus, les points et les lotteries peuvent être modifiés ou arrêtés si l'équipe le juge nécessaire.",
+ "L'équipe peut modifier ces conditions ; votre acceptation vous sera alors redemandée.",
+ "Utiliser l'application signifie que vous acceptez ces conditions."]},
+en:{rT:"ARO house rules",
+ r:["Simple members cannot delete notes or the list of people who owe money. To delete, they send a request (📨) to an admin.",
+ "Founders and admins can see the name, phone, e-mail, profile photo, and the debts and activity of all members.",
+ "One account per phone number. A number that already has an account cannot be used again.",
+ "Simple members cannot change their phone number. E-mail is locked once saved; only an admin can change it.",
+ "Simple members may add only 3 items (debts or people) per category. Beyond that, Premium (monthly subscription) is required.",
+ "A profile photo is required for all members so they can be recognised.",
+ "Abusive language, threats or misuse lead to immediate account deletion by an admin or founder.",
+ "Lottery and points are for simple members. Results are confirmed by the team."],
+ cT:"Terms of use",
+ c:["The app is only for managing debts, rent and shop items.",
+ "You are responsible for the data you enter. Admins and founders may view and delete under these rules.",
+ "Your password is protected: neither admins nor founders can view it.",
+ "Premium is paid manually (MVola, Orange Money, Airtel Money) and confirmed by an admin. No automatic charges.",
+ "Premium lasts 30 days per chosen month.",
+ "Bonuses, points and lotteries may be changed or stopped if the team considers it necessary.",
+ "The team may change these terms; you will then be asked to accept again.",
+ "Using the app means you accept these terms."]}
+};
+
+// Soratra telo
+const T={
+mg:{
+ app:"Miaro ny volanao, miaro ny fifandraisanao",
+ premiumCountry:"Ny vidin'ny Premium dia miankina amin'ny firenena voafidy: Madagascar → Ar ; firenena hafa → € na $.", payInfoForeign:"Ho an'ny vahiny: mifandraisa amin'ny ekipa (fanampiana.aro@gmail.com) mba hahazoana ny antsipiriany momba ny fandoavana.",
+ theme:"Loko (mode)", themeAuto:"Mandeha ho azy (mazava)", themeLight:"Mazava (andro)", themeDark:"Maizina (alina)",
+ login:"Miditra", register:"Hamorona kaonty", newAcc:"Kaonty vaovao", haveAcc:"Efa manana kaonty",
+ name:"Anarana", phone:"Laharana finday (34 12 345 67)", pw:"Teny miafina (6 farafahakeliny)",
+ email:"Imailaka", emailOpt:"Imailaka (tsy voatery)", emailReq:"ilaina amin'ny mpanorina sy mpitantana", emailWarn:"Ilaina ny imailaka mba hahazoanao ny fahefanao ho mpitantana.",
+ refOpt:"Kaody fanasana ARO-XXXXXX (tsy voatery)",
+ needInfo:"Laharana 9 isa farafahakeliny, teny miafina 6 farafahakeliny.", needName:"Soraty ny anaranao.",
+ ck:"Efa novakiako ary nanaiky ny fitsipika sy ny fepetra fampiasana", ck_needed:"Tokony hanaiky ny fitsipika sy ny fepetra aloha ianao.",
+ legal:"Fitsipika sy fepetra", legalBtn:"📜 Fitsipika sy fepetra", aboutApp:"Momba ny ARO", creators:"Mpanorina", appVersion:"Dikan-teny", termsBtn:"📄 Fepetra fampiasana", privacyBtn:"🔒 Politika fiarovana ny angon-drakitra", dlTitle:"Azo alaina ny app ARO", dlHelp:"Raha Android : tsindrio ny bokotra, avy eo « Autoriser » raha misy hafatra « sources inconnues ».", dlBtn:"⬇️ Alaina ny APK", contactTitle:"Mifandraisa aminay", contactMail:"Mailaka", contactWa:"WhatsApp", accept:"Nanaiky aho, hitohy", close:"Hakatona", rateTitle:"⭐ Omeo hevitra ny ARO", rateHelp:"Inona no hevitrao momba ny ARO? Ny hevitrao dia mandeha mivantana any amin'ny ekipa.", ratePh:"Soraty eto ny hevitrao na soso-kevitra (tsy voatery)…", rateSend:"Alefa ny hevitra", rateNeed:"Misafidia kintana aloha (1 ka hatramin'ny 5).", rateThanks:"Misaotra betsaka ! Voaray ny hevitrao.", rateAgain:"Nomenao :", shareMore:"Tambazotra sosialy hafa", shareCopyOpen:(n)=>`Voadika ny hafatra. Apetraho ao amin'ny ${n}.`, adLabel:"Dokam-barotra", adHere:"📢 Mikasa hanao dokam-barotra eto ? Mifandraisa aminay", sponsorTitle:"Mpiara-miasa",
+ avatarTitle:"Sary profil (tsy maintsy)", avatarNote:"Ampidiro sary mba ahafantaran'ny ekipa anao. Tsy misy azo atao raha tsy misy sary.", avatarChange:"Ovay ny sary", avatarPick:"Safidio sary",
+ emailNeedTitle:"Imailaka ilaina (mpitantana)",
+ sending:"Mandefa...", loading:"Mampiditra...", retry:"Andramo indray",
+ home:"Fandraisana", profile:"Profil", adminPanel:"Takelaka fitantanana",
+ welcome:n=>`Tongasoa ato amin'ny ARO, ${n}!`,
+ planFree:"Fandaharana maimaim-poana", planPremium:"Premium",
+ premiumUntil:d=>`Premium hatramin'ny ${d}`,
+ unpaid:"tsy voaloa", up_t:"Trosa (tsy mbola voaloa)", up_h:"Hofan-trano (tsy mbola voaloa)", up_b:"Boutique (tsy mbola voaloa)", cat_t:"Trosa", cat_h:"Hofan-trano", cat_b:"Boutique",
+ hint_t:"Anaran'ny olona", hint_h:"Trano / mpanofa trano", hint_b:"Entana / mpividy",
+ phonePh:"Laharana (tsy voatery)", notePh:"Fanamarihana (tsy voatery)", due:"Daty famerana", amountPh:"Vola (Ar)",
+ add:"Ampio", addPay:"Ampio fandoavana", partialAmt:"Vola voaloa (Ar):", paid:"Voaloa", notPaid:"Tsy voaloa", del:"🗑", delRequest:"📨 Fangatahana famafana", delSent:"Nalefa ny fangatahana famafana. Ny mpitantana no hanamarina.", confirmDel:"Hofafana ve?",
+ delReqTitle:"Fangatahana famafana", delOk:"Ekena ny famafana", delNo:"Lavina",
+ empty:"Mbola tsy misy. Ampio ny voalohany etsy ambony.",
+ limitNote:n=>`Maimaim-poana: ${n} isa ambony indrindra isaky ny sokajy.`,
+ fillNameAmt:"Fenoy ny anarana sy ny vola.", limitReached:"Tanteraka ny fetra maimaim-poana (3). Mandehana any amin'ny Profil, dia Premium.",
+ st_unpaid:"Tsy voaloa", st_partial:"Voaloa ampahany", st_paid:"Voaloa",
+ cal:"Tetiandro", calNone:"Tsy misy daty famerana.", calc:"Kalkilatra",
+ hideAmts:"Afenina ny vola", showAmts:"Asehoy ny vola",
+ balance:"Solde", totalUnpaid:"Tsy voaloa rehetra", totalPaid:"Voaloa rehetra",
+ points:"Point", pointsNow:"Ny point anao", pointsTxt:"Mahazo point amin'ny lotterie isan'andro sy ny fanasana (10 isaky ny olona). 20 point = tikety 1.",
+ spinTitle:"🎰 Lotterie isan'andro", spinBtn:"🎰 Hilalao ankehitriny", spinWait:w=>`Miverena afaka ${w}`, spinGot:g=>`+${g} point!`,
+ lottery:"Tikety lotterie", lotteryNote:"Ny tombo-kevitra: isan-kerinandro, voamarina avy amin'ny mpitantana.",
+ shareTitle:"Zarazarao / Manasa", shareMsg:(c,l)=>`Miditra ao amin'ny ARO! Ampiasao ny kaody ${c}: ${l}`, shareBtn:"Zarazarao", copyBtn:"Adika ny hafatra", copied:"Voadika.", yourCode:"Ny kaodinao :", invited:n=>`Olona nasainao : ${n}`,
+ bonusTxt:"Bonus : 10 = Premium 7 andro - 25 = Premium 1 volana - 50 = Premium 3 volana - 100 = Premium 1 taona",
+ premium:"Premium", premiumDesc:"Premium : tsy misy fetra isan'ny sokajy, tsy misy doka.",
+ choosePlan:"Safidio ny plan", months:m=>`${m} volana`,
+ payInfo:"Aloa amin'ny laharana eto ambany, avy eo soraty ny laharana fanamarinana.",
+ reference:"Laharana fanamarinana ny fandoavana", sendReq:"Alefa ny fangatahana",
+ refNeeded:"Soraty ny laharana fanamarinana (4 litera farafahakeliny).", reqSent:"Voaray ny fangatahana. Hamarinina avy amin'ny mpitantana.",
+ myReq:"Ny fangatahako", noMyReq:"Tsy misy fangatahana mbola.",
+ settings:"Fikirana", lang:"Fiteny", country:"Firenena", currency:"Vola", notif:"Asehoy ny hafatra vaovao eo ambony",
+ notifHint:"Miseho eo ambony ny hafatra vaovao rehefa misokatra ny app.", notifBrowser:"Alefaso ny fampahatsiahivana avy amin'ny navigateur",
+ notifNo:"Tsy nomen'ny navigateur ny alalana.", markAllRead:"Vita ny famakiana",
+ save:"Tehirizo", saved:"Voatahiry.", nameLocked:"Ny anarana sy ny laharana dia tantanan'ny mpitantana.", lockedEmail:"Voaaro ny imailaka. Ny mpitantana ihany no afaka manova.",
+ simpleOn:"Mode Tsotra (antitra)", simpleOff:"Miverina amin'ny mode feno",
+ simpleDoka:"Doka kely: ny fampiasana ny ARO dia manampy antsika. Premium: tsy misy doka.",
+ back:"⬅ Hiverina", payWith:"Aloa amin'ny :", rappel:"🔔 Fampahatsiahivana", payBtn:"💰 Aloa",
+ payConfirm:"Efa nandoa ve ianao? Tsindrio OK raha efa nandoa.",
+ rappelTxt:(c,a,n,d)=>`${c} : ${a} - ${n} - aloa ${d}`, tomorrow:"rahampitso",
+ pwTitle:"Teny miafina", oldPw:"Teny miafina taloha", newPw:"Teny miafina vaovao", changePw:"Ovay ny teny miafina", pwChanged:"Voaova ny teny miafina.",
+ aboutTitle:"Fanampiana sy hevitra", aboutPh:"Hafatra ho an'ny ekipa...", send:"Alefa", thanks:"Voaray ny hafatrao. Misaotra!",
+ logout:"Hivoaka", other:"Hafa", deleteAcc:"Hamafa ny kaontiko", delAccConfirm:"Ho tena hofafanao ve ny kaontinao sy ny angonao rehetra?", delAccPw:"Ampidiro ny teny miafina :", delAccDone:"Voafafa ny kaontinao.", actTitle:"Lisitry ny hetsika (fidirana / fisoratana anarana)", sumTitle:"Famintinana",
+ msgs:"Hafatra", newMsgs:n=>`Hafatra vaovao : ${n}`, noMsgs:"Tsy misy hafatra.",
+ status_pending:"Miandry", status_approved:"Nekena", status_rejected:"Nolavina",
+ users:"Mpampiasa", requests:"Fangatahana Premium", approve:"Ekena", reject:"Lavina", noReq:"Tsy misy fangatahana miandry.",
+ membersTitle:"Lisitry ny mpampiasa", searchPh:"Hitady anarana na laharana finday...", lastSeen:"Farany niditra", angona:"Entana", showData:"Jereo ny angona", hideData:"Afenina ny angona",
+ supportInbox:"Hafatra avy amin'ny mpampiasa", reply:"Mamaly", replyPrompt:"Soraty ny valiny :",
+ announce:"Hafatra ho an'ny rehetra", announcePh:"Soraty ny hafatra...", sendAll:"Alefa ho an'ny rehetra", sent:"Voaray.",
+ addAdmin:"Ampio mpitantana", addFounder:"Ampio mpanorina", removeRole:"Esory ny andraikitra", founderOnly:"Ny mpanorina ihany no afaka manova.",
+ rightsTitle:"Fahefana ho an'ny mpitantana (safidio ny asa azony atao) :", editRights:"Fahefana",
+ rename:"Ovay ny anarana", newName:"Anarana vaovao", changePhone:"Ovay ny laharana", newPhone:"Laharana vaovao", changeEmail:"Ovay ny imailaka",
+ delUser:"Hamafa", delConfirm:"Hofafana tanteraka ity kaonty ity?",
+ role_founder:"Mpanorina", role_admin:"Mpitantana", role_user:"Mpampiasa",
+ pv_users:"Mahita ny mpampiasa sy ny angona", pv_support:"Mamaly ny fanampiana", pv_announce:"Mandefa hafatra", pv_requests:"Manamarina Premium", pv_rename:"Manova anarana", pv_phone:"Manova laharana",
+ err_need_login:"Miditra indray, azafady.", err_bad_input:"Diso ny vaovao nampidirina.", err_phone_taken:"Efa misy kaonty amin'io laharana io.",
+ err_bad_login:"Diso ny laharana na ny teny miafina.", err_bad_old:"Diso ny teny miafina taloha.", err_short_pw:"Teny miafina 6 farafahakeliny.",
+ err_limit:"Tanteraka ny fetra maimaim-poana.", err_not_found:"Tsy hita.", err_forbidden:"Tsy ampy ny alalana.",
+ err_server:"Misy olana amin'ny server.", err_network:"Tsy afaka mifandray amin'ny server. Jereo ny internet, dia andramo indray.",
+ err_bad_email:"Imailaka tsy mety.", err_email_needed:"Ilaina ny imailaka ho an'ny mpitantana.",
+ err_terms_needed:"Tokony hanaiky ny fitsipika alohanao.", err_no_delete:"Tsy azo amin'ny app ny famafana. Mangataka famafana.",
+ err_email_locked:"Voaaro ny imailaka. Mifandraisa amin'ny mpitantana.", err_bad_avatar:"Sary tsy mety. Safidio sary hafa.", err_spin_wait:"Efa nilalao androany. Miverena rahampitso."
+},
+fr:{
+ app:"Protégez votre argent, protégez vos relations",
+ premiumCountry:"Le prix Premium dépend du pays choisi : Madagascar → Ar ; autres pays → € ou $.", payInfoForeign:"Pour les étrangers : contactez l'équipe (fanampiana.aro@gmail.com) pour les détails de paiement.",
+ theme:"Thème", themeAuto:"Automatique (clair)", themeLight:"Clair (jour)", themeDark:"Sombre (nuit)",
+ login:"Connexion", register:"Créer un compte", newAcc:"Nouveau compte", haveAcc:"J'ai déjà un compte",
+ name:"Nom", phone:"Numéro (34 12 345 67)", pw:"Mot de passe (6 caractères minimum)",
+ email:"E-mail", emailOpt:"E-mail (facultatif)", emailReq:"obligatoire pour les fondateurs et administrateurs", emailWarn:"Une adresse e-mail est requise pour devenir administrateur.",
+ refOpt:"Code d'invitation ARO-XXXXXX (facultatif)",
+ needInfo:"Numéro d'au moins 9 chiffres, mot de passe d'au moins 6 caractères.", needName:"Saisissez votre nom.",
+ ck:"J'ai lu et j'accepte le règlement et les conditions d'utilisation", ck_needed:"Vous devez accepter le règlement et les conditions d'utilisation.",
+ legal:"Règlement et conditions", legalBtn:"📜 Règlement et conditions", aboutApp:"À propos", creators:"Créateurs", appVersion:"Version", termsBtn:"📄 Conditions d'utilisation", privacyBtn:"🔒 Politique de confidentialité", dlTitle:"Télécharger l'application ARO", dlHelp:"Sur Android : appuyez sur le bouton, puis sur « Autoriser » si un message « Sources inconnues » apparaît.", dlBtn:"⬇️ Télécharger l'APK", contactTitle:"Nous contacter", contactMail:"E-mail", contactWa:"WhatsApp", accept:"J'accepte, continuer", close:"Fermer", rateTitle:"⭐ Donnez votre avis sur ARO", rateHelp:"Que pensez-vous d'ARO ? Votre avis est envoyé directement à l'équipe.", ratePh:"Écrivez votre avis ou vos suggestions (facultatif)…", rateSend:"Envoyer mon avis", rateNeed:"Choisissez d'abord une note (1 à 5 étoiles).", rateThanks:"Merci beaucoup ! Votre avis a bien été reçu.", rateAgain:"Votre note :", shareMore:"Autres réseaux sociaux", shareCopyOpen:(n)=>`Message copié. Collez-le dans ${n}.`, adLabel:"Publicité", adHere:"📢 Faire de la publicité ici ? Contactez-nous", sponsorTitle:"Partenaires",
+ avatarTitle:"Photo de profil (obligatoire)", avatarNote:"Ajoutez une photo pour que l'équipe puisse vous reconnaître. Impossible sans photo.", avatarChange:"Changer la photo", avatarPick:"Choisir une photo",
+ emailNeedTitle:"E-mail requis (administrateur)",
+ sending:"Envoi...", loading:"Chargement...", retry:"Réessayer",
+ home:"Accueil", profile:"Profil", adminPanel:"Espace admin",
+ welcome:n=>`Bienvenue sur ARO, ${n} !`,
+ planFree:"Offre gratuite", planPremium:"Premium",
+ premiumUntil:d=>`Premium jusqu'au ${d}`,
+ unpaid:"impayé", up_t:"Dettes (impayées)", up_h:"Loyers (impayés)", up_b:"Boutique (impayée)", cat_t:"Dettes", cat_h:"Loyers", cat_b:"Boutique",
+ hint_t:"Nom de la personne", hint_h:"Maison / locataire", hint_b:"Article / acheteur",
+ phonePh:"Téléphone (facultatif)", notePh:"Note (facultative)", due:"Échéance", amountPh:"Montant",
+ add:"Ajouter", addPay:"Ajouter un paiement", partialAmt:"Montant payé :", paid:"Payé", notPaid:"Non payé", del:"🗑", delRequest:"📨 Demander la suppression", delSent:"Demande de suppression envoyée. L'administrateur la validera.", confirmDel:"Supprimer ?",
+ delReqTitle:"Demandes de suppression", delOk:"Accepter", delNo:"Refuser",
+ empty:"Rien pour l'instant. Ajoutez le premier ci-dessus.",
+ limitNote:n=>`Gratuit : ${n} éléments maximum par catégorie.`,
+ fillNameAmt:"Remplissez le nom et le montant.", limitReached:"Limite gratuite atteinte (3). Allez dans Profil pour passer en Premium.",
+ st_unpaid:"Non payé", st_partial:"Partiellement payé", st_paid:"Payé",
+ cal:"Calendrier", calNone:"Aucune échéance.", calc:"Calculatrice",
+ hideAmts:"Masquer les montants", showAmts:"Afficher les montants",
+ balance:"Solde", totalUnpaid:"Total impayé", totalPaid:"Total payé",
+ points:"Points", pointsNow:"Vos points", pointsTxt:"Gagnez des points avec la loterie quotidienne et les invitations (10 par personne). 20 points = 1 ticket.",
+ spinTitle:"🎰 Loterie quotidienne", spinBtn:"🎰 Jouer maintenant", spinWait:w=>`Revenez dans ${w}`, spinGot:g=>`+${g} points !`,
+ lottery:"Tickets de loterie", lotteryNote:"Tirage chaque semaine, validé par l'administrateur.",
+ shareTitle:"Partager / Inviter", shareMsg:(c,l)=>`Rejoignez-moi sur ARO ! Code : ${c} — ${l}`, shareBtn:"Partager", copyBtn:"Copier le message", copied:"Copié.", yourCode:"Votre code :", invited:n=>`Personnes invitées : ${n}`,
+ bonusTxt:"Bonus : 10 = Premium 7 jours - 25 = Premium 1 mois - 50 = Premium 3 mois - 100 = Premium 1 an",
+ premium:"Premium", premiumDesc:"Premium : aucune limite d'éléments, sans publicité.",
+ choosePlan:"Choisissez une offre", months:m=>`${m} mois`,
+ payInfo:"Envoyez le paiement au numéro ci-dessous, puis saisissez la référence.",
+ reference:"Référence de la transaction", sendReq:"Envoyer la demande",
+ refNeeded:"Saisissez la référence (4 caractères minimum).", reqSent:"Demande reçue. Elle sera validée par un administrateur.",
+ myReq:"Mes demandes", noMyReq:"Aucune demande pour l'instant.",
+ settings:"Paramètres", lang:"Langue", country:"Pays", currency:"Devise", notif:"Afficher les nouveaux messages en haut",
+ notifHint:"Un bandeau en haut s'affiche à l'ouverture de l'application.", notifBrowser:"Activer les notifications du navigateur",
+ notifNo:"Le navigateur n'a pas accordé l'autorisation.", markAllRead:"Marquer comme lu",
+ save:"Enregistrer", saved:"Enregistré.", nameLocked:"Le nom et le numéro sont gérés par l'administrateur.", lockedEmail:"E-mail verrouillé. Seul l'administrateur peut le modifier.",
+ simpleOn:"Mode Simple (seniors)", simpleOff:"Revenir au mode complet",
+ simpleDoka:"Petite publicité : utiliser ARO nous aide. Premium : sans publicité.",
+ back:"⬅ Retour", payWith:"Payer avec :", rappel:"🔔 Relancer", payBtn:"💰 Payer",
+ payConfirm:"Avez-vous déjà payé ? Cliquez sur OK si oui.",
+ rappelTxt:(c,a,n,d)=>`${c} : ${a} - ${n} - échéance ${d}`, tomorrow:"demain",
+ pwTitle:"Mot de passe", oldPw:"Ancien mot de passe", newPw:"Nouveau mot de passe", changePw:"Changer le mot de passe", pwChanged:"Mot de passe modifié.",
+ aboutTitle:"Support et suggestions", aboutPh:"Message pour l'équipe...", send:"Envoyer", thanks:"Message reçu. Merci !",
+ logout:"Se déconnecter", other:"Autre", deleteAcc:"Supprimer mon compte", delAccConfirm:"Supprimer définitivement votre compte et toutes vos données ?", delAccPw:"Saisissez votre mot de passe :", delAccDone:"Votre compte a été supprimé.", actTitle:"Activité (connexions / inscriptions)", sumTitle:"Résumé",
+ msgs:"Messages", newMsgs:n=>`Nouveaux messages : ${n}`, noMsgs:"Aucun message.",
+ status_pending:"En attente", status_approved:"Validée", status_rejected:"Refusée",
+ users:"Utilisateurs", requests:"Demandes Premium", approve:"Valider", reject:"Refuser", noReq:"Aucune demande en attente.",
+ membersTitle:"Liste des membres", searchPh:"Rechercher un nom ou un numéro...", lastSeen:"Dernière visite", angona:"Éléments", showData:"Voir les données", hideData:"Masquer les données",
+ supportInbox:"Messages des membres", reply:"Répondre", replyPrompt:"Écrivez la réponse :",
+ announce:"Message à tous", announcePh:"Écrivez le message...", sendAll:"Envoyer à tous", sent:"Envoyé.",
+ addAdmin:"Ajouter admin", addFounder:"Ajouter fondateur", removeRole:"Retirer le rôle", founderOnly:"Seul le fondateur peut modifier.",
+ rightsTitle:"Droits de l'admin (choisissez ce qu'il peut faire) :", editRights:"Droits",
+ rename:"Modifier le nom", newName:"Nouveau nom", changePhone:"Modifier le numéro", newPhone:"Nouveau numéro", changeEmail:"Modifier l'e-mail",
+ delUser:"Supprimer", delConfirm:"Supprimer définitivement ce compte ?",
+ role_founder:"Fondateur", role_admin:"Admin", role_user:"Utilisateur",
+ pv_users:"Voir les membres et leurs données", pv_support:"Répondre au support", pv_announce:"Envoyer des messages", pv_requests:"Valider le Premium", pv_rename:"Modifier les noms", pv_phone:"Modifier les numéros",
+ err_need_login:"Reconnectez-vous.", err_bad_input:"Données invalides.", err_phone_taken:"Ce numéro a déjà un compte.",
+ err_bad_login:"Numéro ou mot de passe incorrect.", err_bad_old:"Ancien mot de passe incorrect.", err_short_pw:"Mot de passe : 6 caractères minimum.",
+ err_limit:"Limite gratuite atteinte.", err_not_found:"Introuvable.", err_forbidden:"Accès refusé.",
+ err_server:"Erreur du serveur.", err_network:"Impossible de joindre le serveur. Vérifiez votre connexion.",
+ err_bad_email:"E-mail invalide.", err_email_needed:"E-mail obligatoire pour les admins.",
+ err_terms_needed:"Vous devez accepter le règlement.", err_no_delete:"Suppression impossible dans l'app. Faites une demande.",
+ err_email_locked:"E-mail verrouillé. Contactez l'admin.", err_bad_avatar:"Photo invalide. Choisissez une autre photo.", err_spin_wait:"Déjà joué aujourd'hui. Revenez demain."
+},
+en:{
+ app:"Protect your money, protect your relationships",
+ premiumCountry:"Premium price depends on the selected country: Madagascar → Ar; other countries → € or $.", payInfoForeign:"For foreign members: contact the team (fanampiana.aro@gmail.com) for payment details.",
+ theme:"Theme", themeAuto:"Automatic (light)", themeLight:"Light (day)", themeDark:"Dark (night)",
+ login:"Log in", register:"Create account", newAcc:"New account", haveAcc:"I already have an account",
+ name:"Name", phone:"Phone number (34 12 345 67)", pw:"Password (6 characters minimum)",
+ email:"E-mail", emailOpt:"E-mail (optional)", emailReq:"required for founders and admins", emailWarn:"An e-mail address is required to become an admin.",
+ refOpt:"Invite code ARO-XXXXXX (optional)",
+ needInfo:"Phone with at least 9 digits, password of 6+ characters.", needName:"Enter your name.",
+ ck:"I have read and accept the house rules and terms of use", ck_needed:"You must accept the house rules and terms of use.",
+ legal:"House rules and terms", legalBtn:"📜 House rules and terms", aboutApp:"About", creators:"Creators", appVersion:"Version", termsBtn:"📄 Terms of use", privacyBtn:"🔒 Privacy policy", dlTitle:"Download the ARO app", dlHelp:"On Android: tap the button, then 'Allow' if an 'unknown sources' message appears.", dlBtn:"⬇️ Download APK", contactTitle:"Contact us", contactMail:"E-mail", contactWa:"WhatsApp", accept:"I accept, continue", close:"Close", rateTitle:"⭐ Rate ARO", rateHelp:"What do you think of ARO? Your feedback goes straight to the team.", ratePh:"Write your feedback or suggestions (optional)…", rateSend:"Send feedback", rateNeed:"Please pick a rating first (1 to 5 stars).", rateThanks:"Thank you! Your feedback was received.", rateAgain:"Your rating:", shareMore:"More social networks", shareCopyOpen:(n)=>`Message copied. Paste it in ${n}.`, adLabel:"Ad", adHere:"📢 Advertise here? Contact us", sponsorTitle:"Partners",
+ avatarTitle:"Profile photo (required)", avatarNote:"Add a photo so the team can recognise you. You cannot continue without one.", avatarChange:"Change photo", avatarPick:"Choose a photo",
+ emailNeedTitle:"E-mail required (admin)",
+ sending:"Sending...", loading:"Loading...", retry:"Retry",
+ home:"Home", profile:"Profile", adminPanel:"Admin panel",
+ welcome:n=>`Welcome to ARO, ${n}!`,
+ planFree:"Free plan", planPremium:"Premium",
+ premiumUntil:d=>`Premium until ${d}`,
+ unpaid:"unpaid", up_t:"Debts (unpaid)", up_h:"Rent (unpaid)", up_b:"Shop (unpaid)", cat_t:"Debts", cat_h:"Rent", cat_b:"Shop",
+ hint_t:"Person's name", hint_h:"House / tenant", hint_b:"Item / buyer",
+ phonePh:"Phone (optional)", notePh:"Note (optional)", due:"Due date", amountPh:"Amount",
+ add:"Add", addPay:"Add payment", partialAmt:"Amount paid:", paid:"Paid", notPaid:"Not paid", del:"🗑", delRequest:"📨 Request deletion", delSent:"Deletion request sent. An admin will confirm it.", confirmDel:"Delete?",
+ delReqTitle:"Deletion requests", delOk:"Accept", delNo:"Reject",
+ empty:"Nothing yet. Add the first one above.",
+ limitNote:n=>`Free: up to ${n} items per category.`,
+ fillNameAmt:"Fill in the name and amount.", limitReached:"Free limit reached (3). Go to Profile to upgrade to Premium.",
+ st_unpaid:"Not paid", st_partial:"Partly paid", st_paid:"Paid",
+ cal:"Calendar", calNone:"No due dates.", calc:"Calculator",
+ hideAmts:"Hide amounts", showAmts:"Show amounts",
+ balance:"Balance", totalUnpaid:"Total unpaid", totalPaid:"Total paid",
+ points:"Points", pointsNow:"Your points", pointsTxt:"Earn points with the daily lottery and invitations (10 per person). 20 points = 1 ticket.",
+ spinTitle:"🎰 Daily lottery", spinBtn:"🎰 Play now", spinWait:w=>`Come back in ${w}`, spinGot:g=>`+${g} points!`,
+ lottery:"Lottery tickets", lotteryNote:"Weekly draw, confirmed by the admin.",
+ shareTitle:"Share / Invite", shareMsg:(c,l)=>`Join me on ARO! Code: ${c} — ${l}`, shareBtn:"Share", copyBtn:"Copy the message", copied:"Copied.", yourCode:"Your code:", invited:n=>`People invited: ${n}`,
+ bonusTxt:"Bonus: 10 = Premium 7 days - 25 = Premium 1 month - 50 = Premium 3 months - 100 = Premium 1 year",
+ premium:"Premium", premiumDesc:"Premium: no item limit, no ads.",
+ choosePlan:"Choose a plan", months:m=>`${m} month${m>1?"s":""}`,
+ payInfo:"Send the payment to the number below, then enter the reference.",
+ reference:"Transaction reference", sendReq:"Send request",
+ refNeeded:"Enter the reference (4 characters minimum).", reqSent:"Request received. An admin will confirm it.",
+ myReq:"My requests", noMyReq:"No requests yet.",
+ settings:"Settings", lang:"Language", country:"Country", currency:"Currency", notif:"Show new messages at the top",
+ notifHint:"A banner at the top appears when you open the app.", notifBrowser:"Enable browser notifications",
+ notifNo:"The browser did not grant permission.", markAllRead:"Mark as read",
+ save:"Save", saved:"Saved.", nameLocked:"Name and number are managed by an admin.", lockedEmail:"E-mail is locked. Only an admin can change it.",
+ simpleOn:"Simple mode (for seniors)", simpleOff:"Back to full mode",
+ simpleDoka:"Small ad: using ARO helps us. Premium: no ads.",
+ back:"⬅ Back", payWith:"Pay with:", rappel:"🔔 Remind", payBtn:"💰 Pay",
+ payConfirm:"Have you already paid? Click OK if yes.",
+ rappelTxt:(c,a,n,d)=>`${c}: ${a} - ${n} - due ${d}`, tomorrow:"tomorrow",
+ pwTitle:"Password", oldPw:"Current password", newPw:"New password", changePw:"Change password", pwChanged:"Password changed.",
+ aboutTitle:"Support and feedback", aboutPh:"Message for the team...", send:"Send", thanks:"Message received. Thank you!",
+ logout:"Log out", other:"Other", deleteAcc:"Delete my account", delAccConfirm:"Permanently delete your account and all your data?", delAccPw:"Enter your password:", delAccDone:"Your account has been deleted.", actTitle:"Activity (logins / sign-ups)", sumTitle:"Summary",
+ msgs:"Messages", newMsgs:n=>`New messages: ${n}`, noMsgs:"No messages.",
+ status_pending:"Pending", status_approved:"Approved", status_rejected:"Rejected",
+ users:"Users", requests:"Premium requests", approve:"Approve", reject:"Reject", noReq:"No pending requests.",
+ membersTitle:"Member list", searchPh:"Search by name or number...", lastSeen:"Last visit", angona:"Items", showData:"View data", hideData:"Hide data",
+ supportInbox:"Member messages", reply:"Reply", replyPrompt:"Write the reply:",
+ announce:"Message to everyone", announcePh:"Write the message...", sendAll:"Send to everyone", sent:"Sent.",
+ addAdmin:"Add admin", addFounder:"Add founder", removeRole:"Remove role", founderOnly:"Only the founder can change this.",
+ rightsTitle:"Admin rights (choose what they can do):", editRights:"Rights",
+ rename:"Rename", newName:"New name", changePhone:"Change number", newPhone:"New number", changeEmail:"Change e-mail",
+ delUser:"Delete", delConfirm:"Permanently delete this account?",
+ role_founder:"Founder", role_admin:"Admin", role_user:"User",
+ pv_users:"View members and their data", pv_support:"Answer support", pv_announce:"Send messages", pv_requests:"Approve Premium", pv_rename:"Edit names", pv_phone:"Edit phone numbers",
+ err_need_login:"Please log in again.", err_bad_input:"Invalid input.", err_phone_taken:"This number already has an account.",
+ err_bad_login:"Wrong number or password.", err_bad_old:"Current password is wrong.", err_short_pw:"Password: at least 6 characters.",
+ err_limit:"Free limit reached.", err_not_found:"Not found.", err_forbidden:"Access denied.",
+ err_server:"Server error.", err_network:"Cannot reach the server. Check your internet connection.",
+ err_bad_email:"Invalid e-mail.", err_email_needed:"An e-mail is required for admins.",
+ err_terms_needed:"You must accept the house rules.", err_no_delete:"Deletion is not possible in the app. Send a request.",
+ err_email_locked:"E-mail is locked. Contact an admin.", err_bad_avatar:"Invalid photo. Choose another one.", err_spin_wait:"Already played today. Come back tomorrow."
+}
+};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const t=k=>{const d=T[LANG]||T.mg;return d[k]!==undefined?d[k]:(T.mg[k]!==undefined?T.mg[k]:k)};
+const errMsg=e=>t("err_"+(e.code||"server"));
+const money=n=>{if(HIDE)return "•••••";const c=(ME&&ME.currency)||"Ar";return Number(n||0).toLocaleString("fr-FR")+" "+symOf(c)};
+// Premium sy fandoavana: vola Ariary foana
+const moneyAr=n=>{if(HIDE)return "•••••";return Number(n||0).toLocaleString("fr-FR")+" Ar"};
+// Vidin'ny Premium: Ar ho an'ny Malagasy, € / $ ho an'ny vahiny
+const fmtCur=(n,cur)=>cur==="Ar"?Number(n||0).toLocaleString("fr-FR")+" Ar":Number(n||0).toLocaleString("fr-FR",{maximumFractionDigits:2})+" "+symOf(cur);
+const fmtAmt=(n,cur)=>fmtCur(n,cur||"Ar");
+const fmtDate=s=>new Date(s).toLocaleDateString(LANG==="en"?"en-GB":"fr-FR");
+const fmtDT=ts=>new Date(ts).toLocaleString(LANG==="en"?"en-GB":"fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+const fmtWait=ms=>{const h=Math.floor(ms/3600000),mn=Math.ceil((ms%3600000)/60000);return h+"h "+mn+"m"};
+const paidOf=x=>x.ok?x.v:Math.min(x.v,x.pay||0);
+const remOf=x=>Math.max(0,x.v-paidOf(x));
+const st=x=>remOf(x)===0?t("st_paid"):paidOf(x)>0?t("st_partial"):t("st_unpaid");
+const owed=k=>DT[k].reduce((a,x)=>a+remOf(x),0);
+const paidSum=k=>DT[k].reduce((a,x)=>a+paidOf(x),0);
+const totalOwed=()=>owed("t")+owed("h")+owed("b");
+const totalPaid=()=>paidSum("t")+paidSum("h")+paidSum("b");
+const can=k=>!!ME&&(ME.founder||(ME.admin&&(ME.perms||[]).includes(k)));
+const roleLabel=r=>t("role_"+(r||"user"));
+const avatarHTML=(src,name,size)=>src
+  ?`<img class="av" src="${src}" alt="" style="width:${size}px;height:${size}px">`
+  :`<div class="av ph" style="width:${size}px;height:${size}px">${esc(String(name||"?").slice(0,1).toUpperCase())}</div>`;
+const spinReady=()=>!ME||((ME.last_spin||0)+DAY<=Date.now());
+
+let LANG=localStorage.getItem("aro_lang")||"mg";
+let TOK=localStorage.getItem("aro_tok")||"";
+let HIDE=localStorage.getItem("aro_hide")==="1";
+let SIMPLE=localStorage.getItem("aro_simple")==="1";
+let ME=null, DT={t:[],h:[],b:[]}, tab="home", PAYSEL=null, mode="login", MYREQ=[], ADM=null, ADM_OPEN=null, ADM_DATA={}, MSGS=[], UNSEEN=0, TIMER=null;
+
+// Fanasana avy amin'ny URL (?ref=ARO-XXXXXX)
+(()=>{const q=new URLSearchParams(location.search).get("ref");if(q)localStorage.setItem("aro_ref",q)})();
+
+async function api(path,opt={}){
+  let r;
+  try{
+    r=await fetch(API+path,{method:opt.method||"GET",body:opt.body,
+      headers:{"content-type":"application/json",...(TOK?{authorization:"Bearer "+TOK}:{})},
+      signal:AbortSignal.timeout(15000)});
+  }catch(e){
+    const x=new Error("network");x.code="network";throw x;
+  }
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const x=new Error(j.error||"server");x.code=j.error||"server";x.status=r.status;x.wait=j.wait;throw x}
+  return j;
+}
+
+function langSel(id,onch=""){
+  return `<select id="${id}" ${onch?`onchange="${onch}"`:""}>${[["mg","Malagasy"],["fr","Français"],["en","English"]]
+    .map(([v,l])=>`<option value="${v}" ${LANG===v?"selected":""}>${l}</option>`).join("")}</select>`;
+}
+function countrySel(id,country){
+  const sel=(country&&CUR_OF[country]!==undefined)?country:"Madagascar";
+  return `<select id="${id}" onchange="document.getElementById('scu').value=CUR_OF[this.value]||'USD'">${COUNTRIES.map(([c])=>`<option value="${c}" ${sel===c?"selected":""}>${c==="other"?t("other"):c}</option>`).join("")}</select>`;
+}
+function curSel(id,cur){
+  return `<select id="${id}">${CURS.map(c=>`<option value="${c}" ${cur===c?"selected":""}>${CUR[c][0]} — ${CUR[c][1]}</option>`).join("")}</select>`;
+}
+const pwField=(id,ph)=>`<div class="pw"><input id="${id}" type="password" placeholder="${ph}"><button type="button" class="eye" onclick="togglePw('${id}',this)">👁</button></div>`;
+function togglePw(id,btn){const e=$(id);e.type=e.type==="password"?"text":"password";btn.textContent=e.type==="password"?"👁":"🙈"}
+const permBoxes=()=>PERMS.map(k=>`<label class="row"><input type="checkbox" name="pk" value="${k}"><span>${t("pv_"+k)}</span></label>`).join("");
+
+// ---- Fepetra: overlay ----
+// Adiresy ara-barotra: soraty eto raha vonona (ohatra "aro@gmail.com" sy "261340000000"). Raha foana, tsy aseho ny bokotra.
+const CONTACT={email:"fanampiana.aro@gmail.com",wa:""};
+// Dokam-barotra / mpiara-miasa: ampio eto ny mpanome tolotra. {t:"lahatsoratra", u:"rohy", img:"rohy sary (tsy voatery)"}
+// Ny vola dia aloan'ny mpanome dokam-barotra mivantana amin'ny MVola / Orange Money / Airtel Money an'ny mpanorina.
+const ADS=[];
+function adBox(){
+  if(!ME||ME.premium||ME.admin)return "";
+  const a=ADS.length?ADS[Math.floor(Date.now()/8000)%ADS.length]:null;
+  let inner;
+  if(a){
+    const body=a.img?`<img src="${esc(a.img)}" alt="${esc(a.t||"")}">`:esc(a.t||"");
+    inner=`<a href="${esc(a.u||"#")}" target="_blank" rel="noopener sponsored">${body}</a>`;
+  }else if(CONTACT.email||CONTACT.wa){
+    const href=CONTACT.email?`mailto:${esc(CONTACT.email)}?subject=${encodeURIComponent("Dokam-barotra ARO")}`:`https://wa.me/${esc(CONTACT.wa)}`;
+    inner=`<a href="${href}" target="_blank">${t("adHere")}</a>`;
+  }else return "";
+  return `<div class="adbox" id="adbox"><small>${t("adLabel")}</small>${inner}</div>`;
+}
+setInterval(()=>{const b=document.getElementById("adbox");if(b&&ADS.length>1){const n=document.createElement("div");n.innerHTML=adBox();if(n.firstChild)b.replaceWith(n.firstChild)}},8000);
+function dlHTML(){
+  return `<div class="card"><h3>📲 ${t("dlTitle")}</h3><div class="mu">${t("dlHelp")}</div>
+    <button onclick="location.href='ARO.apk'">${t("dlBtn")}</button></div>`;
+}
+function contactHTML(){
+  if(!CONTACT.email&&!CONTACT.wa)return "";
+  return `<div class="card"><h3>🤝 ${t("contactTitle")}</h3>
+    ${CONTACT.email?`<button class="o" onclick="location.href='mailto:${esc(CONTACT.email)}?subject=${encodeURIComponent("Partenariat ARO")}'">📧 ${t("contactMail")}</button>`:""}
+    ${CONTACT.wa?`<button class="o" onclick="window.open('https://wa.me/${esc(CONTACT.wa)}','_blank')">💬 ${t("contactWa")}</button>`:""}
+  </div>`;
+}
+function legalHTML(){
+  const L=LEGAL[LANG]||LEGAL.mg;
+  return `<h3>${esc(L.rT)}</h3><div class="legal"><ol>${L.r.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
+    <h3>${esc(L.cT)}</h3><ol>${L.c.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`;
+}
+function showLegal(){
+  const d=document.createElement("div");
+  d.className="ov";d.id="lg";
+  d.innerHTML=`<div class="card">${legalHTML()}<button onclick="$('lg').remove()">${t("close")}</button></div>`;
+  document.body.appendChild(d);
+}
+
+async function setLangProfile(v){
+  LANG=v;localStorage.setItem("aro_lang",v);
+  if(ME&&TOK){try{ME=await api("/api/me",{method:"PUT",body:JSON.stringify({lang:v})})}catch(e){}}
+  render();
+}
+function setLangAuth(v){
+  const keep={p:$("p")?$("p").value:"",w:$("w")?$("w").value:"",n:$("n")?$("n").value:"",e:$("em")?$("em").value:"",rf:$("rf")?$("rf").value:"",ck:$("ck")?$("ck").checked:false};
+  LANG=v;localStorage.setItem("aro_lang",v);render();
+  if($("p"))$("p").value=keep.p;if($("w"))$("w").value=keep.w;if($("n"))$("n").value=keep.n;if($("em"))$("em").value=keep.e;if($("rf"))$("rf").value=keep.rf;if($("ck"))$("ck").checked=keep.ck;
+}
+function setMode(m){mode=m;render()}
+function setMsg(x){const e=$("msg");if(e)e.textContent=x}
+
+function authView(){
+  const reg=mode==="reg";
+  $("m").innerHTML=`<div class="card"><h2>${reg?t("register"):t("login")}</h2>
+    ${reg?`<input id="n" placeholder="${t("name")}">`:""}
+    <input id="p" type="tel" placeholder="${t("phone")}">
+    ${pwField("w",t("pw"))}
+    <input id="em" type="email" placeholder="${t("emailOpt")}">
+    ${reg?`<input id="rf" placeholder="${t("refOpt")}" value="${esc(localStorage.getItem("aro_ref")||"")}">
+    <label class="row"><input type="checkbox" id="ck"><span>${t("ck")}</span></label>
+    <button class="s o" onclick="showLegal()">${t("legalBtn")}</button>`:""}
+    <button onclick="submitAuth()">${reg?t("register"):t("login")}</button>
+    <button class="o" onclick="setMode('${reg?"login":"reg"}')">${reg?t("haveAcc"):t("newAcc")}</button>
+    <div id="msg" class="mu"></div></div>
+    ${dlHTML()}${contactHTML()}
+    <div class="card"><div class="row"><span class="mu">${t("lang")}</span>${langSel("la","setLangAuth(this.value)")}</div></div>`;
+  $("nav").innerHTML="";
+}
+
+async function loadAll(){
+  ME=await api("/api/me");
+  DT=(await api("/api/data")).data;
+  LANG=ME.lang||LANG;
+  localStorage.setItem("aro_lang",LANG);
+}
+
+async function loadMsgs(){
+  const j=await api("/api/messages");
+  MSGS=j.messages;UNSEEN=j.unseen;
+  renderBanner();
+}
+
+function renderBanner(){
+  const b=$("nb");
+  if(!TOK||!ME||!UNSEEN||gateView()){b.style.display="none";return}
+  const last=MSGS[0];
+  b.style.display="block";
+  b.innerHTML="🔔 "+esc(t("newMsgs")(UNSEEN))+(last?" — "+esc(last.text.slice(0,60)):"");
+  b.onclick=()=>go("msgs");
+}
+
+async function openMsgs(){
+  try{
+    await loadMsgs();
+    await api("/api/messages/seen",{method:"POST"});
+    await loadMsgs();
+  }catch(e){}
+  render();
+}
+
+async function markSeen(){
+  try{await api("/api/messages/seen",{method:"POST"});await loadMsgs()}catch(e){}
+  render();
+}
+
+function notifyOnOpen(){
+  try{
+    if(ME.notif&&UNSEEN>0&&"Notification" in window&&Notification.permission==="granted")
+      new Notification("ARO",{body:t("newMsgs")(UNSEEN)});
+  }catch(e){}
+}
+
+function startTimer(){
+  if(!TIMER)TIMER=setInterval(()=>{if(TOK&&ME&&!gateView())loadMsgs().catch(()=>{})},60000);
+}
+
+async function submitAuth(){
+  const p=$("p").value,w=$("w").value,n=mode==="reg"?$("n").value.trim():"";
+  const emTyped=$("em")?$("em").value.trim():"";
+  if(mode==="reg"&&!n)return setMsg(t("needName"));
+  if(p.replace(/\D/g,"").length<9||w.length<6)return setMsg(t("needInfo"));
+  if(mode==="reg"&&!$("ck").checked)return setMsg(t("ck_needed"));
+  setMsg(t("sending"));
+  try{
+    const body=mode==="reg"
+      ?{phone:p,name:n,password:w,lang:LANG,email:emTyped,ref:$("rf").value.trim(),terms:true}
+      :{phone:p,password:w};
+    const j=await api(mode==="reg"?"/api/register":"/api/login",{method:"POST",body:JSON.stringify(body)});
+    TOK=j.token;localStorage.setItem("aro_tok",TOK);
+    if(mode==="reg")localStorage.removeItem("aro_ref");
+    await loadAll();
+    if(mode!=="reg"&&emTyped&&emTyped!==ME.email){
+      try{ME=await api("/api/me",{method:"PUT",body:JSON.stringify({email:emTyped})})}catch(e){}
+    }
+    await loadMsgs().catch(()=>{});
+    startTimer();
+    tab="home";render();
+  }catch(e){setMsg(errMsg(e))}
+}
+
+function logout(){
+  if(TOK)api("/api/logout",{method:"POST"}).catch(()=>{});
+  TOK="";ME=null;DT={t:[],h:[],b:[]};ADM=null;ADM_OPEN=null;ADM_DATA={};MYREQ=[];MSGS=[];UNSEEN=0;
+  tab="home";mode="login";
+  localStorage.removeItem("aro_tok");
+  render();
+}
+
+async function boot(){
+  $("hs").textContent=t("app");
+  if(!TOK)return render();
+  $("m").innerHTML=`<div class="card">${t("loading")}</div>`;$("nav").innerHTML="";
+  try{
+    await loadAll();
+    await loadMsgs().catch(()=>{});
+    notifyOnOpen();
+    startTimer();
+    render();
+  }catch(e){
+    if(e.status===401){logout();return}
+    $("m").innerHTML=`<div class="card">${errMsg(e)}<button onclick="boot()">${t("retry")}</button></div>`;
+    $("nav").innerHTML="";
+  }
+}
+
+async function sv(){
+  try{await api("/api/data",{method:"PUT",body:JSON.stringify(DT)})}
+  catch(e){alert(errMsg(e))}
+  render();
+}
+
+// Loko: automatique (mazava 6h–18h, maizina avy eo) na safidy an-tànana
+function themeVal(){try{return localStorage.getItem("aro_theme")||"auto"}catch(e){return "auto"}}
+function applyTheme(){
+  const m=themeVal(),h=new Date().getHours();
+  const light=m==="light"||(m==="auto"&&h>=6&&h<18);
+  document.documentElement.classList.toggle("light",light);
+  const mt=document.querySelector('meta[name="theme-color"]');
+  if(mt)mt.setAttribute("content",light?"#eef3fb":"#0b1222");
+}
+function setTheme(v){try{localStorage.setItem("aro_theme",v)}catch(e){}applyTheme();render()}
+function toggleHide(){HIDE=!HIDE;localStorage.setItem("aro_hide",HIDE?"1":"0");render()}
+function setSimple(v){SIMPLE=!!v;localStorage.setItem("aro_simple",SIMPLE?"1":"0");tab="home";render();scrollTo(0,0)}
+
+// ---- Gate: terms → sary → imailaka (admin) ----
+function gateView(){
+  if(!ME)return "";
+  if(!ME.terms_ok){
+    return `<h2>📜 ${t("legal")}</h2><div class="card">${legalHTML()}
+      <label class="row"><input type="checkbox" id="ck2"><span>${t("ck")}</span></label>
+      <button onclick="acceptTerms()">${t("accept")}</button>
+      <button class="o" onclick="logout()">${t("logout")}</button></div>`;
+  }
+  if(!ME.avatar){
+    return `<h2>📷 ${t("avatarTitle")}</h2><div class="card">
+      <div class="mu">${t("avatarNote")}</div>
+      <div class="avbig">${avatarHTML("",ME.name,120)}</div>
+      <label class="btn" style="cursor:pointer">${t("avatarPick")}<input type="file" accept="image/*" onchange="pickAvatar(this)" style="display:none"></label>
+      <button class="o" onclick="logout()">${t("logout")}</button></div>`;
+  }
+  if(ME.admin&&!ME.email){
+    return `<h2>✉️ ${t("emailNeedTitle")}</h2><div class="card">
+      <div class="mu">${t("emailWarn")}</div>
+      <input id="ge" type="email" placeholder="${t("email")}">
+      <button onclick="saveGateEmail()">${t("save")}</button>
+      <button class="o" onclick="logout()">${t("logout")}</button></div>`;
+  }
+  return "";
+}
+async function acceptTerms(){
+  if(!$("ck2").checked)return alert(t("ck_needed"));
+  try{await api("/api/terms",{method:"POST"});ME.terms_ok=true;render()}
+  catch(e){alert(errMsg(e))}
+}
+function compressImg(file){
+  return new Promise((res,rej)=>{
+    const fr=new FileReader();
+    fr.onerror=rej;
+    fr.onload=()=>{
+      const im=new Image();
+      im.onerror=rej;
+      im.onload=()=>{
+        const S=128,c=document.createElement("canvas");c.width=S;c.height=S;
+        const x=c.getContext("2d");
+        const s=Math.min(im.width,im.height);
+        x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,S,S);
+        let q=0.7,d=c.toDataURL("image/jpeg",q);
+        while(d.length>55000&&q>0.2){q-=0.1;d=c.toDataURL("image/jpeg",q)}
+        res(d);
+      };
+      im.src=fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+async function pickAvatar(input){
+  const f=input.files&&input.files[0];
+  if(!f)return;
+  try{
+    const d=await compressImg(f);
+    ME=await api("/api/me",{method:"PUT",body:JSON.stringify({avatar:d})});
+    render();
+  }catch(e){alert(errMsg(e))}
+}
+async function saveGateEmail(){
+  try{
+    ME=await api("/api/me",{method:"PUT",body:JSON.stringify({email:$("ge").value.trim()})});
+    render();
+  }catch(e){alert(errMsg(e))}
+}
+
+// ---- Fizarana: asa ----
+function calcCard(){
+  return `<div class="card"><h3>🧮 ${t("calc")}</h3>
+    <div class="row"><input id="c1" type="number" inputmode="decimal" placeholder="0">
+    <select id="cop" style="width:90px"><option>+</option><option>−</option><option>×</option><option>÷</option></select>
+    <input id="c2" type="number" inputmode="decimal" placeholder="0"></div>
+    <button onclick="calcIt()">=</button><h2 id="cres"></h2></div>`;
+}
+function calcIt(){
+  const a=+$("c1").value,b=+$("c2").value,o=$("cop").value;
+  const r=o==="+"?a+b:o==="−"?a-b:o==="×"?a*b:(b?a/b:0);
+  $("cres").textContent=Number(r).toLocaleString("fr-FR",{maximumFractionDigits:2});
+}
+function spinCard(){
+  return `<div class="card"><h3>${t("spinTitle")}</h3>
+    <div class="mu">${t("pointsNow")}: <b>${ME.points||0}</b> · ${t("lottery")}: <b>${Math.floor((ME.points||0)/20)}</b></div>
+    <div class="mu">${t("pointsTxt")}</div>
+    <button ${spinReady()?"":"disabled"} onclick="spin()">${spinReady()?t("spinBtn"):t("spinWait")(fmtWait((ME.last_spin||0)+DAY-Date.now()))}</button></div>`;
+}
+async function spin(){
+  try{
+    const j=await api("/api/spin",{method:"POST"});
+    ME.points=j.points;ME.last_spin=Date.now();
+    alert("🎉 "+t("spinGot")(j.gain));
+    render();
+  }catch(e){
+    if(e.code==="spin_wait"){ME.last_spin=Date.now()-DAY+(e.wait||0);render();return}
+    alert(errMsg(e));
+  }
+}
+
+function home(){
+  const pl=ME.admin?t("planPremium"):ME.premium?t("premiumUntil")(fmtDate(ME.premium_until)):t("planFree");
+  return `<div class="card hero"><h2>${t("welcome")(esc(ME.name))}</h2><div class="mu">${pl}</div>
+    <button class="s o" onclick="toggleHide()">👁 ${HIDE?t("showAmts"):t("hideAmts")}</button></div>`+
+    Object.keys(K).map(k=>`<div class="card tile" onclick="go('${k}')"><div class="mu">${K[k].icon} ${t("up_"+k)}</div><h2>${money(owed(k))}</h2></div>`).join("")+
+    `<div class="card tile" onclick="go('cal')"><div class="mu">📅 ${t("cal")}</div></div>`+
+    (ME.admin?"":spinCard())+calcCard();
+}
+
+function itemRow(k,x,i){
+  const pct=x.v?Math.round(paidOf(x)/x.v*100):0;
+  return `<div class="card">
+    <div class="r"><div><b>${esc(x.n)}</b>${x.ph?` <span class="mu">${esc(x.ph)}</span>`:""}
+      <div class="mu">${x.due?`${t("due")}: ${esc(fmtDate(x.due))} · `:""}${st(x)}</div></div>
+      <div class="amt">${money(remOf(x))}<div class="mu">/ ${money(x.v)}</div></div></div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    ${x.note?`<div class="mu">📝 ${esc(x.note)}</div>`:""}
+    <div class="acts">
+      <button class="s o" onclick="addPay('${k}',${i})">💵 ${t("addPay")}</button>
+      <button class="s ${x.ok?"o":""}" onclick="tg('${k}',${i})">${x.ok?t("paid"):t("notPaid")}</button>
+      ${ME.admin?`<button class="s o" onclick="rm('${k}',${i})">${t("del")}</button>`:`<button class="s o" onclick="askDel('${k}',${i})">${t("delRequest")}</button>`}
+    </div></div>`;
+}
+
+function list(k){
+  const a=DT[k];
+  return `<h2>${K[k].icon} ${t("cat_"+k)}</h2>
+  <div class="card">
+    <input id="ln" placeholder="${t("hint_"+k)}">
+    <input id="lp" type="tel" placeholder="${t("phonePh")}">
+    <input id="lv" type="number" inputmode="numeric" placeholder="${t("amountPh")}">
+    <div class="mu">${t("due")}</div><input id="ld" type="date">
+    <input id="lo" placeholder="${t("notePh")}">
+    <button onclick="add('${k}')">${t("add")}</button>
+    <div class="mu">${t("limitNote")(FREE)}</div>
+  </div>
+  ${a.length?a.map((x,i)=>itemRow(k,x,i)).join(""):`<div class="card"><div class="mu">${t("empty")}</div></div>`}`;
+}
+
+function add(k){
+  const n=$("ln").value.trim(),v=+$("lv").value;
+  if(!n||!(v>0))return alert(t("fillNameAmt"));
+  if(!ME.premium&&DT[k].length>=FREE)return alert(t("limitReached"));
+  DT[k].push({n,v,ok:0,pay:0,ph:($("lp")?$("lp").value.trim():""),due:($("ld")?$("ld").value:""),note:($("lo")?$("lo").value.trim():""),method:""});
+  sv();
+}
+function tg(k,i){
+  const x=DT[k][i];
+  if(x.ok){x.ok=0;x.pay=0}else{x.ok=1;x.pay=x.v}
+  sv();
+}
+function addPay(k,i){
+  const x=DT[k][i];
+  const a=+prompt(t("partialAmt"));
+  if(!(a>0))return;
+  x.pay=paidOf(x)+a;
+  if(x.pay>=x.v){x.ok=1;x.pay=x.v}
+  sv();
+}
+function rm(k,i){if(!confirm(t("confirmDel")))return;DT[k].splice(i,1);sv()}
+async function askDel(k,i){
+  if(!confirm(t("confirmDel")))return;
+  try{await api("/api/delreq",{method:"POST",body:JSON.stringify({cat:k,idx:i})});alert(t("delSent"))}
+  catch(e){alert(errMsg(e))}
+}
+
+// ---- Mode Simple ----
+function simpleHome(){
+  return `<h2 class="bigh">ARO</h2>
+  ${Object.keys(K).map(k=>`<button class="big-b" onclick="go('${k}')">${K[k].icon} ${t("cat_"+k).toUpperCase()}<br><small>${money(owed(k))}</small></button>`).join("")}
+  ${ME.premium?"":`<div class="card mu">${t("simpleDoka")}</div>`}
+  <button class="o" onclick="setSimple(false)">${t("simpleOff")}</button>`;
+}
+function simpleList(k){
+  const a=DT[k];
+  const items=a.map((x,i)=>remOf(x)>0?`<div class="card bigc">
+      <div class="bigt">${money(remOf(x))}</div>
+      <div>${esc(x.n)}${x.due?` · ${esc(fmtDate(x.due))}`:""}</div>
+      <button class="big-b o" onclick="rappel('${k}',${i})">${t("rappel")}</button>
+      <button class="big-b g" onclick="payPick('${k}',${i})">${t("payBtn")}</button>
+    </div>`:"").join("");
+  return `<button class="o" onclick="go('home')">${t("back")}</button>
+  <h2 class="bigh">${K[k].icon} ${t("cat_"+k)}</h2>
+  ${items||`<div class="card bigc"><div>${t("empty")}</div></div>`}
+  <div class="card bigc">
+    <input id="ln" placeholder="${t("hint_"+k)}">
+    <input id="lv" type="number" inputmode="numeric" placeholder="${t("amountPh")}">
+    <button onclick="add('${k}')">${t("add")}</button>
+  </div>
+  ${ME.premium?"":`<div class="card mu">${t("simpleDoka")}</div>`}`;
+}
+function payPick(k,i){PAYSEL={k,i};tab="pay";render();scrollTo(0,0)}
+function simplePay(){
+  const {k,i}=PAYSEL||{};
+  const x=k?DT[k][i]:null;
+  if(!x)return simpleHome();
+  return `<button class="o" onclick="go('${k}')">${t("back")}</button>
+  <h2 class="bigh">${esc(x.n)}</h2>
+  <div class="card bigc"><div class="bigt">${money(remOf(x))}</div><div>${t("payWith")}</div></div>
+  ${MOMO.map(m=>`<button class="big-b" onclick="payMethod('${k}',${i},'${m}')">${m}</button>`).join("")}`;
+}
+function payMethod(k,i,m){
+  const x=DT[k][i];
+  if(!confirm(`${m}: ${PAY[m]||""}\n\n${t("payConfirm")}`))return;
+  x.ok=1;x.pay=x.v;x.method=m;
+  tab=k;
+  sv();
+}
+async function rappel(k,i){
+  const x=DT[k][i];
+  const text=t("rappelTxt")(t("cat_"+k),money(remOf(x)),x.n,x.due?fmtDate(x.due):t("tomorrow"));
+  try{
+    if(navigator.share){await navigator.share({text});return}
+  }catch(e){return}
+  alert(text);
+}
+
+// ---- Kalandrie ----
+function calView(){
+  const items=[];
+  ["t","h","b"].forEach(k=>DT[k].forEach(x=>{if(remOf(x)>0)items.push({k,x})}));
+  items.sort((a,b)=>(a.x.due||"9999")<(b.x.due||"9999")?-1:1);
+  return `<h2>📅 ${t("cal")}</h2>
+  <button class="o" onclick="go('home')">${t("back")}</button>
+  <div class="card">${items.length
+    ?items.map(o=>`<div class="r"><div><b>${K[o.k].icon} ${esc(o.x.n)}</b><div class="mu">${o.x.due?esc(fmtDate(o.x.due)):"—"} · ${t("cat_"+o.k)}</div></div><div class="amt">${money(remOf(o.x))}</div></div>`).join("")
+    :`<div class="mu">${t("calNone")}</div>`}</div>`;
+}
+
+// ---- Profil ----
+function shareLink(){return location.href.split("?")[0]+"?ref="+ME.code}
+function shareMsg(){return t("shareMsg")(ME.code,shareLink())}
+function shareCard(){
+  const msg=encodeURIComponent(shareMsg()),link=encodeURIComponent(shareLink());
+  const cp=(n,u)=>`<button type="button" class="btn2" onclick="shareCopyOpen('${n}','${u}')">${n}</button>`;
+  return `<div class="card"><h3>🤝 ${t("shareTitle")}</h3>
+    <div class="mu">${t("yourCode")}: <b>${esc(ME.code)}</b> · ${t("invited")(ME.invited||0)}</div>
+    <div class="mu">${t("bonusTxt")}</div>
+    <div class="shr">
+      <a class="btn" target="_blank" href="https://wa.me/?text=${msg}">WhatsApp</a>
+      <a class="btn" target="_blank" href="https://www.facebook.com/sharer/sharer.php?u=${link}">Facebook</a>
+      <a class="btn" href="fb-messenger://share/?link=${link}">Messenger</a>
+      <a class="btn" target="_blank" href="https://t.me/share/url?url=${link}&text=${msg}">Telegram</a>
+      <a class="btn" target="_blank" href="https://twitter.com/intent/tweet?text=${msg}">X</a>
+      <a class="btn" target="_blank" href="https://www.linkedin.com/sharing/share-offsite/?url=${link}">LinkedIn</a>
+      <a class="btn" href="sms:?&body=${msg}">SMS</a>
+      <a class="btn" href="mailto:?subject=ARO&body=${msg}">E-mail</a>
+      ${cp("Instagram","https://www.instagram.com/")}
+      ${cp("TikTok","https://www.tiktok.com/")}
+      ${cp("Pinterest","https://www.pinterest.com/")}
+      ${cp("Snapchat","https://www.snapchat.com/")}
+    </div>
+    <button onclick="nativeShare()">📤 ${t("shareBtn")}</button>
+    <button class="o" onclick="copyShare()">📋 ${t("copyBtn")}</button>
+  </div>`;
+}
+// Instagram, TikTok, Pinterest, Snapchat : tsy manana rohy fizarana mivantana ny tranokala, dia adika ny hafatra dia sokafana ny app/tranokala
+async function shareCopyOpen(n,u){
+  try{await navigator.clipboard.writeText(shareMsg())}catch(e){}
+  alert(t("shareCopyOpen")(n));
+  window.open(u,"_blank");
+}
+// ---- Avis (kintana) : alefa any amin'ny boaty fanampiana (/api/support) ----
+let RATE=+(localStorage.getItem("aro_rate")||0),RATE_SEL=RATE;
+function rateCard(){
+  const stars=[1,2,3,4,5].map(i=>`<b class="${i<=RATE_SEL?"on":""}" onclick="pickStar(${i})">★</b>`).join("");
+  return `<div class="card" id="ratecard"><h3>${t("rateTitle")}</h3>
+    <div class="mu">${t("rateHelp")}</div>
+    ${RATE?`<div class="mu">${t("rateAgain")} ${"★".repeat(RATE)}${"☆".repeat(5-RATE)}</div>`:""}
+    <div class="stars" id="stars">${stars}</div>
+    <textarea id="ratetxt" rows="3" placeholder="${t("ratePh")}"></textarea>
+    <button onclick="sendRate()">${t("rateSend")}</button></div>`;
+}
+function pickStar(n){
+  RATE_SEL=n;
+  document.querySelectorAll("#stars b").forEach((b,i)=>b.classList.toggle("on",i<n));
+}
+async function sendRate(){
+  if(!RATE_SEL){alert(t("rateNeed"));return}
+  const c=($("ratetxt").value||"").trim();
+  try{
+    await api("/api/support",{method:"POST",body:JSON.stringify({text:`[AVIS ⭐ ${RATE_SEL}/5] ${c}`.trim()})});
+    RATE=RATE_SEL;localStorage.setItem("aro_rate",String(RATE));
+    alert(t("rateThanks"));
+    $("ratetxt").value="";
+  }catch(e){alert(errMsg(e))}
+}
+async function nativeShare(){
+  try{
+    if(navigator.share)await navigator.share({text:shareMsg(),url:shareLink()});
+    else copyShare();
+  }catch(e){}
+}
+async function copyShare(){
+  try{await navigator.clipboard.writeText(shareMsg());alert(t("copied"))}
+  catch(e){alert(shareMsg())}
+}
+
+function profile(){
+  const pl=ME.admin?t("planPremium"):ME.premium?t("premiumUntil")(fmtDate(ME.premium_until)):t("planFree");
+  const months=Object.keys(ME.prices).map(m=>`<option value="${m}">${t("months")(m)} — ${fmtAmt(ME.prices[m],ME.pay_cur)}</option>`).join("");
+  const methods=ME.pay_methods.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join("");
+  const payLines=ME.pay_cur==="Ar"?Object.keys(PAY).map(m=>`<div class="mu">${esc(m)} : <b>${esc(PAY[m])}</b></div>`).join(""):`<div class="mu">${t("payInfoForeign")}</div>`;
+  const myReqs=MYREQ.length
+    ?MYREQ.map(r=>`<div class="r"><span>${t("months")(r.months)} · ${fmtAmt(r.amount,r.currency)} · ${esc(r.method)}</span><span class="mu">${t("status_"+r.status)}</span></div>`).join("")
+    :`<div class="mu">${t("noMyReq")}</div>`;
+  const emailLocked=!!ME.email&&!ME.admin;
+  return `<div class="card"><div class="avbig">${avatarHTML(ME.avatar,ME.name,96)}</div>
+    <h2 style="text-align:center;margin:4px 0">${esc(ME.name)}</h2>
+    <div style="text-align:center"><span class="badge ${ME.admin?"a":""}">${roleLabel(ME.founder?"founder":ME.role)}</span> <span class="badge ${ME.premium?"f":""}">${pl}</span></div>
+    <label class="btn o" style="cursor:pointer;margin-top:10px">📷 ${t("avatarChange")}<input type="file" accept="image/*" onchange="pickAvatar(this)" style="display:none"></label>
+  </div>
+
+  ${ME.admin&&!ME.email?`<div class="card warn">${t("emailWarn")}</div>`:""}
+
+  <div class="card"><h3>${t("balance")}</h3>
+    <div class="r"><span>${t("totalUnpaid")}</span><b>${money(totalOwed())}</b></div>
+    <div class="r"><span>${t("totalPaid")}</span><b>${money(totalPaid())}</b></div>
+    <button class="o" onclick="go('cal')">📅 ${t("cal")}</button>
+  </div>
+
+  ${ME.admin?"":spinCard()}
+
+  ${shareCard()}
+
+  ${rateCard()}
+
+  <div class="card"><h3>📩 ${t("msgs")}</h3>
+    <button onclick="go('msgs')">📩 ${t("msgs")}${UNSEEN?` (${UNSEEN})`:""}</button>
+  </div>
+
+  ${ME.admin?"":`<div class="card"><h3>${t("premium")}</h3>
+    <div class="mu">${t("premiumDesc")}</div>
+    <div class="mu">${t("premiumCountry")}</div>
+    <div class="mu">${t("choosePlan")}</div>
+    <select id="pm">${months}</select>
+    <select id="pmeth">${methods}</select>
+    <div class="mu">${t("payInfo")}</div>${payLines}
+    <input id="pref" placeholder="${t("reference")}">
+    <button onclick="sendPremium()">${t("sendReq")}</button>
+    <h3>${t("myReq")}</h3>${myReqs}
+  </div>`}
+
+  <div class="card"><h3>${t("settings")}</h3>
+    <input id="sn" value="${esc(ME.name)}" placeholder="${t("name")}" ${ME.admin?"":"disabled"}>
+    ${ME.admin?"":`<div class="mu">${t("nameLocked")}</div>`}
+    <div class="mu">${t("email")} (${ME.admin?t("emailReq"):t("emailOpt")})</div>
+    <input id="se" type="email" value="${esc(ME.email||"")}" placeholder="${t("email")}" ${emailLocked?"disabled":""}>
+    ${emailLocked?`<div class="mu">${t("lockedEmail")}</div>`:""}
+    <div class="row"><span class="mu lbl">${t("lang")}</span>${langSel("sl","setLangProfile(this.value)")}</div>
+    <div class="row"><span class="mu lbl">${t("country")}</span>${countrySel("sc",ME.country)}</div>
+    <div class="row"><span class="mu lbl">${t("currency")}</span>${curSel("scu",ME.currency)}</div>
+    <div class="row"><span class="mu lbl">${t("theme")}</span><select id="sth" onchange="setTheme(this.value)"><option value="auto" ${themeVal()==="auto"?"selected":""}>${t("themeAuto")}</option><option value="light" ${themeVal()==="light"?"selected":""}>${t("themeLight")}</option><option value="dark" ${themeVal()==="dark"?"selected":""}>${t("themeDark")}</option></select></div>
+    <label class="row"><input type="checkbox" id="sno" ${ME.notif?"checked":""}><span>${t("notif")}</span></label>
+    <div class="mu">${t("notifHint")}</div>
+    <button class="o" onclick="askBrowserNotif()">🔔 ${t("notifBrowser")}</button>
+    <button class="o" onclick="markSeen()">✔ ${t("markAllRead")}</button>
+    <button class="o" onclick="toggleHide()">👁 ${HIDE?t("showAmts"):t("hideAmts")}</button>
+    <button class="o" onclick="setSimple(${!SIMPLE})">🧓 ${SIMPLE?t("simpleOff"):t("simpleOn")}</button>
+    <button onclick="saveSettings()">${t("save")}</button>
+  </div>
+
+  <div class="card"><h3>${t("pwTitle")}</h3>
+    ${pwField("po",t("oldPw"))}
+    ${pwField("pn",t("newPw"))}
+    <button onclick="changePw()">${t("changePw")}</button>
+  </div>
+
+  <div class="card"><h3>${t("aboutTitle")}</h3>
+    <textarea id="fb" rows="3" placeholder="${t("aboutPh")}"></textarea>
+    <button onclick="sendFb()">${t("send")}</button>
+  </div>
+
+  <div class="card"><h3>ℹ️ ${t("aboutApp")}</h3>
+    <div class="mu">${t("appVersion")}: 1.0.0</div>
+    <div class="mu" style="margin-top:8px">${t("creators")}</div>
+    <div>FANIRINTSOA Francis</div>
+    <div>ZAFIMANDIMBY Jules Eloi</div>
+    <div>RALIHASINARIVOMALALA Santatriniaina Mendrika Koloina</div>
+    <button class="o" onclick="showLegal()">${t("termsBtn")}</button>
+    <button class="o" onclick="location.href='confidentialite.html'">${t("privacyBtn")}</button>
+  </div>
+  ${ME.admin?`<button onclick="go('admin')">🛠 ${t("adminPanel")}</button>`:""}
+  ${ME.admin?"":`<button class="o" onclick="deleteMe()">🗑 ${t("deleteAcc")}</button>`}
+  ${dlHTML()}${contactHTML()}
+  <button class="o" onclick="logout()">${t("logout")}</button>`;
+}
+
+function msgsView(){
+  return `<h2>📩 ${t("msgs")}</h2>
+  <div class="card">${MSGS.length
+    ?MSGS.map(x=>`<div class="r"><div><b>${esc(x.from_name)}</b><div>${esc(x.text)}</div><div class="mu">${fmtDT(x.created)}</div></div></div>`).join("")
+    :`<div class="mu">${t("noMsgs")}</div>`}</div>`;
+}
+
+async function askBrowserNotif(){
+  try{
+    if(!("Notification" in window))return alert(t("notifNo"));
+    const r=await Notification.requestPermission();
+    if(r==="granted")new Notification("ARO",{body:t("saved")});
+    else alert(t("notifNo"));
+  }catch(e){alert(t("notifNo"))}
+}
+
+async function saveSettings(){
+  const body={lang:$("sl").value,country:$("sc").value,currency:$("scu").value,notif:$("sno").checked};
+  if(!$("se").disabled)body.email=$("se").value.trim();
+  if(ME.admin){
+    body.name=$("sn").value.trim();
+    if(!body.name)return alert(t("err_bad_input"));
+  }
+  try{
+    if(body.notif&&"Notification" in window&&Notification.permission==="default")await Notification.requestPermission();
+    ME=await api("/api/me",{method:"PUT",body:JSON.stringify(body)});
+    LANG=ME.lang;localStorage.setItem("aro_lang",LANG);
+    alert(t("saved"));
+    render();
+  }catch(e){alert(errMsg(e))}
+}
+
+async function changePw(){
+  try{
+    await api("/api/password",{method:"POST",body:JSON.stringify({old:$("po").value,new:$("pn").value})});
+    alert(t("pwChanged"));
+    render();
+  }catch(e){alert(errMsg(e))}
+}
+
+async function sendFb(){
+  const x=$("fb").value.trim();
+  if(!x)return;
+  try{
+    await api("/api/support",{method:"POST",body:JSON.stringify({text:x})});
+    alert(t("thanks"));
+    $("fb").value="";
+  }catch(e){alert(errMsg(e))}
+}
+
+async function loadReqs(){MYREQ=(await api("/api/premium")).requests;render()}
+
+async function sendPremium(){
+  const months=+$("pm").value,method=$("pmeth").value,ref=$("pref").value.trim();
+  if(ref.length<4)return alert(t("refNeeded"));
+  try{
+    await api("/api/premium",{method:"POST",body:JSON.stringify({months,method,reference:ref})});
+    alert(t("reqSent"));
+    await loadReqs();
+  }catch(e){alert(errMsg(e))}
+}
+
+// ---- Admin ----
+async function refreshOpen(){
+  if(!ADM_OPEN)return;
+  try{ADM_DATA[ADM_OPEN]=(await api("/api/admin/member?phone="+ADM_OPEN)).data}catch(e){}
+}
+async function deleteMe(){
+  if(!confirm(t("delAccConfirm")))return;
+  const pw=prompt(t("delAccPw"));
+  if(!pw)return;
+  try{await api("/api/me/delete",{method:"POST",body:JSON.stringify({password:pw})});alert(t("delAccDone"));logout()}
+  catch(e){alert(errMsg(e))}
+}
+async function loadAdmin(){
+  try{ADM=await api("/api/admin");try{ADM.activity=await api("/api/admin/activity")}catch(e){}await refreshOpen();render()}
+  catch(e){alert(errMsg(e))}
+}
+async function adm(path,body){
+  try{await api(path,{method:"POST",body:JSON.stringify(body)});await loadAdmin();return true}
+  catch(e){alert(errMsg(e));return false}
+}
+const approve=id=>adm("/api/admin/approve",{id});
+const reject=id=>adm("/api/admin/reject",{id});
+const decideDel=(id,ok)=>adm("/api/admin/delreq",{id,ok});
+function renameUser(ph){const n=prompt(t("newName"));if(n&&n.trim())adm("/api/admin/rename",{phone:ph,name:n.trim()})}
+function changePhone(ph){const n=prompt(t("newPhone"));if(n&&n.trim())adm("/api/admin/phone",{phone:ph,newPhone:n.trim()})}
+function changeEmail(ph){const n=prompt(t("changeEmail"));if(n&&n.trim())adm("/api/admin/email",{phone:ph,email:n.trim()})}
+function delUser(ph){if(confirm(t("delConfirm")))adm("/api/admin/delete",{phone:ph})}
+function replyTo(ph){const x=prompt(t("replyPrompt"));if(x&&x.trim())adm("/api/admin/message",{to:ph,text:x.trim()})}
+async function toggleMember(ph){
+  if(ADM_OPEN===ph){ADM_OPEN=null;render();return}
+  ADM_OPEN=ph;
+  await refreshOpen();
+  render();
+}
+function admDel(ph,k,i){
+  const it=((ADM_DATA[ph]||{})[k]||[])[i];
+  if(!it||!confirm(t("confirmDel")))return;
+  adm("/api/admin/item-del",{phone:ph,cat:k,idx:i,name:it.n});
+}
+function filterMembers(q){
+  q=q.trim().toLowerCase();
+  document.querySelectorAll(".mcard").forEach(c=>{c.style.display=(!q||c.dataset.q.includes(q))?"":"none"});
+}
+async function sendAnnounce(){
+  const x=$("an").value.trim();
+  if(!x)return;
+  if(await adm("/api/admin/message",{to:"",text:x}))alert(t("sent"));
+}
+function setRole(role){
+  const perms=[...document.querySelectorAll('input[name="pk"]:checked')].map(c=>c.value);
+  adm("/api/admin/role",{phone:$("ap").value,role,perms});
+}
+function editRights(ph){
+  const u=((ADM&&ADM.users)||[]).find(x=>x.phone===ph);
+  $("ap").value=ph;
+  document.querySelectorAll('input[name="pk"]').forEach(c=>{c.checked=!!u&&u.perms.includes(c.value)});
+  $("ap").scrollIntoView();
+}
+
+function memberCard(x){
+  const open=ADM_OPEN===x.phone;
+  const d=open?ADM_DATA[x.phone]:null;
+  const items=d?["t","h","b"].map(k=>(d[k]||[]).map((it,i)=>`<div class="r"><div><b>${K[k].icon} ${esc(it.n)}</b><div class="mu">${esc(st(it))} · ${money(remOf(it))} / ${money(it.v)}${it.ph?" · "+esc(it.ph):""}</div>${it.note?`<div class="mu">📝 ${esc(it.note)}</div>`:""}</div>${ME.founder||x.role==="user"?`<button class="s o" onclick="admDel('${x.phone}','${k}',${i})">🗑</button>`:""}</div>`).join("")).join(""):"";
+  const badge=x.role==="founder"?`<span class="badge f">${t("role_founder")}</span>`:x.role==="admin"?`<span class="badge a">${t("role_admin")}</span>`:"";
+  const prem=x.premium_until>Date.now()?` <span class="badge f">Premium</span>`:"";
+  return `<div class="card mcard" data-q="${esc((x.name+" "+x.phone+" "+x.email).toLowerCase())}">
+    <div class="row">${avatarHTML(x.avatar,x.name,52)}<div style="flex:1;min-width:0">
+      <b>${esc(x.name)}</b>${badge}${prem}
+      <div class="mu">${esc(x.phone)} · ${x.email?esc(x.email):"—"}</div>
+      <div class="mu">${t("lastSeen")}: ${x.last_seen?fmtDT(x.last_seen):"—"} · ${t("pointsNow")}: ${x.points} · ${t("invited")(x.invited)}</div>
+    </div></div>
+    <div class="mu">${t("angona")}: ${x.stats.n} · ${t("unpaid")}: ${money(x.stats.owed)} · ${t("paid")}: ${money(x.stats.paid)}</div>
+    <div class="acts">
+      <button class="s o" onclick="toggleMember('${x.phone}')">👁 ${open?t("hideData"):t("showData")}</button>
+      ${can("rename")&&(x.role==="user"||ME.founder)?`<button class="s o" onclick="renameUser('${x.phone}')">✏️ ${t("rename")}</button>`:""}
+      ${can("phone")&&(x.role==="user"||ME.founder)?`<button class="s o" onclick="changePhone('${x.phone}')">📞 ${t("changePhone")}</button>`:""}
+      ${can("phone")&&(x.role==="user"||ME.founder)?`<button class="s o" onclick="changeEmail('${x.phone}')">✉️ ${t("changeEmail")}</button>`:""}
+      ${ME.founder&&x.role==="admin"?`<button class="s o" onclick="editRights('${x.phone}')">🔑 ${t("editRights")}</button>`:""}
+      ${can("users")&&x.role==="user"?`<button class="s o" onclick="delUser('${x.phone}')">🗑 ${t("delUser")}</button>`:""}
+    </div>
+    ${open?`<div style="margin-top:8px">${items||`<div class="mu">${t("empty")}</div>`}</div>`:""}
+  </div>`;
+}
+
+function admin(){
+  const A=ADM||{};
+  const sec=(title,body)=>`<div class="card"><h3>${title}</h3>${body}</div>`;
+  let h=`<h2>🛠 ${t("adminPanel")}</h2>`;
+  if(A.summary){const s=A.summary;h+=sec(t("sumTitle"),`<div class="mu">👥 ${s.users} · 🟢 7j: ${s.active7d} · 🆕 7j: ${s.new7d} · 🔑 24h: ${s.logins24h}</div>`)}
+  if(A.activity){h+=sec(t("actTitle"),
+    A.activity.logins.map(x=>`<div class="r"><div><b>${esc(x.name||"—")}</b> <span class="mu">${esc(x.phone)}</span><div class="mu">${fmtDT(x.last_login)} · ${x.n}</div></div></div>`).join("")
+    +`<hr>`+A.activity.signups.map(x=>`<div class="r"><div><b>${esc(x.name||"—")}</b> <span class="mu">${esc(x.phone)}</span><div class="mu">🆕 ${fmtDT(x.created)}</div></div></div>`).join(""))}
+  if(A.delreq)h+=sec(t("delReqTitle"),A.delreq.length
+    ?A.delreq.map(r=>`<div class="r"><div><b>${esc(r.item_name)}</b><div class="mu">${esc(r.name)} · ${esc(r.phone)} · ${t("cat_"+r.cat)}</div></div><div><button class="s" onclick="decideDel(${r.id},true)">${t("delOk")}</button><button class="s o" onclick="decideDel(${r.id},false)">${t("delNo")}</button></div></div>`).join("")
+    :`<div class="mu">—</div>`);
+  if(A.requests)h+=sec(t("requests"),A.requests.length
+    ?A.requests.map(r=>`<div class="r"><div><b>${esc(r.name)}</b><div class="mu">${esc(r.phone)} · ${t("months")(r.months)} · ${fmtAmt(r.amount,r.currency)} · ${esc(r.method)} · ${esc(r.reference)}</div></div><div><button class="s" onclick="approve(${r.id})">${t("approve")}</button><button class="s o" onclick="reject(${r.id})">${t("reject")}</button></div></div>`).join("")
+    :`<div class="mu">${t("noReq")}</div>`);
+  if(A.support)h+=sec(t("supportInbox"),A.support.length
+    ?A.support.map(s=>`<div class="r"><div><b>${esc(s.name)}</b> <span class="mu">${esc(s.phone)}</span><div>${esc(s.text)}</div><div class="mu">${fmtDT(s.created)}</div></div><div><button class="s" onclick="replyTo('${s.phone}')">${t("reply")}</button></div></div>`).join("")
+    :`<div class="mu">—</div>`);
+  if(A.users)h+=sec(t("membersTitle"),`<input placeholder="${t("searchPh")}" oninput="filterMembers(this.value)">`+A.users.map(memberCard).join(""));
+  if(can("announce"))h+=sec(t("announce"),`<textarea id="an" rows="3" placeholder="${t("announcePh")}"></textarea><button onclick="sendAnnounce()">${t("sendAll")}</button>`);
+  if(ME.founder)h+=sec(t("addAdmin"),`<input id="ap" type="tel" placeholder="${t("phone")}">
+      <div class="mu">${t("rightsTitle")}</div>${permBoxes()}
+      <button onclick="setRole('admin')">${t("addAdmin")}</button>
+      <button onclick="setRole('founder')">${t("addFounder")}</button>
+      <button class="o" onclick="setRole('user')">${t("removeRole")}</button>`);
+  return h;
+}
+
+function go(x){
+  tab=x;render();scrollTo(0,0);
+  if(x==="me"&&ME&&!ME.admin)loadReqs().catch(()=>{});
+  if(x==="admin")loadAdmin();
+  if(x==="msgs")openMsgs();
+}
+
+function render(){
+  applyTheme();
+  $("hs").textContent=t("app");
+  document.documentElement.lang=LANG;
+  document.body.classList.toggle("simple",SIMPLE&&!!TOK&&!!ME&&!gateView());
+  renderBanner();
+  if(!TOK||!ME){authView();return}
+  const g=gateView();
+  if(g){$("m").innerHTML=g;$("nav").innerHTML="";return}
+  if(SIMPLE&&(tab==="home"||K[tab]||tab==="pay")){
+    $("m").innerHTML=(tab==="home"?simpleHome():tab==="pay"?simplePay():simpleList(tab))+adBox();
+    $("nav").innerHTML="";
+    return;
+  }
+  let h="";
+  if(tab==="home")h=home();
+  else if(K[tab])h=list(tab);
+  else if(tab==="me")h=profile();
+  else if(tab==="msgs")h=msgsView();
+  else if(tab==="cal")h=calView();
+  else if(tab==="admin")h=ME.admin?admin():home();
+  else if(tab==="pay")h=home();
+  $("m").innerHTML=h+adBox();
+  const NAV=[["home","🏠",t("home")],["t","💰",t("cat_t")],["h","🏡",t("cat_h")],["b","🛒",t("cat_b")],["me","👤",t("profile")]];
+  const on=x=>tab===x[0]||((tab==="admin"||tab==="msgs"||tab==="cal")&&x[0]==="me");
+  $("nav").innerHTML=NAV.map(x=>`<a class="${on(x)?"on":""}" onclick="go('${x[0]}')"><span>${x[1]}</span>${x[2]}</a>`).join("");
+}
+
+applyTheme();setInterval(applyTheme,60000);
+boot();
+</script><script>window.addEventListener("load",function(){setTimeout(function(){var s=document.getElementById("splash");if(s){s.style.opacity="0";setTimeout(function(){s.remove()},800)}},4200)});</script></body></html>
