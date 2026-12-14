@@ -169,7 +169,7 @@ mg:{
  refOpt:"Kaody fanasana ARO-XXXXXX (tsy voatery)",
  needInfo:"Laharana 9 isa farafahakeliny, teny miafina 6+.", needName:"Soraty ny anaranao.",
  ck:"Efa novakiako ary nanaiky ny fitsipika sy ny fepetra fampiasana", ck_needed:"Tokony hanaiky ny fitsipika sy ny fepetra ianao aloha.",
- legal:"Fitsipika & Fepetra", legalBtn:"📜 Fitsipika & Fepetra", accept:"Nanaiky aho, hitohy", close:"Hakatona",
+ legal:"Fitsipika & Fepetra", legalBtn:"📜 Fitsipika & Fepetra", aboutApp:"Momba ny ARO", creators:"Mpamorona", appVersion:"Dikanteny", termsBtn:"📄 Fepetra fampiasana", accept:"Nanaiky aho, hitohy", close:"Hakatona",
  avatarTitle:"Sary profil (tsy maintsy)", avatarNote:"Ampidiro sary mba ahafantaran'ny ekipa anao. Tsy misy azo atao raha tsy misy sary.", avatarChange:"Ovaina ny sary", avatarPick:"Safidio sary",
  emailNeedTitle:"Imailaka ilaina (admin)",
  sending:"Mandefa...", loading:"Mamandrika...", retry:"Andramo indray",
@@ -244,7 +244,7 @@ fr:{
  refOpt:"Code d'invitation ARO-XXXXXX (facultatif)",
  needInfo:"Numéro d'au moins 9 chiffres, mot de passe d'au moins 6 caractères.", needName:"Saisissez votre nom.",
  ck:"J'ai lu et j'accepte le règlement et les conditions d'utilisation", ck_needed:"Vous devez accepter le règlement et les conditions.",
- legal:"Règlement & Conditions", legalBtn:"📜 Règlement & Conditions", accept:"J'accepte, continuer", close:"Fermer",
+ legal:"Règlement & Conditions", legalBtn:"📜 Règlement & Conditions", aboutApp:"À propos", creators:"Créateurs", appVersion:"Version", termsBtn:"📄 Conditions d'utilisation", accept:"J'accepte, continuer", close:"Fermer",
  avatarTitle:"Photo de profil (obligatoire)", avatarNote:"Ajoutez une photo pour que l'équipe vous reconnaisse. Impossible sans photo.", avatarChange:"Changer la photo", avatarPick:"Choisir une photo",
  emailNeedTitle:"E-mail requis (admin)",
  sending:"Envoi...", loading:"Chargement...", retry:"Réessayer",
@@ -319,7 +319,7 @@ en:{
  refOpt:"Invite code ARO-XXXXXX (optional)",
  needInfo:"Phone with at least 9 digits, password of 6+ characters.", needName:"Enter your name.",
  ck:"I have read and accept the house rules and terms of use", ck_needed:"You must accept the house rules and terms.",
- legal:"House rules & Terms", legalBtn:"📜 House rules & Terms", accept:"I accept, continue", close:"Close",
+ legal:"House rules & Terms", legalBtn:"📜 House rules & Terms", aboutApp:"About", creators:"Creators", appVersion:"Version", termsBtn:"📄 Terms of use", accept:"I accept, continue", close:"Close",
  avatarTitle:"Profile photo (required)", avatarNote:"Add a photo so the team can recognise you. You cannot continue without one.", avatarChange:"Change photo", avatarPick:"Choose a photo",
  emailNeedTitle:"E-mail required (admin)",
  sending:"Sending...", loading:"Loading...", retry:"Retry",
@@ -938,7 +938,14 @@ function profile(){
     <button onclick="sendFb()">${t("send")}</button>
   </div>
 
-  <button class="o" onclick="showLegal()">${t("legalBtn")}</button>
+  <div class="card"><h3>ℹ️ ${t("aboutApp")}</h3>
+    <div class="mu">${t("appVersion")}: 1.0.0</div>
+    <div class="mu" style="margin-top:8px">${t("creators")}</div>
+    <div>FANIRINTSOA Francis</div>
+    <div>ZAFIMANDIMBY Jules Eloi</div>
+    <div>RALIHASINARIVOMALALA Santatriniaina Mendrika Koloina</div>
+    <button class="o" onclick="showLegal()">${t("termsBtn")}</button>
+  </div>
   ${ME.admin?`<button onclick="go('admin')">🛠 ${t("adminPanel")}</button>`:""}
   ${ME.admin?"":`<button class="o" onclick="deleteMe()">🗑 ${t("deleteAcc")}</button>`}
   <button class="o" onclick="logout()">${t("logout")}</button>`;
