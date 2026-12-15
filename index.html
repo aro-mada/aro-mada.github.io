@@ -649,12 +649,16 @@ let ME=null, DT={t:[],h:[],b:[]}, tab="home", PAYSEL=null, mode="login", MYREQ=[
 (()=>{const q=new URLSearchParams(location.search).get("ref");if(q)localStorage.setItem("aro_ref",q)})();
 
 async function api(path,opt={}){
-  let r;
+  let r,tm;
   try{
+    const ac=(typeof AbortController!=="undefined")?new AbortController():null;
+    if(ac)tm=setTimeout(function(){ac.abort()},15000);
     r=await fetch(API+path,{method:opt.method||"GET",body:opt.body,
       headers:{"content-type":"application/json",...(TOK?{authorization:"Bearer "+TOK}:{})},
-      signal:AbortSignal.timeout(15000)});
+      signal:ac?ac.signal:undefined});
+    clearTimeout(tm);
   }catch(e){
+    clearTimeout(tm);
     const x=new Error("network");x.code="network";throw x;
   }
   const j=await r.json().catch(()=>({}));
