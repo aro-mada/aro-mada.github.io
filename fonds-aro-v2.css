@@ -1,0 +1,55 @@
+/* ARO - fonds v2 + correctif mode nuit
+   Tsy mahita ny kaody marina aho : ireto dia fanatsarana tombanana.
+   Raha misy sary fonds ampiasain'ny pejy Bienvenue, dia soloy ny "background" ao amin'ny body
+   amin'ny url() an'io sary io, mba ho mitovy tanteraka. */
+
+/* 1. Fonds ho an'ny pejy rehetra (blue + touches volamena, toy ny pejy Bienvenue) */
+body {
+  background:
+    radial-gradient(ellipse at 0% 45%, rgba(234, 179, 8, 0.45) 0%, transparent 22%),
+    radial-gradient(ellipse at 100% 60%, rgba(234, 179, 8, 0.35) 0%, transparent 20%),
+    linear-gradient(160deg, #0a2a72 0%, #1e4fd6 40%, #3b82f6 65%, #0a2a72 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+/* 2. Mode nuit : soratra mazava, ka tsy miverina amin'ny loko mitovy amin'ny fonds */
+[data-theme="dark"] body,
+body.dark {
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] h1,
+[data-theme="dark"] h2,
+[data-theme="dark"] h3,
+[data-theme="dark"] h4,
+[data-theme="dark"] p,
+[data-theme="dark"] span,
+[data-theme="dark"] label,
+[data-theme="dark"] small,
+body.dark h1,
+body.dark h2,
+body.dark h3,
+body.dark h4,
+body.dark p,
+body.dark span,
+body.dark label,
+body.dark small {
+  color: #e2e8f0;
+}
+
+/* 3. Lisitra mihidy (select) : soratra mainty amin'ny fonds mazava, ho azo vakiana na inona na inona mode */
+select,
+select option {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  background-color: #f8fafc !important;
+}
+
+/* 4. Soratra "À propos" sy "Version" ao amin'ny Profil */
+[data-theme="dark"] .version,
+[data-theme="dark"] .about,
+body.dark .version,
+body.dark .about {
+  color: #cbd5e1;
+}
