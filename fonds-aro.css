@@ -1,9 +1,0 @@
-/* Fonds ARO : même fond que la page d'accueil (sans la photo) */
-body {
-  background:
-    radial-gradient(circle at 15% 5%, #2563eb 0%, transparent 45%),
-    radial-gradient(circle at 90% 95%, #1e40af 0%, transparent 50%),
-    #eaf2ff;
-  background-attachment: fixed;
-  min-height: 100vh;
-}
