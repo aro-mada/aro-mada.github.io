@@ -1,0 +1,83 @@
+/* ARO - theme (jour + nuit). Ampidiro ao amin'ny <head> ihany. */
+
+/* Jour : palette */
+html:root.light{
+  --bg:#eef3fb; --card:#ffffff; --in:#f3f7fd; --tx:#0b1b3a; --mu:#5d6b85;
+  --ln:#dfe7f4; --nav:#ffffff; --bl:#1d4ed8; --bl2:#0ea5e9; --warnbg:#fff7e6;
+}
+/* Nuit : palette */
+html:root:not(.light){
+  --bg:#0f1b2d; --card:#1b2a44; --in:#24365a; --tx:#ffffff; --mu:#a8c0e8;
+  --ln:#2a3f63; --nav:#13233f; --bl:#2563eb; --bl2:#0ea5e9; --warnbg:#3b2a05;
+}
+
+/* Fonds */
+html.light body{
+  background:
+    radial-gradient(ellipse 60% 22% at 0% 0%, rgba(250,204,21,.55), transparent 70%),
+    radial-gradient(ellipse 70% 25% at 100% 6%, rgba(96,165,250,.45), transparent 70%),
+    radial-gradient(ellipse 80% 25% at 50% 100%, rgba(59,130,246,.25), transparent 70%),
+    linear-gradient(180deg, #DCEBFB 0%, #EAF4FF 45%, #CFE4FF 100%) !important;
+  background-attachment: fixed;
+  color:#0b1b3a;
+}
+html:not(.light) body{
+  background:linear-gradient(180deg,#0f1b2d 0%,#13233f 100%) !important;
+  color:#ffffff;
+}
+
+/* Cartes */
+html .card{
+  background:var(--card) !important;
+  color:var(--tx) !important;
+  border:1px solid var(--ln) !important;
+}
+html:not(.light) .card{ box-shadow:0 8px 24px rgba(0,0,0,.35) !important; }
+
+/* Soratra */
+html:not(.light) :is(h1,h2,h3,h4,p,label,span,strong,b){ color:#ffffff; }
+html:not(.light) :is(small,.mu){ color:#a8c0e8 !important; }
+
+/* Input / select */
+html input, html select, html textarea{
+  background:var(--in) !important;
+  color:var(--tx) !important;
+  -webkit-text-fill-color:var(--tx) !important;
+  border:1.5px solid var(--ln) !important;
+}
+html input::placeholder, html textarea::placeholder{ color:#94a3b8 !important; }
+html select option{ background:var(--card) !important; color:var(--tx) !important; }
+
+/* Boites d'icones : mijanona fotsy foana, icone bleu */
+html .icon-box,
+html .mic,
+html .nic,
+html .remi,
+html .qi,
+html .fr .fi{
+  background:#eaf2ff !important;
+}
+
+/* Navigation ambany */
+html nav{
+  background:var(--nav) !important;
+  border-top:1px solid var(--ln) !important;
+  backdrop-filter:none !important;
+}
+html nav a{ color:#64748b !important; }
+html nav a.on{ color:#1d4ed8 !important; }
+html:not(.light) nav a{ color:#8ea6c8 !important; }
+html:not(.light) nav a.on{ color:#60a5fa !important; }
+
+/* Header */
+html header{ background:var(--card) !important; color:var(--tx) !important; }
+
+/* Bokotra fanakatonana */
+html .btn-logout, html .danger{
+  background:#fee2e2 !important;
+  color:#dc2626 !important;
+}
+html:not(.light) .btn-logout, html:not(.light) .danger{
+  background:#3b1f2b !important;
+  color:#f87171 !important;
+}
