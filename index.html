@@ -4,6 +4,10 @@
 <title>ARO</title>
 <meta name="description" content="ARO: fitantanana ny volanao sy ny fifandraisanao, amin'ny finday. Misoratra anarana maimaim-poana.">
 <link rel="manifest" href="manifest.webmanifest">
+<script>window.ARO_VERSION="1.1.2.0";</script>
+<meta name="application-name" content="ARO"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ARO"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>html,body{background:#cfe0fb}html:not(.light) body{background:#0b1222}#splash{background:#cfe0fb}</style>
+
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#2563eb">
@@ -1146,6 +1150,7 @@ function applyTheme(){
   const m=themeVal(),h=new Date().getHours();
   const light=m==="light"||(m==="auto"&&h>=6&&h<18);
   document.documentElement.classList.toggle("light",light);
+  try{var pr=!!(typeof ME!=="undefined"&&ME&&(ME.admin||ME.premium));document.documentElement.setAttribute("data-plan",pr?"premium":"free")}catch(e){}
   const mt=document.querySelector('meta[name="theme-color"]');
   if(mt)mt.setAttribute("content",light?"#eef3fb":"#0b1222");
 }
@@ -1816,7 +1821,7 @@ function settingsCard(){
 }
 function pwCard(){return `<div class="card"><h3>${t("pwTitle")}</h3>${pwField("po",t("oldPw"))}${pwField("pn",t("newPw"))}<button onclick="changePw()">${t("changePw")}</button></div>`}
 function helpCard(){return `<div class="card"><h3>${t("aboutTitle")}</h3><textarea id="fb" rows="3" placeholder="${t("aboutPh")}"></textarea><button onclick="sendFb()">${t("send")}</button></div>${dlHTML()}${contactHTML()}`}
-function aboutCard(){return `<div class="card"><h3>ℹ️ ${t("aboutApp")}</h3><div class="mu">${t("appVersion")}: 1.1.0</div><div class="mu" style="margin-top:8px">${t("creators")}</div><div>FANIRINTSOA Francis</div><div>ZAFIMANDIMBY Jules Eloi</div><div>RALIHASINARIVOMALALA Santatriniaina Mendrika Koloina</div><button class="o" onclick="showLegal()">${t("termsBtn")}</button><button class="o" onclick="location.href='confidentialite.html'">${t("privacyBtn")}</button></div>`}
+function aboutCard(){return `<div class="card"><h3>ℹ️ ${t("aboutApp")}</h3><div class="mu">${t("appVersion")}: ${ARO_VERSION}</div><div class="mu" style="margin-top:8px">${t("creators")}</div><div>FANIRINTSOA Francis</div><div>ZAFIMANDIMBY Jules Eloi</div><div>RALIHASINARIVOMALALA Santatriniaina Mendrika Koloina</div><button class="o" onclick="showLegal()">${t("termsBtn")}</button><button class="o" onclick="location.href='confidentialite.html'">${t("privacyBtn")}</button></div>`}
 
 function home(){
   const rem=reminders().filter(r=>r.d<=30);
@@ -1852,7 +1857,7 @@ function profile(){
     ${row("sun",t("appear"),theme)}
     ${row("share",t("social_row"),socials)}
     ${row("headset",t("help_row"),chev,"subTo('help')")}
-    ${row("info",t("about_row"),`<span class="mu">${t("appVersion")} 1.1.0</span>`,"subTo('about')")}
+    ${row("info",t("about_row"),`<span class="mu">${t("appVersion")} ${ARO_VERSION}</span>`,"subTo('about')")}
     ${ME.admin?row("wrench",t("adminPanel"),chev,"go('admin')"):""}
   </div>
   <div class="card mlist">${row("gear",t("settings_row"),chev,"subTo('settings')")}${ME.admin?"":row("crown",t("premium"),chev,"subTo('prem')")}</div>
