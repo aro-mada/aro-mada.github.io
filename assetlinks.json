@@ -1,8 +1,0 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "io.github.aro_mada.twa",
-        "sha256_cert_fingerprints": ["38:44:40:E0:9E:A5:77:18:86:04:AB:47:13:36:A6:21:F9:E9:EA:1C:70:D5:89:B0:1E:4C:D2:26:35:AA:49:8C"]
-      }
-    }]
