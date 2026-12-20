@@ -2234,7 +2234,12 @@ function guideCard(){
 }
 function guideHide(){lsSet("aro_guide_off"+uk(),true);render()}
 const _home0=home;
-home=()=>guideCard()+_home0();
+home=()=>{
+  const h=_home0(),g=guideCard();
+  if(!g)return h;
+  const i=h.indexOf('<div class="quick2">');   /* eo ambanin'ny karatra "Total des dettes" */
+  return i<0?h+g:h.slice(0,i)+g+h.slice(i);
+};
 
 /* --- Fiche 12 : défi isan'andro, points sy badge (tsy misy vola tena izy) --- */
 function dyState(){return lsGet("aro_daily"+uk(),{pts:0,streak:0,last:"",best:0,n:0})}
