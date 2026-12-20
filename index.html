@@ -2203,6 +2203,110 @@ Object.assign(T.en,{
   delReqOk:r=>"Request received. Reference: "+r+". The team will reply."
 });
 
+
+/* ===== ARO · Lot 2 : torolàlana mitondra (Fiche 11) sy défi isan'andro (Fiche 12) ===== */
+const uk=()=>"_"+((typeof ME!=="undefined"&&ME&&(ME.phone||ME.name))||"");
+const todayStr=(off=0)=>new Date(Date.now()-new Date().getTimezoneOffset()*60000-off*86400000).toISOString().slice(0,10);
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+/* --- Fiche 11 : torolàlana mitondra eo amin'ny Fandraisana --- */
+function guideSteps(){
+  const all=["t","h","b"].flatMap(k=>DT[k]||[]);
+  return [
+    {k:"gdS1",ok:all.length>0,go:"add"},
+    {k:"gdS2",ok:all.some(x=>(x.pay>0)||x.ok||(x.ev&&x.ev.length)),go:"dettes"},
+    {k:"gdS3",ok:all.some(x=>x.due),go:"add"}
+  ];
+}
+function guideCard(){
+  if(lsGet("aro_guide_off"+uk(),false))return "";
+  const st=guideSteps(),n=st.filter(s=>s.ok).length;
+  if(n===st.length)return "";
+  const next=st.find(s=>!s.ok);
+  return `<div class="card"><h3>🧭 ${t("gdTitle")}</h3>
+    <div class="mu">${t("gdSub")(n,st.length)}</div>
+    <div style="height:8px;border-radius:8px;background:var(--ln);margin:8px 0 4px"><div style="height:8px;border-radius:8px;background:var(--bl);width:${Math.round(100*n/st.length)}%"></div></div>
+    ${st.map(s=>`<div class="mu" style="margin-top:8px">${s.ok?"✅":"⬜"} ${t(s.k)}</div>`).join("")}
+    <button onclick="go('${next.go}')">${t("gdGo")}</button>
+    <button class="o" onclick="subTo('tuto')">${t("gdMore")}</button>
+    <div class="mu" style="margin-top:8px;text-align:center"><a onclick="guideHide()">${t("gdHide")}</a></div></div>`;
+}
+function guideHide(){lsSet("aro_guide_off"+uk(),true);render()}
+const _home0=home;
+home=()=>guideCard()+_home0();
+
+/* --- Fiche 12 : défi isan'andro, points sy badge (tsy misy vola tena izy) --- */
+function dyState(){return lsGet("aro_daily"+uk(),{pts:0,streak:0,last:"",best:0,n:0})}
+function dyBadges(s){
+  const b=[];
+  if(s.n>=1)b.push("dyB1");
+  if(s.streak>=3)b.push("dyB2");
+  if(s.streak>=7)b.push("dyB3");
+  if(s.pts>=100)b.push("dyB4");
+  return b;
+}
+function dyWin(moves){
+  const s=dyState(),today=todayStr();
+  if(s.last===today)return;               /* iray isan'andro ihany no mahazo isa */
+  const pts=Math.max(5,40-(moves-8)*2);
+  s.streak=(s.last===todayStr(1))?s.streak+1:1;
+  s.last=today;s.pts+=pts;s.n+=1;s.today=pts;
+  s.best=s.best?Math.min(s.best,moves):moves;
+  lsSet("aro_daily"+uk(),s);
+  render();
+}
+function dailyCard(){
+  const s=dyState(),done=s.last===todayStr();
+  const bd=dyBadges(s);
+  return `<div class="card"><h3>🎯 ${t("dyTitle")}</h3>
+    <div class="mu">${done?t("dyDone")(s.today||0):t("dyTodo")}</div>
+    <div class="mu" style="margin-top:6px">⭐ ${t("dyPts")}: <b>${s.pts}</b> · 🔥 ${t("dyStreak")}: <b>${s.streak}</b>${s.best?` · 🏁 ${t("dyBest")}: <b>${s.best}</b>`:""}</div>
+    ${bd.length?`<div style="margin-top:8px">${bd.map(k=>`<span class="pill gold" style="margin:2px 4px 2px 0">${t(k)}</span>`).join("")}</div>`:""}
+    <div class="mu" style="margin-top:8px">${t("dyRule")}</div></div>`;
+}
+const _gFlip0=gFlip;
+gFlip=function(i){
+  _gFlip0(i);
+  if(GM&&!GM.lock&&!GM.done&&GM.c.every(c=>c.s===2)){GM.done=true;dyWin(GM.m)}
+};
+const _gameCard0=gameCard;
+gameCard=()=>dailyCard()+_gameCard0();
+
+/* --- "Inona vaovao" : fanampiana --- */
+NEWS.mg.push("Torolàlana mitondra eo amin'ny Fandraisana","Défi isan'andro misy isa sy badge");
+NEWS.fr.push("Guide pas à pas sur l'accueil","Défi quotidien avec points et badges");
+NEWS.en.push("Step-by-step guide on Home","Daily challenge with points and badges");
+
+/* --- Teny --- */
+Object.assign(T.mg,{
+  gdTitle:"Hanomboka amin'ny ARO",gdSub:(n,m)=>n+" amin'ny "+m+" vita",
+  gdS1:"Ampidiro ny trosa voalohany",gdS2:"Soraty ny fandoavana voalohany",gdS3:"Asio daty fampahatsiahivana ny trosa",
+  gdGo:"Manaraka",gdMore:"Torolàlana feno",gdHide:"Afeno ity torolàlana ity",
+  dyTitle:"Défi isan'andro",dyTodo:"Mbola tsy vita androany. Mandresa lalao fitadidiana iray mba hahazo isa.",
+  dyDone:p=>"Vita androany! +"+p+" isa",dyPts:"Isa",dyStreak:"Andro misesy",dyBest:"Fihetsika kely indrindra",
+  dyB1:"⭐ Défi voalohany",dyB2:"🔥 3 andro misesy",dyB3:"🏆 7 andro misesy",dyB4:"💎 100 isa",
+  dyRule:"Ny isa sy ny badge dia mariky ny fahafinaretana fotsiny, tsy misy vola tena izy."
+});
+Object.assign(T.fr,{
+  gdTitle:"Bien démarrer avec ARO",gdSub:(n,m)=>n+" sur "+m+" terminées",
+  gdS1:"Ajoutez votre première dette",gdS2:"Enregistrez votre premier paiement",gdS3:"Ajoutez une date de rappel à une dette",
+  gdGo:"Étape suivante",gdMore:"Tutoriel complet",gdHide:"Masquer ce guide",
+  dyTitle:"Défi du jour",dyTodo:"Pas encore fait aujourd'hui. Gagnez une partie de mémoire pour obtenir des points.",
+  dyDone:p=>"Défi réussi aujourd'hui ! +"+p+" points",dyPts:"Points",dyStreak:"Série",dyBest:"Meilleur score (coups)",
+  dyB1:"⭐ Premier défi",dyB2:"🔥 3 jours de suite",dyB3:"🏆 7 jours de suite",dyB4:"💎 100 points",
+  dyRule:"Les points et badges sont symboliques : aucun gain d'argent réel."
+});
+Object.assign(T.en,{
+  gdTitle:"Getting started with ARO",gdSub:(n,m)=>n+" of "+m+" done",
+  gdS1:"Add your first debt",gdS2:"Record your first payment",gdS3:"Add a reminder date to a debt",
+  gdGo:"Next step",gdMore:"Full tutorial",gdHide:"Hide this guide",
+  dyTitle:"Daily challenge",dyTodo:"Not done yet today. Win one memory game to earn points.",
+  dyDone:p=>"Challenge done today! +"+p+" points",dyPts:"Points",dyStreak:"Streak",dyBest:"Best score (moves)",
+  dyB1:"⭐ First challenge",dyB2:"🔥 3 days in a row",dyB3:"🏆 7 days in a row",dyB4:"💎 100 points",
+  dyRule:"Points and badges are symbolic: no real money is involved."
+});
+
 applyTheme();setInterval(applyTheme,60000);
 boot();
 </script><script>window.addEventListener("load",function(){setTimeout(function(){var s=document.getElementById("splash");if(s){s.style.opacity="0";setTimeout(function(){s.remove()},800)}},8400)});</script></body></html>
