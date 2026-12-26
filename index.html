@@ -2617,10 +2617,11 @@ function msBadge(){
 
 function msSync(){
   const b=document.getElementById("ms-btn");
-  if(!(TOK&&ME)){if(b)b.remove();msClose();return}
+  if(!(TOK&&ME)){if(b)b.remove();document.getElementById("sh-btn")?.remove();msClose();return}
   if(!b){
     const nb=H("button",{id:"ms-btn",title:ms().title,"aria-label":ms().title,style:"position:fixed;right:16px;bottom:96px;z-index:40;width:58px;height:58px;border-radius:50%;border:0;background:var(--bl);color:#fff;font-size:24px;box-shadow:0 8px 20px rgba(0,0,0,.35);cursor:pointer",on:{click:msOpen}},"💬");
     document.body.appendChild(nb);msBadge();
+    document.body.appendChild(H("button",{id:"sh-btn",title:"Tsena","aria-label":"Tsena",style:"position:fixed;right:16px;bottom:164px;z-index:40;width:58px;height:58px;border-radius:50%;border:0;background:#f59e0b;color:#fff;font-size:24px;box-shadow:0 8px 20px rgba(0,0,0,.35);cursor:pointer",on:{click:()=>shopOpen()}},"🛒"));
   }
 }
 
@@ -3041,7 +3042,7 @@ async function msMod(tab,arg){
       const j=await load("mod=reports");
       put(...j.reports.map(r=>card(null,H("b",null,r.sender+" → "+r.target),H("div",null,r.reason),H("div",{cls:"mu"},when(r.created)+(r.status==="done"?" · ✓":"")),
         H("div",{style:"display:flex;gap:8px;margin-top:8px"},
-          H("button",{style:BS,on:{click:()=>msMod("conv",r.conv)}},msL("Jereo ny resaka","Voir la discussion","Open chat")),
+          r.conv?H("button",{style:BS,on:{click:()=>msMod("conv",r.conv)}},msL("Jereo ny resaka","Voir la discussion","Open chat")):null,
           r.status==="new"?H("button",{style:BS,on:{click:async()=>{try{await msCall({mod:"done",id:r.id});msMod("reports")}catch(e){alert(msErr(e))}}}},msL("Vita","Traité","Done")):null))));
     }else if(tab==="convs"){
       const list=H("div",null);let t=null,n=0;
@@ -3063,6 +3064,88 @@ async function msMod(tab,arg){
       put(...j.log.map(l=>card(null,H("b",null,l.name),H("div",{cls:"mu"},l.action+(l.conv?" #"+l.conv:"")+" · "+when(l.at)))));
     }
   }catch(e){put(H("p",{cls:"mu"},msErr(e)))}
+}
+
+// ---------- Tsena ----------
+const shAr=n=>Number(n).toLocaleString("fr-FR")+" Ar";
+let shSeq=0;
+function shopOpen(){msOpen();msView="shop";shList(false)}
+function shPhoto(file){
+  return new Promise((ok,no)=>{const img=new Image(),url=URL.createObjectURL(file);
+    img.onload=()=>{URL.revokeObjectURL(url);let max=640,q=.7,d="";
+      for(let i=0;i<8;i++){const r=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement("canvas");
+        cv.width=Math.round(img.width*r);cv.height=Math.round(img.height*r);
+        const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.drawImage(img,0,0,cv.width,cv.height);
+        d=cv.toDataURL("image/jpeg",q);if(d.length<=80000)return ok(d);max=Math.round(max*.8);q=Math.max(.45,q-.07)}
+      no(new Error("big"))};
+    img.onerror=no;img.src=url});
+}
+async function shAct(body,mine){
+  try{await msCall(body);shList(mine)}catch(e){alert((e&&e.error)==="already"?msL("Efa voatatitra.","Déjà signalé.","Already reported."):msErr(e))}
+}
+async function shContact(g){
+  const text=msL("Salama, mbola misy ve ny","Bonjour, est-ce toujours disponible :","Hello, is this still available:")+" « "+g.title+" » ("+shAr(g.price)+") ?";
+  if(!confirm(msL("Alefa amin'ny mpivarotra ity hafatra ity?","Envoyer ce message au vendeur ?","Send this message to the seller?")+"\n\n"+text))return;
+  try{
+    let id;
+    try{id=(await msCall({to:g.user,text})).id}
+    catch(e){if((e&&e.error)!=="wait")throw e;id=(await msCall({to:g.user})).id}
+    await msRefreshList();
+    await msOpenConv(msList.find(x=>x.id===id)||{id,user:g.user,name:g.name,status:"pending",sent:true});
+  }catch(e){alert(msErr(e))}
+}
+function shCard(g,mine){
+  const btn=(l,fn,main)=>H("button",{style:(main?BP:BS)+";padding:8px 12px;font-size:14px",on:{click:fn}},l);
+  const ok=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(g.photo||"");
+  return H("div",{cls:"card",style:"padding:12px;word-break:break-word"},
+    ok?H("img",{src:g.photo,alt:g.title,style:"width:100%;max-height:260px;object-fit:cover;border-radius:12px"}):null,
+    H("b",{style:"display:block;font-size:17px;margin-top:6px"},g.title),
+    H("div",{style:"font-weight:800;color:#1d4ed8"},shAr(g.price)),
+    H("div",{cls:"mu"},"📍 "+g.place+(g.name?" · "+g.name:"")+(g.status==="sold"?" · "+msL("LAFO","VENDU","SOLD"):"")),
+    g.descr?H("div",{style:"white-space:pre-wrap;margin-top:4px"},g.descr):null,
+    H("div",{style:"display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"},
+      g.mine?[btn(g.status==="sold"?msL("Amidy indray","Remettre en vente","Relist"):msL("Lafo","Vendu","Sold"),()=>shAct({shop:"sold",id:g.id},mine)),
+          btn(msL("Fafao","Supprimer","Delete"),()=>{if(confirm(msL("Fafana?","Supprimer ?","Delete?")))shAct({shop:"remove",id:g.id},mine)})]
+        :[g.user?btn("💬 "+msL("Resaho ny mpivarotra","Contacter le vendeur","Contact seller"),()=>shContact(g),true):null,
+          btn("⚠️",()=>{const r=prompt(msL("Antony?","Motif ?","Reason?"));if(r&&r.trim())shAct({shop:"report",id:g.id,reason:r.trim()},mine)}),
+          msStaff()?btn("🛡️ "+msL("Esory","Retirer","Remove"),()=>{if(confirm(msL("Esorina?","Retirer ?","Remove?")))shAct({shop:"remove",id:g.id},mine)}):null]));
+}
+async function shList(mine){
+  msView="shop";msCur=null;const inn=document.getElementById("ms-in");if(!inn)return;inn.className="";
+  const list=H("div",null,H("p",{cls:"mu"},ms().loading));
+  let term="",timer=null;
+  const load=async before=>{const k=before?shSeq:++shSeq;
+    try{const j=await api("/api/chat?shop="+(mine?"mine":"list")+"&q="+encodeURIComponent(term)+(before?"&before="+before:""));
+      if(j.error)throw j;if(k!==shSeq)return;
+      const more=j.goods.length===15?H("button",{style:BS+";width:100%",on:{click:()=>{more.remove();load(j.goods[14].id)}}},msL("Hijery hafa","Voir plus","More")):null;
+      const nodes=[...j.goods.map(g=>shCard(g,mine)),more].filter(Boolean);
+      if(before)list.append(...nodes);else list.replaceChildren(...(nodes.length?nodes:[H("p",{cls:"mu"},msL("Mbola tsy misy vokatra.","Aucun article pour l’instant.","No items yet."))]));
+    }catch(e){list.replaceChildren(H("p",{cls:"mu"},msErr(e)))}};
+  inn.replaceChildren(msHead(mine?msL("Ny vokatro","Mes articles","My items"):"Tsena",mine?()=>shList(false):null),
+    H("div",{style:"display:flex;gap:8px"},H("button",{style:BP+";flex:1",on:{click:shForm}},"➕ "+msL("Hivarotra","Vendre","Sell")),
+      mine?null:H("button",{style:BS+";flex:1",on:{click:()=>shList(true)}},msL("Ny vokatro","Mes articles","My items"))),
+    H("input",{style:IN,placeholder:msL("Hitady vokatra na toerana","Chercher un article ou un lieu","Search item or place"),on:{input:e=>{term=e.target.value;clearTimeout(timer);timer=setTimeout(()=>load(),400)}}}),list);
+  load();
+}
+function shForm(){
+  msView="shop";const inn=document.getElementById("ms-in");if(!inn)return;shSeq++;
+  let photo="";
+  const field=(ph,extra)=>H("input",{style:IN,placeholder:ph,...extra});
+  const title=field(msL("Anaran'ny vokatra","Nom de l’article","Item name"),{maxlength:"80"});
+  const price=field(msL("Vidiny (Ar)","Prix (Ar)","Price (Ar)"),{inputmode:"numeric"});
+  const place=field(msL("Toerana","Lieu","Place"),{maxlength:"60"});
+  const descr=H("textarea",{style:IN,rows:"3",maxlength:"600",placeholder:msL("Famaritana (tsy voatery)","Description (facultatif)","Description (optional)")});
+  const prev=H("img",{style:"width:100%;max-height:200px;object-fit:contain;display:none"});
+  const msg=H("p",{id:"ms-msg",style:"color:#dc2626;min-height:18px"});
+  const file=H("input",{type:"file",accept:"image/*",style:IN,on:{change:async e=>{photo="";prev.style.display="none";const f=e.target.files[0];if(!f)return;
+    try{photo=await shPhoto(f);prev.src=photo;prev.style.display="block";msSetErr("")}catch(x){msSetErr(msL("Tsy azo io sary io.","Photo illisible.","Cannot read this photo."))}}}});
+  const send=H("button",{style:BP+";width:100%",on:{click:async()=>{
+    const p=Number(price.value.replace(/\D/g,""));
+    if(!title.value.trim()||!place.value.trim()||!p){msSetErr(msL("Fenoy ny anarana, vidiny ary toerana.","Remplissez le nom, le prix et le lieu.","Fill in name, price and place."));return}
+    send.disabled=true;
+    try{await msCall({shop:"add",title:title.value,price:p,place:place.value,descr:descr.value,photo});shList(true)}
+    catch(e){msSetErr(msErr(e));send.disabled=false}}}},msL("Avoaka","Publier","Publish"));
+  inn.replaceChildren(msHead(msL("Hivarotra","Vendre","Sell"),()=>shList(false)),file,prev,title,price,place,descr,msg,send);
 }
 
 async function msAccept(){if(await msAct("accept")&&msCur)msLoadConv(msCur.id)}
