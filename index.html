@@ -2712,6 +2712,7 @@ function msSettings(){
     item("🥰",msL("Valiny haingana","Réaction rapide","Quick reaction"),()=>{const n=prompt("Emoji",msGet("like_"+c.user)||"🥰");if(!n)return;msPut("like_"+c.user,n.trim().slice(0,8));close();msOpenConv(msCur)}),
     item(muted?"🔕":"🔔",muted?msL("Averina ny fampandrenesana","Réactiver les notifications","Unmute"):msL("Ampanginina","Mettre en sourdine","Mute"),()=>{msPut("mute_"+c.user,muted?"":"1");close();msBadge()}),
     item("🔗",msL("Zarao ny kaonty","Partager le contact","Share contact"),async()=>{const t="ARO : @"+c.user;try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);alert("OK : "+t)}}catch(e){}}),
+    item("⚠️",msL("Tatitra","Signaler","Report"),()=>{close();msReport()}),
     !c.blocked?item("🚫",s.block,()=>{close();msBlock()}):c.byMe?item("✅",s.unblock,()=>{close();msUnblock()}):null);
   ov.appendChild(box);
 }
@@ -2934,6 +2935,13 @@ async function msAct(action){
   if(!msCur)return false;
   try{await msCall({id:msCur.id,action});return true}
   catch(e){msSetErr(msErr(e));return false}
+}
+async function msReport(){
+  if(!msCur)return;
+  const r=prompt(msL("Nahoana no tatereninao? Ny antony sy ny hafatra 10 farany no halefa any amin'ny admin.","Pourquoi signaler ? Le motif et les 10 derniers messages seront envoyés à l’admin.","Why report? The reason and the last 10 messages will be sent to the admin."));
+  if(r===null||!r.trim())return;
+  try{await msCall({id:msCur.id,action:"report",reason:r.trim()});alert(msL("Voaray ny tatitrao.","Signalement enregistré.","Report received."))}
+  catch(e){alert((e&&e.error)==="already"?msL("Efa nitatitra ity resaka ity ianao androany.","Vous avez déjà signalé cette conversation aujourd’hui.","You already reported this conversation today."):msErr(e))}
 }
 async function msAccept(){if(await msAct("accept")&&msCur)msLoadConv(msCur.id)}
 async function msDecline(){if(!msCur||!confirm(ms().confirmReject))return;if(await msAct("reject"))msBack()}
