@@ -742,7 +742,7 @@ const K={t:{icon:IC_BAG},h:{icon:IC_HOUSE},b:{icon:IC_CART}};
 // Fepetra sy conditions — soratra mirariana amin'ny fiteny telo
 const LEGAL={
 mg:{rT:"Fitsipika ao amin'ny ARO",
- r:["Ny mpikambana tsotra dia tsy afaka mamafa ny fanamarihana na ny lisitry ny olona manana trosa. Raha tsy mety, mangataka famafana amin'ny mpitantana (📨).",
+ r:["Ny hafatra ao amin'ny Messenger, anisan'izany ny voafafa na novaina, dia tahirizin'ny ARO ary azon'ny mpitantana sy ny mpanorina jerena ho an'ny fiarovana sy ny fanaraha-maso ny fampiasana tsy ara-dalàna.","Ny mpikambana tsotra dia tsy afaka mamafa ny fanamarihana na ny lisitry ny olona manana trosa. Raha tsy mety, mangataka famafana amin'ny mpitantana (📨).",
  "Ny mpanorina sy ny mpitantana dia mahita ny anarana, ny laharana, ny imailaka, ny sary profil, ary ny trosa sy ny hetsika ataon'ny mpikambana rehetra.",
  "Kaonty iray ihany isaky ny laharana finday. Tsy azo ampiasaina intsony ny laharana efa misy kaonty.",
  "Ny mpikambana tsotra dia tsy afaka manova ny laharana finday. Voaaro ny imailaka rehefa voatahiry; ny mpitantana ihany no afaka manova azy.",
@@ -760,7 +760,7 @@ mg:{rT:"Fitsipika ao amin'ny ARO",
  "Ny ekipa dia afaka manova ireo fepetra ireo. Raha misy fanovana, dia hangataka indray ny fanekenao.",
  "Ny fampiasana ny app dia midika fa nanaiky izany ianao."]},
 fr:{rT:"Règlement d'ARO",
- r:["Les membres simples ne peuvent pas supprimer les notes ni la liste des personnes qui doivent de l'argent. Pour supprimer, ils font une demande (📨) auprès de l'admin.",
+ r:["Les messages du Messenger, y compris ceux supprimés ou modifiés, sont conservés par ARO et peuvent être consultés par les administrateurs et fondateurs pour la sécurité et le contrôle des usages illégaux.","Les membres simples ne peuvent pas supprimer les notes ni la liste des personnes qui doivent de l'argent. Pour supprimer, ils font une demande (📨) auprès de l'admin.",
  "Les fondateurs et admins voient le nom, le numéro, l'e-mail, la photo de profil, ainsi que les dettes et l'activité de tous les membres.",
  "Un seul compte par numéro de téléphone. Un numéro déjà utilisé ne peut pas servir à créer un nouveau compte.",
  "Les membres simples ne peuvent pas modifier leur numéro. L'e-mail est verrouillé une fois enregistré ; seul l'admin peut le modifier.",
@@ -778,7 +778,7 @@ fr:{rT:"Règlement d'ARO",
  "L'équipe peut modifier ces conditions ; votre acceptation vous sera alors redemandée.",
  "Utiliser l'application signifie que vous acceptez ces conditions."]},
 en:{rT:"ARO house rules",
- r:["Simple members cannot delete notes or the list of people who owe money. To delete, they send a request (📨) to an admin.",
+ r:["Messenger messages, including deleted or edited ones, are retained by ARO and may be accessed by admins and founders for security and to check for unlawful use.","Simple members cannot delete notes or the list of people who owe money. To delete, they send a request (📨) to an admin.",
  "Founders and admins can see the name, phone, e-mail, profile photo, and the debts and activity of all members.",
  "One account per phone number. A number that already has an account cannot be used again.",
  "Simple members cannot change their phone number. E-mail is locked once saved; only an admin can change it.",
@@ -2713,7 +2713,7 @@ function msSettings(){
     item(muted?"🔕":"🔔",muted?msL("Averina ny fampandrenesana","Réactiver les notifications","Unmute"):msL("Ampanginina","Mettre en sourdine","Mute"),()=>{msPut("mute_"+c.user,muted?"":"1");close();msBadge()}),
     item("🔗",msL("Zarao ny kaonty","Partager le contact","Share contact"),async()=>{const t="ARO : @"+c.user;try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);alert("OK : "+t)}}catch(e){}}),
     c.status==="ok"||c.blocked?item("🗑️",msL("Fafao ny resaka","Supprimer la discussion","Delete conversation"),async()=>{
-      if(!confirm(msL("Fafana amin'ny efijerinao ity resaka ity? Mbola voatahiry ao amin'ny archives ARO izy, ary ny admin sy ny fondateur dia afaka mijery azy.","Supprimer cette discussion de votre écran ? Elle reste dans les archives ARO, consultables par les administrateurs et fondateurs.","Delete this conversation from your screen? It stays in ARO archives, which admins and founders can access.")))return;
+      if(!confirm(msL("Fafana ity resaka ity?","Supprimer cette discussion ?","Delete this conversation?")))return;
       close();if(await msAct("delete")){msLast=null;msBack()}}):null,
     item("⚠️",msL("Tatitra","Signaler","Report"),()=>{close();msReport()}),
     !c.blocked?item("🚫",s.block,()=>{close();msBlock()}):c.byMe?item("✅",s.unblock,()=>{close();msUnblock()}):null);
@@ -2757,6 +2757,10 @@ function msHead(title,back,label){const s=ms();
 }
 
 function msOpen(){
+  if(!msGet("notice_"+ME.phone)){
+    alert(msL("Ho fiarovana anao, voatahiry ny hafatra (na voafafa aza) ary azon'ny mpitantana ARO jerena. Jereo ny Fitsipika.","Pour votre sécurité, les messages (même supprimés) sont conservés et peuvent être consultés par les responsables d’ARO. Voir les conditions.","For your safety, messages (even deleted ones) are kept and may be reviewed by ARO staff. See the terms."));
+    msPut("notice_"+ME.phone,"1");
+  }
   msClose();
   const ov=H("div",{id:"ms-ov",style:"position:fixed;inset:0;z-index:8500;background:var(--bg);color:var(--tx);overflow:auto;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));box-sizing:border-box"},
     H("div",{id:"ms-in",style:"max-width:560px;margin:0 auto"},H("p",{cls:"mu"},ms().loading)));
@@ -2988,8 +2992,7 @@ function msDelMenu(m){
   msShut();
   msSheet(
     msRow("🗑️",msL("Fafao ho ahy","Supprimer pour moi","Delete for me"),()=>msDo({action:"delme",msg:m.id})),
-    m.mine&&!m.gone?msRow("🗑️",msL("Fafao ho an'ny rehetra","Supprimer pour tout le monde","Delete for everyone"),()=>msDo({action:"delall",msg:m.id})):null,
-    H("p",{cls:"mu",style:"font-size:12px;padding:0 8px"},msL("Voatahiry ao amin'ny archives ARO ihany ny hafatra voafafa, ho an'ny fanaraha-maso.","Les messages supprimés restent dans les archives ARO, à des fins de contrôle.","Deleted messages stay in ARO archives for moderation.")));
+    m.mine&&!m.gone?msRow("🗑️",msL("Fafao ho an'ny rehetra","Supprimer pour tout le monde","Delete for everyone"),()=>msDo({action:"delall",msg:m.id})):null);
 }
 function msForward(m){
   msShut();
