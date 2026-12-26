@@ -2642,6 +2642,30 @@ const msCss=document.createElement("style");msCss.textContent=`
 #ms-ov #ms-tx:disabled{opacity:.5}
 #ms-ov #ms-bar #ms-tx{flex:1;min-width:0;width:auto;margin:0;padding:11px 16px;border-radius:22px;resize:none;max-height:120px;font-size:16px}
 #ms-ov #ms-bar #ms-send{flex:none;width:46px!important;height:46px;margin:0!important;padding:0!important;border-radius:50%!important;font-size:20px}
+#ms-ov:has(.ms-chat){background:#fff!important;color:#050505!important;padding:0 0 env(safe-area-inset-bottom,0px)!important;overflow:hidden!important}
+#ms-ov .ms-chat{max-width:none!important}
+#ms-ov .ms-chat .ms-head{margin:0;padding:calc(8px + env(safe-area-inset-top,0px)) 8px 8px;border-bottom:1px solid #ddd}
+#ms-ov .ms-chat h2{color:#050505!important;font-size:18px!important}
+#ms-ov .ms-chat .ms-ic{color:#050505!important;font-size:22px!important}
+#ms-ov .ms-chat #ms-banner:empty{display:none}
+#ms-ov .ms-chat #ms-banner>*{margin:6px 10px!important}
+#ms-ov #ms-banner .ms-menu{display:none}
+#ms-ov #ms-banner.open .ms-menu{display:block}
+#ms-ov .ms-chat #ms-log{padding:10px}
+#ms-ov .ms-chat #ms-log>:first-child{margin-top:auto}
+#ms-ov .ms-chat #ms-msg:empty{display:none}
+#ms-ov .ms-chat #ms-msg{margin:4px 10px!important}
+#ms-ov .ms-row{display:flex;align-items:flex-end;gap:8px}
+#ms-ov .ms-row .ms-b{max-width:75%}
+#ms-ov .ms-mini{width:28px;height:28px;flex:none;border-radius:50%;background:#0866ff;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px}
+#ms-ov .ms-mini.none{visibility:hidden}
+#ms-ov .ms-b.me{background:#0866ff}
+#ms-ov .ms-b.you{background:#f0f2f5;color:#050505}
+#ms-ov .ms-chat #ms-bar{padding:8px 10px;border-top:1px solid #ddd;align-items:center}
+#ms-ov .ms-chat #ms-bar #ms-tx{background:#f0f2f5!important;color:#050505!important;border:0!important;box-shadow:none!important;line-height:1.3}
+#ms-ov #ms-bar #ms-send,#ms-ov #ms-bar #ms-like{flex:none;width:44px!important;height:44px;margin:0!important;padding:0!important;background:transparent!important;box-shadow:none!important;border:0!important;color:#0866ff!important;font-size:28px!important}
+#ms-ov #ms-bar #ms-send,#ms-ov #ms-bar.typing #ms-like{display:none}
+#ms-ov #ms-bar.typing #ms-send{display:block}
 `;document.head.appendChild(msCss);
 
 function msFill(el,...k){el.replaceChildren(...k.filter(Boolean))}
@@ -2652,7 +2676,7 @@ function msHead(title,back){const s=ms();
       back?H("button",{style:"background:none;border:0;color:var(--bl);font-size:15px;font-weight:700;cursor:pointer",cls:"ms-ic","aria-label":s.back,on:{click:back}},"‹"):null,
       title.startsWith("@")?H("span",{cls:"ms-av"},title.charAt(1).toUpperCase()):null,
       H("h2",{style:"margin:0;font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"},title)),
-    H("button",{cls:"ms-ic",style:"background:none;border:0;color:var(--mu);font-size:22px;cursor:pointer;padding:4px 8px","aria-label":s.close,on:{click:()=>msClose()}},"✕"));
+    title.startsWith("@")?H("button",{cls:"ms-ic","aria-label":"Menu",on:{click:()=>{const b=document.getElementById("ms-banner");if(b)b.classList.toggle("open")}}},"⚙️"):H("button",{cls:"ms-ic",style:"background:none;border:0;color:var(--mu);font-size:22px;cursor:pointer;padding:4px 8px","aria-label":s.close,on:{click:()=>msClose()}},"✕"));
 }
 
 function msOpen(){
@@ -2741,8 +2765,9 @@ async function msOpenConv(info){
     H("div",{id:"ms-log"},H("p",{cls:"mu"},s.loading)),
     H("p",{id:"ms-msg",style:"color:#f87171;font-size:14px;min-height:18px;margin:6px 0"}),
     H("div",{id:"ms-bar"},
-      H("textarea",{id:"ms-tx",rows:"1",maxlength:"1000",placeholder:s.msgPh,on:{input:e=>{const t=e.target;t.style.height="auto";t.style.height=Math.min(t.scrollHeight,120)+"px"}}}),
-      H("button",{id:"ms-send",title:s.send,"aria-label":s.send,on:{click:msSendTx}},"➤")));
+      H("textarea",{id:"ms-tx",rows:"1",maxlength:"1000",placeholder:"Message",on:{input:e=>{const t=e.target;document.getElementById("ms-bar").classList.toggle("typing",!!t.value.trim());t.style.height="auto";t.style.height=Math.min(t.scrollHeight,120)+"px"}}}),
+      H("button",{id:"ms-send",title:s.send,"aria-label":s.send,on:{click:msSendTx}},"➤"),
+      H("button",{id:"ms-like","aria-label":"🥰",on:{click:()=>{const t=document.getElementById("ms-tx");if(t.disabled)return;t.value="🥰";msSendTx()}}},"🥰")));
   inn.className="ms-chat";
   await msLoadConv(info.id);
 }
@@ -2773,8 +2798,8 @@ function msRenderBanner(){
       acts.push(H("button",{style:BP+";padding:10px 14px;font-size:15px",on:{click:msAccept}},s.accept));
       acts.push(H("button",{style:BS,on:{click:msDecline}},s.decline));
     }
-    acts.push(H("button",{style:BS,on:{click:msBlock}},s.block));
-  }else if(c.byMe)acts.push(H("button",{style:BS,on:{click:msUnblock}},s.unblock));
+    acts.push(H("button",{cls:"ms-menu",style:BS,on:{click:msBlock}},s.block));
+  }else if(c.byMe)acts.push(H("button",{cls:"ms-menu",style:BS,on:{click:msUnblock}},s.unblock));
   msFill(b,
     note?H("div",{cls:"card",style:"padding:12px 14px;margin:0 0 10px;font-size:14px"},note):null,
     acts.length?H("div",{style:"display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"},...acts):null);
@@ -2789,8 +2814,10 @@ function msRenderLog(msgs){
   log.dataset.ok="1";
   const loc=LANG==="en"?"en-GB":"fr-FR";
   if(!msgs.length)log.replaceChildren(H("p",{cls:"mu",style:"text-align:center;margin:auto"},s.noMsg));
-  else log.replaceChildren(...msgs.map(m=>H("div",{cls:"ms-b "+(m.mine?"me":"you")},m.text,
-    H("small",null,new Date(m.created).toLocaleTimeString(loc,{hour:"2-digit",minute:"2-digit"})))));
+  else log.replaceChildren(...msgs.map((m,i)=>{const b=H("div",{cls:"ms-b "+(m.mine?"me":"you")},m.text,
+    H("small",null,new Date(m.created).toLocaleTimeString(loc,{hour:"2-digit",minute:"2-digit"})));
+    if(m.mine)return b;const last=!msgs[i+1]||msgs[i+1].mine;
+    return H("div",{cls:"ms-row"},H("span",{cls:"ms-mini"+(last?"":" none")},((msCur&&msCur.user)||"?").charAt(0).toUpperCase()),b)}));
   if(first||atBottom)log.scrollTop=log.scrollHeight;
 }
 
@@ -2800,7 +2827,7 @@ async function msSendTx(){
   const text=(tx.value||"").trim();if(!text)return;
   const id=msCur.id;
   if(sd)sd.disabled=true;
-  try{await msCall({id,text});tx.value="";tx.style.height="auto";msSetErr("");await msLoadConv(id)}
+  try{await msCall({id,text});tx.value="";tx.style.height="auto";document.getElementById("ms-bar")?.classList.remove("typing");msSetErr("");await msLoadConv(id)}
   catch(e){msSetErr(msErr(e))}
   finally{if(sd)sd.disabled=false}
 }
