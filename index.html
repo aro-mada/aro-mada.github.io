@@ -2673,6 +2673,22 @@ const msCss=document.createElement("style");msCss.textContent=`
 #ms-ov .ms-big{width:96px;height:96px;margin:8px auto;border-radius:50%;background:#0866ff;color:#fff;font-size:40px;display:flex;align-items:center;justify-content:center}
 #ms-ov .ms-item{display:flex;align-items:center;gap:12px;width:100%;margin:2px 0!important;padding:8px!important;background:transparent!important;color:inherit!important;box-shadow:none!important;border:0!important;text-align:left;font-weight:500}
 #ms-ov .ms-item span{width:40px;height:40px;flex:none;border-radius:50%;background:#e9eaee;color:#050505;display:flex;align-items:center;justify-content:center}
+#ms-ov{background:#f6f7fb!important;color:#111827!important}
+#ms-ov h2,#ms-ov h3,#ms-ov .mu{color:#111827!important}
+#ms-ov .ms-face,#ms-ov .ms-av,#ms-ov .ms-mini,#ms-ov .ms-big,#ms-ov .ms-item span.ms-face{background:linear-gradient(135deg,#00b2ff,#7b3ff2);background-size:cover;background-position:center;color:#fff}
+#ms-ov .ms-face{width:52px;height:52px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700}
+#ms-ov .ph{background-size:cover!important;font-size:0!important}
+#ms-ov .card{background:#fff!important;color:#111827!important;border:0!important;border-radius:18px!important;box-shadow:0 1px 4px rgba(17,24,39,.08)!important;margin:8px 0!important}
+#ms-ov .ms-me{display:flex;align-items:center;gap:12px;width:100%;background:#fff!important;color:#111827!important;border:0!important;box-shadow:0 1px 4px rgba(17,24,39,.08)!important;border-radius:18px}
+#ms-ov input,#ms-ov textarea{background:#fff!important;color:#111827!important}
+#ms-ov .ms-chat .ms-head{background:#fff;box-shadow:0 2px 10px rgba(17,24,39,.06);border:0}
+#ms-ov .ms-chat #ms-log{background:linear-gradient(180deg,#fbfcff,#eef1f9);gap:3px}
+#ms-ov .ms-b{border:0;font-size:15.5px}
+#ms-ov .ms-b.me{background:linear-gradient(135deg,#0a84ff,#6a4cf5);background-attachment:fixed;color:#fff}
+#ms-ov .ms-b.you{background:#fff;color:#111827;box-shadow:0 1px 2px rgba(17,24,39,.1)}
+#ms-ov .ms-b.big{background:transparent!important;box-shadow:none!important;font-size:40px;padding:2px}
+#ms-ov .ms-time{align-self:center;font-size:11px;color:#8a91a3;margin:12px 0 6px}
+#ms-ov .ms-chat #ms-bar{background:#fff;border:0;box-shadow:0 -2px 10px rgba(17,24,39,.06)}
 `;document.head.appendChild(msCss);
 
 const msL=(mg,fr,en)=>LANG==="fr"?fr:LANG==="en"?en:mg;
@@ -2687,7 +2703,7 @@ function msSettings(){
   const muted=msGet("mute_"+c.user)==="1";
   const box=H("div",{id:"ms-set"},
     H("button",{cls:"ms-item",on:{click:close}},"‹ "+s.back),
-    H("div",{cls:"ms-big"},msName(c).replace("@","").charAt(0).toUpperCase()),
+    H("div",{cls:"ms-big","data-u":c.user},msName(c).replace("@","").charAt(0).toUpperCase()),
     H("h2",null,msName(c)),H("p",null,"@"+c.user),
     item("Aa",msL("Solon'anarana (pseudo)","Pseudo","Nickname"),()=>{const n=prompt(msL("Solon'anarana (ianao ihany no mahita)","Pseudo (visible par vous seul)","Nickname (only you see it)"),msGet("nick_"+c.user));if(n===null)return;msPut("nick_"+c.user,n.trim().slice(0,30));close();msOpenConv(msCur)}),
     item("🥰",msL("Valiny haingana","Réaction rapide","Quick reaction"),()=>{const n=prompt("Emoji",msGet("like_"+c.user)||"🥰");if(!n)return;msPut("like_"+c.user,n.trim().slice(0,8));close();msOpenConv(msCur)}),
@@ -2707,10 +2723,29 @@ function msSearch(q,out){
         const old=msList.find(x=>x.user===p.user);
         if(old)return msOpenConv(old);
         const u=document.getElementById("ms-un");u.value=p.user;out.replaceChildren();document.getElementById("ms-tx").focus();
-      }}},H("span",null,(p.name||p.user).charAt(0).toUpperCase()),(p.name||"")+"  @"+p.user)));
+      }}},H("span",{cls:"ms-face","data-u":p.user},(p.name||p.user).charAt(0).toUpperCase()),(p.name||"")+"  @"+p.user)));
       if(!(j.people||[]).length)out.replaceChildren(H("p",{cls:"mu"},msL("Tsy nahitana","Aucun résultat","No result")));
     }catch(e){msSetErr(msErr(e))}
   },400);
+}
+
+const msPh={};
+function msPaint(root){
+  root.querySelectorAll("[data-u]").forEach(async el=>{
+    const u=el.getAttribute("data-u");if(!u||el.dataset.p)return;el.dataset.p="1";
+    msPh[u]=msPh[u]||api("/api/chat?photo="+encodeURIComponent(u)).then(j=>j.photo||"").catch(()=>{delete msPh[u];return ""});
+    const d=await msPh[u];
+    if(d&&d.startsWith("data:image/jpeg;base64,")){el.style.backgroundImage="url("+d+")";el.classList.add("ph")}
+  });
+}
+function msMyPhoto(){
+  const f=H("input",{type:"file",accept:"image/*"});
+  f.onchange=()=>{const file=f.files[0];if(!file)return;const img=new Image(),url=URL.createObjectURL(file);
+    img.onload=async()=>{const n=Math.min(img.width,img.height),cv=H("canvas",{width:"160",height:"160"});
+      cv.getContext("2d").drawImage(img,(img.width-n)/2,(img.height-n)/2,n,n,0,0,160,160);URL.revokeObjectURL(url);
+      try{await msCall({action:"avatar",photo:cv.toDataURL("image/jpeg",.8)});delete msPh.me;msRenderList()}catch(e){alert(msErr(e))}};
+    img.src=url};
+  f.click();
 }
 
 function msFill(el,...k){el.replaceChildren(...k.filter(Boolean))}
@@ -2719,7 +2754,7 @@ function msHead(title,back,label){const s=ms();
   return H("div",{cls:"ms-head"},
     H("div",{cls:"ms-who"},
       back?H("button",{style:"background:none;border:0;color:var(--bl);font-size:15px;font-weight:700;cursor:pointer",cls:"ms-ic","aria-label":s.back,on:{click:back}},"‹"):null,
-      title.startsWith("@")?H("span",{cls:"ms-av"},(label||title).replace("@","").charAt(0).toUpperCase()):null,
+      title.startsWith("@")?H("span",{cls:"ms-av","data-u":title.slice(1)},(label||title).replace("@","").charAt(0).toUpperCase()):null,
       H("h2",{style:"margin:0;font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"},label||title)),
     title.startsWith("@")?H("button",{cls:"ms-ic","aria-label":"Menu",on:{click:msSettings}},"⚙️"):H("button",{cls:"ms-ic",style:"background:none;border:0;color:var(--mu);font-size:22px;cursor:pointer;padding:4px 8px","aria-label":s.close,on:{click:()=>msClose()}},"✕"));
 }
@@ -2729,6 +2764,7 @@ function msOpen(){
   const ov=H("div",{id:"ms-ov",style:"position:fixed;inset:0;z-index:8500;background:var(--bg);color:var(--tx);overflow:auto;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));box-sizing:border-box"},
     H("div",{id:"ms-in",style:"max-width:560px;margin:0 auto"},H("p",{cls:"mu"},ms().loading)));
   document.body.appendChild(ov);
+  new MutationObserver(()=>msPaint(ov)).observe(ov,{childList:true,subtree:true});
   msView="list";msCur=null;
   msTimer=setInterval(msTick,4000);
   msRefreshList();
@@ -2765,13 +2801,15 @@ function msRenderList(){
     const incoming=x.status==="pending"&&!x.sent;
     const sub=x.blocked?s.blocked:(x.status==="pending"&&x.sent?s.reqOut:"");
     return H("div",{cls:"card",style:"cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px",on:{click:()=>msOpenConv(x)}},
-      H("div",{style:"min-width:0"},
+      H("span",{cls:"ms-face","data-u":x.user||""},msName(x).replace("@","").charAt(0).toUpperCase()),
+      H("div",{style:"min-width:0;flex:1"},
         H("b",{style:"font-size:16px"},msName(x)),
         incoming?H("span",{style:"margin-left:8px;font-size:12px;color:var(--warn)"},s.pendingTag):null,
         sub?H("div",{cls:"mu"},sub):null),
       x.unread?H("span",{style:"background:var(--bl);color:#fff;border-radius:999px;padding:2px 9px;font-size:13px;font-weight:700"},String(x.unread)):null);
   };
   msFill(inn,msHead(s.title,null),
+    H("button",{cls:"ms-me",on:{click:msMyPhoto}},H("span",{cls:"ms-face","data-u":"me"},"📷"),msL("Ovay ny sariko","Changer ma photo","Change my photo")),
     H("button",{style:BP+";width:100%;margin-bottom:4px",on:{click:msNewForm}},"🔍 "+s.newc),
     msListErr?H("p",{style:"color:#f87171;font-size:14px"},msListErr):null,
     reqs.length?sec(s.reqs+" ("+reqs.length+")"):null,
@@ -2872,10 +2910,13 @@ function msRenderLog(msgs){
   log.dataset.ok="1";
   const loc=LANG==="en"?"en-GB":"fr-FR";
   if(!msgs.length)log.replaceChildren(H("p",{cls:"mu",style:"text-align:center;margin:auto"},s.noMsg));
-  else log.replaceChildren(...msgs.map((m,i)=>{const b=H("div",{cls:"ms-b "+(m.mine?"me":"you")},m.text,
-    H("small",null,new Date(m.created).toLocaleTimeString(loc,{hour:"2-digit",minute:"2-digit"})));
-    if(m.mine)return b;const last=!msgs[i+1]||msgs[i+1].mine;
-    return H("div",{cls:"ms-row"},H("span",{cls:"ms-mini"+(last?"":" none")},((msCur&&msCur.user)||"?").charAt(0).toUpperCase()),b)}));
+  else log.replaceChildren(...msgs.flatMap((m,i)=>{const d=new Date(m.created);
+    const big=/^(\p{Extended_Pictographic}|\u200d|\ufe0f){1,8}$/u.test(m.text);
+    const b=H("div",{cls:"ms-b "+(m.mine?"me":"you")+(big?" big":"")},m.text);
+    const sep=!i||m.created-msgs[i-1].created>900000?H("div",{cls:"ms-time"},(d.toDateString()===new Date().toDateString()?"":d.toLocaleDateString(loc,{day:"numeric",month:"short"})+" · ")+d.toLocaleTimeString(loc,{hour:"2-digit",minute:"2-digit"})):null;
+    const wrap=x=>sep?[sep,x]:[x];
+    if(m.mine)return wrap(b);const last=!msgs[i+1]||msgs[i+1].mine;
+    return wrap(H("div",{cls:"ms-row"},H("span",{cls:"ms-mini"+(last?"":" none"),"data-u":(msCur&&msCur.user)||""},(msCur?msName(msCur):"?").replace("@","").charAt(0).toUpperCase()),b))}));
   if(first||atBottom)log.scrollTop=log.scrollHeight;
 }
 
