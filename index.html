@@ -2813,6 +2813,7 @@ function msRenderList(){
   };
   msFill(inn,msHead(s.title,null),
     H("button",{style:BP+";width:100%;margin-bottom:4px",on:{click:msNewForm}},"🔍 "+s.newc),
+    msStaff()?H("button",{style:BS+";width:100%;margin-top:6px",on:{click:()=>msMod("reports")}},"🛡️ "+msL("Fanaraha-maso","Modération","Moderation")):null,
     msListErr?H("p",{style:"color:#f87171;font-size:14px"},msListErr):null,
     reqs.length?sec(s.reqs+" ("+reqs.length+")"):null,
     ...reqs.map(row),
@@ -3019,6 +3020,50 @@ msCss.textContent+=`
 #ms-q span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #ms-ov #ms-q button{width:auto!important;margin:0!important;padding:4px 8px!important;background:transparent!important;color:#475569!important;border:0!important;box-shadow:none!important}
 `;
+
+// Fanaraha-maso (admin sy founder): ny server no mandà ny hafa
+const msStaff=()=>ME&&(ME.founder||ME.role==="admin");
+let msModSeq=0;
+async function msMod(tab,arg){
+  msView="mod";msCur=null;const seq=++msModSeq;
+  const inn=document.getElementById("ms-in");if(!inn)return;inn.className="";
+  const out=H("div",null,H("p",{cls:"mu"},ms().loading));
+  const tb=(k,l)=>H("button",{style:(tab===k?BP:BS)+";padding:8px 12px;font-size:14px",on:{click:()=>msMod(k)}},l);
+  inn.replaceChildren(msHead(msL("Fanaraha-maso","Modération","Moderation"),tab==="conv"?()=>msMod("convs"):msBack),
+    H("div",{style:"display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"},tb("reports",msL("Tatitra","Signalements","Reports")),tb("convs",msL("Resaka","Discussions","Chats")),ME.founder?tb("log","Log"):null),out);
+  const when=t=>new Date(t).toLocaleString(LANG==="en"?"en-GB":"fr-FR");
+  const card=(fn,...k)=>H("div",{cls:"card",style:"padding:12px 14px;word-break:break-word"+(fn?";cursor:pointer":""),on:fn?{click:fn}:{}},...k);
+  const load=async q=>{const j=await api("/api/chat?"+q);if(j.error)throw j;return j};
+  const none=H("p",{cls:"mu"},msL("Tsy misy","Aucun élément","Nothing"));
+  const put=(...k)=>{if(seq===msModSeq)out.replaceChildren(...(k.length?k:[none]))};
+  try{
+    if(tab==="reports"){
+      const j=await load("mod=reports");
+      put(...j.reports.map(r=>card(null,H("b",null,r.sender+" → "+r.target),H("div",null,r.reason),H("div",{cls:"mu"},when(r.created)+(r.status==="done"?" · ✓":"")),
+        H("div",{style:"display:flex;gap:8px;margin-top:8px"},
+          H("button",{style:BS,on:{click:()=>msMod("conv",r.conv)}},msL("Jereo ny resaka","Voir la discussion","Open chat")),
+          r.status==="new"?H("button",{style:BS,on:{click:async()=>{try{await msCall({mod:"done",id:r.id});msMod("reports")}catch(e){alert(msErr(e))}}}},msL("Vita","Traité","Done")):null))));
+    }else if(tab==="convs"){
+      const list=H("div",null);let t=null,n=0;
+      const fill=async q=>{const k=++n;const j=await load("mod=convs&q="+encodeURIComponent(q));if(k!==n)return;
+        list.replaceChildren(...j.convs.map(v=>card(()=>msMod("conv",v.id),H("b",null,v.a+" ↔ "+v.b),H("div",{cls:"mu"},v.n+" · "+v.status))))};
+      put(H("input",{style:IN,placeholder:msL("Anaran'olona","Nom d’un membre","Member name"),on:{input:e=>{clearTimeout(t);t=setTimeout(()=>fill(e.target.value).catch(()=>{}),400)}}}),list);
+      await fill("");
+    }else if(tab==="conv"){
+      const row=m=>card(null,H("b",null,m.name),H("div",{style:"white-space:pre-wrap"},m.text),
+        ...m.old.map(o=>H("div",{cls:"mu",style:"white-space:pre-wrap"},msL("Talohan'ny fanovana: ","Avant modification : ","Before edit: ")+o)),
+        H("div",{cls:"mu"},when(m.created)+(m.gone?" · 🗑️ "+msL("fafana ho an'ny rehetra","supprimé pour tous","deleted for everyone"):"")+(m.hid?" · 🙈 "+msL("fafana ho an'ny tena","supprimé pour soi","deleted for self"):"")));
+      const box=H("div",null);
+      const page=async before=>{const j=await load("mod=conv&id="+arg+(before?"&before="+before:""));
+        const more=j.msgs.length===100?H("button",{style:BS+";width:100%",on:{click:async()=>{more.remove();try{await page(j.msgs[0].id)}catch(e){msSetErr(msErr(e))}}}},msL("Ireo taloha","Plus anciens","Older")):null;
+        box.prepend(...[more,...j.msgs.map(row)].filter(Boolean))};
+      await page();put(box);
+    }else{
+      const j=await load("mod=log");
+      put(...j.log.map(l=>card(null,H("b",null,l.name),H("div",{cls:"mu"},l.action+(l.conv?" #"+l.conv:"")+" · "+when(l.at)))));
+    }
+  }catch(e){put(H("p",{cls:"mu"},msErr(e)))}
+}
 
 async function msAccept(){if(await msAct("accept")&&msCur)msLoadConv(msCur.id)}
 async function msDecline(){if(!msCur||!confirm(ms().confirmReject))return;if(await msAct("reject"))msBack()}
