@@ -2086,6 +2086,12 @@ function home(){
   ${Object.keys(K).map(k=>`<div class="card tile" onclick="go('${k}')"><div class="mu">${K[k].icon} ${t("up_"+k)}</div><h2>${money(owed(k))}</h2></div>`).join("")}`;
 }
 
+async function doBackup(){
+  if(!confirm("Hampidina ny angon-drakitra rehetra? Tsiambaratelo io fichier io."))return;
+  try{const j=await api("/api/admin/backup");if(j.error)throw j;
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(j)],{type:"application/json"}));
+    a.download="aro-backup-"+j.date.slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove()}catch(e){alert(errMsg(e))}
+}
 function menuView(){
   const L=(mg,fr,en)=>LANG==="mg"?mg:LANG==="fr"?fr:en;
   const card=([ic,c,lab,fn,n])=>`<a class="mn-c" onclick="${fn}"><span style="background:${c}">${ICO(ic,"#fff",24)}</span><b>${lab}</b>${n?`<em>${n}</em>`:""}</a>`;
@@ -2093,7 +2099,7 @@ function menuView(){
   return `<div class="ptitle">Menu</div>
   <a class="card mn-p" onclick="go('me')">${avatarHTML(ME.avatar,ME.name,56)}<span><b>${esc(ME.name)}${VERIF}</b><small class="mu">${L("Hijery ny mombamomba","Voir votre profil","View your profile")}</small></span></a>
   <div class="mn-g">${[["chart","#2563eb",t("nav_ana"),"go('ana')"],["bell","#dc2626",t("nav_notif"),"go('notif')",UNSEEN],["clock","#7c3aed",t("q_hist"),"go('hist')"],["calendar","#0d9488",t("reminders"),"go('cal')"],["grid","#ea580c",t("q_svc"),"go('svc')"]].concat(ME.admin?[["shield","#b7860b","Admin","go('admin')"]]:[]).map(card).join("")}</div>
-  <div class="card mn-l">${row("gear",L("Fikirana","Paramètres","Settings"),"go('me')")}${row("headset",t("help_row"),"subTo('help')")}${row("logout",L("Hivoaka","Déconnexion","Log out"),"logout()")}</div>`;
+  <div class="card mn-l">${row("gear",L("Fikirana","Paramètres","Settings"),"go('me')")}${row("headset",t("help_row"),"subTo('help')")}${ME.founder?row("download","Backup","doBackup()"):""}${row("logout",L("Hivoaka","Déconnexion","Log out"),"logout()")}</div>`;
 }
 
 function profile(){
@@ -2658,6 +2664,38 @@ const msErr=e=>ms().errs[(e&&(e.code||e.error))]||ms().err;
 const msSetErr=t=>{const e=document.getElementById("ms-msg");if(e)e.textContent=t||""};
 let msList=[],msCur=null,msView="list",msTimer=null,msListErr="",msCount=0;
 
+const CATS2=[["","Sokajy rehetra"],["phone","Finday"],["clothes","Akanjo"],["food","Sakafo"],["home","Trano"],["vehicle","Fiara/moto"],["other","Hafa"]];
+let shF={cat:"",min:"",max:"",place:"",fav:""};
+const shQ=()=>Object.entries(shF).map(([k,v])=>v?"&"+k+"="+encodeURIComponent(v):"").join("");
+const shSel=(v,fn)=>{const s=H("select",{style:IN,on:{change:e=>fn(e.target.value)}},...CATS2.map(([k,l])=>H("option",{value:k},l)));s.value=v;return s};
+function shBar(){
+  const f=(k,p,n)=>H("input",{style:IN,placeholder:p,value:shF[k],inputmode:n?"numeric":"text",on:{change:e=>{shF[k]=n?e.target.value.replace(/\D/g,""):e.target.value;shList(false)}}});
+  const bt=(l,fn)=>H("button",{cls:"shx",style:BS,on:{click:fn}},l);
+  return H("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"},shSel(shF.cat,v=>{shF.cat=v;shList(false)}),f("place","Toerana"),f("min","Vidiny ambany",1),f("max","Vidiny ambony",1),
+    bt(shF.fav?"★ Favoris ✓":"☆ Favoris",()=>{shF.fav=shF.fav?"":"1";shList(false)}),bt("📦 Baiko",shOrders));
+}
+async function shOrders(){
+  msView="shop";const inn=document.getElementById("ms-in");if(!inn)return;shSeq++;
+  try{const j=await api("/api/chat?shop=orders");if(j.error)throw j;
+    const ST={new:"Miandry valiny",ok:"Nekena",no:"Nolavina",done:"Vita",cancel:"Nofoanana"};
+    const set=(o,s,l)=>H("button",{cls:"shx",style:BS,on:{click:async()=>{if(!confirm(l+" ?"))return;try{await msCall({shop:"orderset",id:o.id,status:s})}catch(e){alert(msErr(e))}shOrders()}}},l);
+    inn.replaceChildren(msHead("Baiko",()=>shList(false)),...(j.orders.length?j.orders.map(o=>H("div",{style:"border:1px solid var(--ln);border-radius:12px;padding:10px;margin-top:8px"},
+      H("b",null,o.title+" × "+o.qty+" = "+shAr(o.total)),H("div",{cls:"mu"},(o.sale?"Mpividy: ":"Mpivarotra: ")+(o.name||"?")+(o.user?" @"+o.user:"")+" · 📍 "+o.place),H("div",null,ST[o.status]),
+      o.sale&&o.status==="new"?[set(o,"ok","Ekena"),set(o,"no","Lavina")]:o.sale&&o.status==="ok"?set(o,"done","Vita"):!o.sale&&o.status==="new"?set(o,"cancel","Foanana"):null)):[H("p",{cls:"mu"},"Mbola tsy misy baiko.")]));
+  }catch(e){alert(msErr(e))}
+}
+const msPics={};
+function msPic(id){
+  const i=H("img",{alt:"📷",style:"display:block;max-width:200px;width:100%;border-radius:10px"});
+  if(msPics[id])i.src=msPics[id];else api("/api/chat?pic="+id).then(j=>{if(j.data)i.src=msPics[id]=j.data}).catch(()=>{});
+  return i;
+}
+new MutationObserver(()=>{
+  const tx=document.getElementById("ms-tx");if(!tx||document.getElementById("ms-pic"))return;
+  const file=H("input",{type:"file",accept:"image/*",style:"display:none",on:{change:async e=>{const f=e.target.files[0];e.target.value="";if(!f||!msCur)return;
+    try{const photo=await shPhoto(f);await msCall({id:msCur.id,photo});msLoadConv(msCur.id)}catch(x){msSetErr(msErr(x))}}}});
+  tx.before(H("button",{id:"ms-pic",type:"button","aria-label":"Sary",style:"flex:none;width:auto;padding:8px 10px;margin:0",on:{click:()=>{if(!localStorage.getItem("picNote")){if(!confirm("Ny sary alefanao dia azon'ny mpanara-maso jerena raha ilaina (tatitra, fiarovana). Manaiky ve ianao?"))return;localStorage.setItem("picNote","1")}file.click()}}},"📎"),file);
+}).observe(document.body,{childList:true,subtree:true});
 async function msCall(body){const j=await api("/api/chat",{method:"POST",body:JSON.stringify(body)});if(j&&j.error)throw j;return j}
 
 // Badge: hafatra tsy voavaky amin'ny namana + isan'ny fangatahana miandry
@@ -2976,7 +3014,7 @@ function msRenderLog(msgs){
   if(!msgs.length)log.replaceChildren(H("p",{cls:"mu",style:"text-align:center;margin:auto"},s.noMsg));
   else log.replaceChildren(...msgs.flatMap((m,i)=>{const d=new Date(m.created);
     const big=!m.gone&&!m.reply&&/^(\p{Extended_Pictographic}|\u200d|\ufe0f){1,8}$/u.test(m.text);
-    const b=H("div",{cls:"ms-b "+(m.mine?"me":"you")+(big?" big":"")+(m.gone?" gone":"")},m.reply?H("em",null,m.reply):null,m.gone?msL("Voafafa ity hafatra ity","Message supprimé","Message deleted"):m.text,m.edited?H("small",null,msL("novaina","modifié","edited")):null);
+    const b=H("div",{cls:"ms-b "+(m.mine?"me":"you")+(big?" big":"")+(m.gone?" gone":"")},m.reply?H("em",null,m.reply):null,m.gone?msL("Voafafa ity hafatra ity","Message supprimé","Message deleted"):m.pic?msPic(m.id):m.text,m.edited?H("small",null,msL("novaina","modifié","edited")):null);
     msHold(b,m);
     const rx=m.reacts?H("div",{cls:"ms-rx",style:m.mine?"align-self:flex-end":"align-self:flex-start;margin-left:36px"},m.reacts):null;
     const sep=!i||m.created-msgs[i-1].created>900000?H("div",{cls:"ms-time"},(d.toDateString()===new Date().toDateString()?"":d.toLocaleDateString(loc,{day:"numeric",month:"short"})+" · ")+d.toLocaleTimeString(loc,{hour:"2-digit",minute:"2-digit"})):null;
@@ -3107,6 +3145,7 @@ async function msMod(tab,arg){
       await fill("");
     }else if(tab==="conv"){
       const row=m=>card(null,H("b",null,m.name),H("div",{style:"white-space:pre-wrap"},m.text),
+        m.pic?H("button",{style:BS,on:{click:async e=>{const bt=e.currentTarget;try{const j=await load("mod=pic&id="+m.id);bt.replaceWith(H("img",{src:j.data,alt:"sary",style:"max-width:100%;border-radius:10px"}))}catch(x){msSetErr(msErr(x))}}}},"📷 Hijery sary"):null,
         ...m.old.map(o=>H("div",{cls:"mu",style:"white-space:pre-wrap"},msL("Talohan'ny fanovana: ","Avant modification : ","Before edit: ")+o)),
         H("div",{cls:"mu"},when(m.created)+(m.gone?" · 🗑️ "+msL("fafana ho an'ny rehetra","supprimé pour tous","deleted for everyone"):"")+(m.hid?" · 🙈 "+msL("fafana ho an'ny tena","supprimé pour soi","deleted for self"):"")));
       const box=H("div",null);
@@ -3141,7 +3180,7 @@ async function shAct(body,mine){
 async function shOrder(g){
   const n=parseInt(prompt(msL("Firy no ilainao?","Quelle quantité ?","How many?"),"1"),10);if(!(n>0))return;
   const at=(prompt(msL("Aiza no handraisana azy?","Lieu de livraison ou de retrait ?","Delivery or pickup place?"))||"").trim();if(!at)return;
-  shContact(g,"🛒 "+msL("BAIKO","COMMANDE","ORDER")+" : "+g.title+" × "+n+" = "+shAr(g.price*n)+" · 📍 "+at);
+  try{await msCall({shop:"order",id:g.id,qty:n,place:at});shOrders()}catch(e){alert(msErr(e))}
 }
 function shSocial(g){
   const box=H("div",null),bar=H("div",{style:"display:flex;gap:4px;flex-wrap:wrap;margin-top:8px;align-items:center"});
@@ -3194,7 +3233,7 @@ function shDetail(g,mine){
   const report=()=>{const r=prompt(msL("Antony?","Motif ?","Reason?"));if(r&&r.trim())shAct({shop:"report",id:g.id,reason:r.trim()},mine)};
   const remove=()=>{if(confirm(msL("Fafana?","Supprimer ?","Delete?")))shAct({shop:"remove",id:g.id},mine)};
   const acts=g.mine?[round("✅",g.status==="sold"?msL("Amidy indray","Remettre","Relist"):msL("Lafo","Vendu","Sold"),()=>shAct({shop:"sold",id:g.id},mine)),round("🗑️",msL("Fafao","Supprimer","Delete"),remove),round("↗️",msL("Zarao","Partager","Share"),share)]
-    :[can&&g.status!=="sold"?round("🛒",msL("Hibaiko","Commander","Order"),()=>shOrder(g)):null,can?round("💬",msL("Hafatra","Message","Message"),()=>shContact(g)):null,round("↗️",msL("Zarao","Partager","Share"),share),round("⚠️",msL("Tatitra","Signaler","Report"),report),
+    :[round(g.fav?"★":"☆","Favoris",async()=>{try{await msCall({shop:"fav",id:g.id});g.fav=!g.fav;shDetail(g,mine)}catch(e){alert(msErr(e))}}),can&&g.status!=="sold"?round("🛒",msL("Hibaiko","Commander","Order"),()=>shOrder(g)):null,can?round("💬",msL("Hafatra","Message","Message"),()=>shContact(g)):null,round("↗️",msL("Zarao","Partager","Share"),share),round("⚠️",msL("Tatitra","Signaler","Report"),report),
       msStaff()?round("🛡️",msL("Esory","Retirer","Remove"),remove):null];
   inn.replaceChildren(msHead("Tsena",()=>shList(mine),g.title),H("div",{style:"word-break:break-word"},
     src?H("img",{src,alt:g.title,style:"width:100%;max-height:60vh;object-fit:contain;border-radius:12px;background:rgba(127,127,127,.15)"}):null,
@@ -3214,7 +3253,7 @@ async function shList(mine){
   const list=H("div",{style:"display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 6px;margin-top:10px"},wide(H("p",{cls:"mu"},ms().loading)));
   let term="",timer=null;
   const load=async before=>{const k=before?shSeq:++shSeq;
-    try{const j=await api("/api/chat?shop="+(mine?"mine":"list")+"&q="+encodeURIComponent(term)+(before?"&before="+before:""));
+    try{const j=await api("/api/chat?shop="+(mine?"mine":"list")+"&q="+encodeURIComponent(term)+(before?"&before="+before:"")+(mine?"":shQ()));
       if(j.error)throw j;if(k!==shSeq)return;
       const more=j.goods.length===15?wide(H("button",{style:BS,on:{click:()=>{more.remove();load(j.goods[14].id)}}},msL("Hijery hafa","Voir plus","More"))):null;
       const nodes=[...j.goods.map(g=>shCard(g,mine)),more].filter(Boolean);
@@ -3224,7 +3263,7 @@ async function shList(mine){
   inn.replaceChildren(msHead(mine?msL("Ny vokatro","Mes articles","My items"):"Tsena",mine?()=>shList(false):null),
     H("div",{style:"display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px"},
       chip("📷 "+msL("Hivarotra","Vendre","Sell"),shForm,true),chip("👤 "+msL("Ny vokatro","Mes articles","My items"),()=>shList(!mine),mine),chip("💬 "+msL("Hafatra","Messagerie","Messages"),()=>msOpen())),
-    H("input",{style:IN,type:"search",placeholder:"🔍 "+msL("Hitady vokatra na toerana","Chercher un article ou un lieu","Search item or place"),on:{input:e=>{term=e.target.value;clearTimeout(timer);timer=setTimeout(()=>load(),400)}}}),list);
+    H("input",{style:IN,type:"search",placeholder:"🔍 "+msL("Hitady vokatra na toerana","Chercher un article ou un lieu","Search item or place"),on:{input:e=>{term=e.target.value;clearTimeout(timer);timer=setTimeout(()=>load(),400)}}}),mine?null:shBar(),list);
   load();
 }
 function shForm(){
@@ -3234,6 +3273,7 @@ function shForm(){
   const title=field(msL("Anaran'ny vokatra","Nom de l’article","Item name"),{maxlength:"80"});
   const price=field(msL("Vidiny (Ar)","Prix (Ar)","Price (Ar)"),{inputmode:"numeric"});
   const place=field(msL("Toerana","Lieu","Place"),{maxlength:"60"});
+  let cat="other";const csel=shSel(cat,v=>cat=v);
   const descr=H("textarea",{style:IN,rows:"3",maxlength:"600",placeholder:msL("Famaritana (tsy voatery)","Description (facultatif)","Description (optional)")});
   const prev=H("img",{style:"width:100%;max-height:200px;object-fit:contain;display:none"});
   const msg=H("p",{id:"ms-msg",style:"color:#dc2626;min-height:18px"});
@@ -3243,9 +3283,9 @@ function shForm(){
     const p=Number(price.value.replace(/\D/g,""));
     if(!title.value.trim()||!place.value.trim()||!p){msSetErr(msL("Fenoy ny anarana, vidiny ary toerana.","Remplissez le nom, le prix et le lieu.","Fill in name, price and place."));return}
     send.disabled=true;
-    try{await msCall({shop:"add",title:title.value,price:p,place:place.value,descr:descr.value,photo});shList(true)}
+    try{await msCall({shop:"add",cat,title:title.value,price:p,place:place.value,descr:descr.value,photo});shList(true)}
     catch(e){msSetErr(msErr(e));send.disabled=false}}}},msL("Avoaka","Publier","Publish"));
-  inn.replaceChildren(msHead(msL("Hivarotra","Vendre","Sell"),()=>shList(false)),file,prev,title,price,place,descr,msg,send);
+  inn.replaceChildren(msHead(msL("Hivarotra","Vendre","Sell"),()=>shList(false)),file,prev,title,price,csel,place,descr,msg,send);
 }
 
 async function msAccept(){if(await msAct("accept")&&msCur)msLoadConv(msCur.id)}
