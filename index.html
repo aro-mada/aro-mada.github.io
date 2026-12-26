@@ -1154,24 +1154,26 @@ const CONTACT={email:"fanampiana.aro@gmail.com",wa:""};
 // Dokam-barotra / mpiara-miasa: ampio eto ny mpanome tolotra. {t:"lahatsoratra", u:"rohy", img:"rohy sary (tsy voatery)"}
 // Ny vola dia aloan'ny mpanome dokam-barotra mivantana amin'ny MVola / Orange Money / Airtel Money an'ny mpanorina.
 const ADS=[
- {t:"Trosa - ARO",u:"https://www.facebook.com/profile.php?id=100067786050724",img:"aro_doka1.gif"},
- {t:"Tsena - ARO",u:"https://www.facebook.com/profile.php?id=100067786050724",img:"aro_doka2.gif"},
- {t:"Hafatra - ARO",u:"https://www.facebook.com/profile.php?id=100067786050724",img:"aro_doka3.gif"},
+ {t:"Trosa - ARO",u:"https://www.facebook.com/profile.php?id=100067786050724",v:"aro_doka1_feo.mp4"},
+ {t:"Tsena - ARO",u:"https://www.facebook.com/profile.php?id=100067786050724",v:"aro_doka2_feo.mp4"},
+ {t:"Hafatra - ARO",u:"https://www.facebook.com/profile.php?id=100067786050724",v:"aro_doka3_feo.mp4"},
 ];
+function adSound(v){if(!v)return;v.muted=v.paused?false:!v.muted;v.play().catch(()=>{})}
 function adBox(){
   if(!ME||ME.premium||ME.admin)return "";
   const a=ADS.length?ADS[Math.floor(Date.now()/8000)%ADS.length]:null;
   let inner;
   if(a){
     const body=a.img?`<img src="${esc(a.img)}" alt="${esc(a.t||"")}">`:esc(a.t||"");
-    inner=`<a href="${esc(a.u||"#")}" target="_blank" rel="noopener sponsored">${body}</a>`;
+    inner=a.v?`<video src="${esc(a.v)}" autoplay muted loop playsinline preload="auto" onclick="adSound(this)" style="width:100%;display:block;border-radius:10px"></video><div style="display:flex;justify-content:space-between;gap:8px;padding-top:6px"><a href="#" onclick="adSound(document.querySelector('#adbox video'));return false">🔊 Feo</a><a href="${esc(a.u||"#")}" target="_blank" rel="noopener sponsored">${esc(a.t||"")} ›</a></div>`
+      :`<a href="${esc(a.u||"#")}" target="_blank" rel="noopener sponsored">${body}</a>`;
   }else if(CONTACT.email||CONTACT.wa){
     const href=CONTACT.email?`mailto:${esc(CONTACT.email)}?subject=${encodeURIComponent(t("adSubject"))}`:`https://wa.me/${esc(CONTACT.wa)}`;
     inner=`<a href="${href}" target="_blank">${t("adHere")}</a>`;
   }else return "";
   return `<div class="adbox" id="adbox"><small>${t("adLabel")}</small>${inner}</div>`;
 }
-setInterval(()=>{const b=document.getElementById("adbox");if(b&&ADS.length>1){const n=document.createElement("div");n.innerHTML=adBox();if(n.firstChild)b.replaceWith(n.firstChild)}},8000);
+setInterval(()=>{const b=document.getElementById("adbox");const v=b&&b.querySelector("video");if(v&&!v.muted&&!v.paused)return;if(b&&ADS.length>1){const n=document.createElement("div");n.innerHTML=adBox();if(n.firstChild)b.replaceWith(n.firstChild)}},8000);
 function dlHTML(){
   return `<div class="card"><h3>📲 ${t("dlTitle")}</h3><div class="mu">${t("dlHelp")}</div>
     <button onclick="location.href='ARO.apk'">${t("dlBtn")}</button></div>`;
