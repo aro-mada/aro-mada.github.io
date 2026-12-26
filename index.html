@@ -2689,9 +2689,9 @@ const msCss=document.createElement("style");msCss.textContent=`
 #ms-ov .ms-b.big{background:transparent!important;box-shadow:none!important;font-size:40px;padding:2px}
 #ms-ov .ms-time{align-self:center;font-size:11px;color:#8a91a3;margin:12px 0 6px}
 #ms-ov .ms-chat #ms-bar{background:#fff;border:0;box-shadow:0 -2px 10px rgba(17,24,39,.06)}
-#ms-ov,#ms-ov:has(.ms-chat){background:var(--msbgc) var(--msbg) center/cover no-repeat!important}
+#ms-ov,#ms-ov:has(.ms-chat){background:#f6f7fb!important}
 #ms-ov .ms-chat #ms-log{background:transparent}
-html:not(.light) #ms-ov h3,html:not(.light) #ms-ov #ms-in:not(.ms-chat) h2,html:not(.light) #ms-ov #ms-in:not(.ms-chat)>.mu,html:not(.light) #ms-ov .ms-time,html:not(.light) #ms-ov .ms-st{color:#fff!important}
+
 `;document.head.appendChild(msCss);
 
 const msL=(mg,fr,en)=>LANG==="fr"?fr:LANG==="en"?en:mg;
@@ -2712,6 +2712,9 @@ function msSettings(){
     item("🥰",msL("Valiny haingana","Réaction rapide","Quick reaction"),()=>{const n=prompt("Emoji",msGet("like_"+c.user)||"🥰");if(!n)return;msPut("like_"+c.user,n.trim().slice(0,8));close();msOpenConv(msCur)}),
     item(muted?"🔕":"🔔",muted?msL("Averina ny fampandrenesana","Réactiver les notifications","Unmute"):msL("Ampanginina","Mettre en sourdine","Mute"),()=>{msPut("mute_"+c.user,muted?"":"1");close();msBadge()}),
     item("🔗",msL("Zarao ny kaonty","Partager le contact","Share contact"),async()=>{const t="ARO : @"+c.user;try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);alert("OK : "+t)}}catch(e){}}),
+    c.status==="ok"||c.blocked?item("🗑️",msL("Fafao ny resaka","Supprimer la discussion","Delete conversation"),async()=>{
+      if(!confirm(msL("Fafana amin'ny efijerinao ity resaka ity? Mbola voatahiry ao amin'ny archives ARO izy, ary ny admin sy ny fondateur dia afaka mijery azy.","Supprimer cette discussion de votre écran ? Elle reste dans les archives ARO, consultables par les administrateurs et fondateurs.","Delete this conversation from your screen? It stays in ARO archives, which admins and founders can access.")))return;
+      close();if(await msAct("delete")){msLast=null;msBack()}}):null,
     item("⚠️",msL("Tatitra","Signaler","Report"),()=>{close();msReport()}),
     !c.blocked?item("🚫",s.block,()=>{close();msBlock()}):c.byMe?item("✅",s.unblock,()=>{close();msUnblock()}):null);
   ov.appendChild(box);
@@ -2837,7 +2840,7 @@ function msNewForm(){
 }
 
 async function msOpenConv(info){
-  msView="conv";msCur=info;const s=ms();
+  msView="conv";msCur=info;msReply=null;const s=ms();
   const inn=document.getElementById("ms-in");if(!inn)return;
   inn.replaceChildren(msHead("@"+(info.user||""),msBack,msName(info)),
     H("div",{id:"ms-banner"}),
@@ -2911,10 +2914,12 @@ function msRenderLog(msgs){
   const loc=LANG==="en"?"en-GB":"fr-FR";
   if(!msgs.length)log.replaceChildren(H("p",{cls:"mu",style:"text-align:center;margin:auto"},s.noMsg));
   else log.replaceChildren(...msgs.flatMap((m,i)=>{const d=new Date(m.created);
-    const big=/^(\p{Extended_Pictographic}|\u200d|\ufe0f){1,8}$/u.test(m.text);
-    const b=H("div",{cls:"ms-b "+(m.mine?"me":"you")+(big?" big":"")},m.text);
+    const big=!m.gone&&!m.reply&&/^(\p{Extended_Pictographic}|\u200d|\ufe0f){1,8}$/u.test(m.text);
+    const b=H("div",{cls:"ms-b "+(m.mine?"me":"you")+(big?" big":"")+(m.gone?" gone":"")},m.reply?H("em",null,m.reply):null,m.gone?msL("Voafafa ity hafatra ity","Message supprimé","Message deleted"):m.text,m.edited?H("small",null,msL("novaina","modifié","edited")):null);
+    msHold(b,m);
+    const rx=m.reacts?H("div",{cls:"ms-rx",style:m.mine?"align-self:flex-end":"align-self:flex-start;margin-left:36px"},m.reacts):null;
     const sep=!i||m.created-msgs[i-1].created>900000?H("div",{cls:"ms-time"},(d.toDateString()===new Date().toDateString()?"":d.toLocaleDateString(loc,{day:"numeric",month:"short"})+" · ")+d.toLocaleTimeString(loc,{hour:"2-digit",minute:"2-digit"})):null;
-    const wrap=x=>sep?[sep,x]:[x];
+    const wrap=x=>[sep,x,rx].filter(Boolean);
     if(m.mine)return wrap(b);const last=!msgs[i+1]||msgs[i+1].mine;
     return wrap(H("div",{cls:"ms-row"},H("span",{cls:"ms-mini"+(last?"":" none"),"data-u":(msCur&&msCur.user)||""},(msCur?msName(msCur):"?").replace("@","").charAt(0).toUpperCase()),b))}));
   if(first||atBottom)log.scrollTop=log.scrollHeight;
@@ -2926,7 +2931,7 @@ async function msSendTx(){
   const text=(tx.value||"").trim();if(!text)return;
   const id=msCur.id;
   if(sd)sd.disabled=true;
-  try{await msCall({id,text});tx.value="";tx.style.height="auto";document.getElementById("ms-bar")?.classList.remove("typing");msSetErr("");await msLoadConv(id)}
+  try{await msCall({id,text,reply:msReply&&msReply.id});msReply=null;msQuote();tx.value="";tx.style.height="auto";document.getElementById("ms-bar")?.classList.remove("typing");msSetErr("");await msLoadConv(id)}
   catch(e){msSetErr(msErr(e))}
   finally{if(sd)sd.disabled=false}
 }
@@ -2943,6 +2948,75 @@ async function msReport(){
   try{await msCall({id:msCur.id,action:"report",reason:r.trim()});alert(msL("Voaray ny tatitrao.","Signalement enregistré.","Report received."))}
   catch(e){alert((e&&e.error)==="already"?msL("Efa nitatitra ity resaka ity ianao androany.","Vous avez déjà signalé cette conversation aujourd’hui.","You already reported this conversation today."):msErr(e))}
 }
+// Fikitihana maharitra amin'ny hafatra
+let msReply=null;
+function msHold(el,m){
+  let t=null,x=0,y=0;const stop=()=>clearTimeout(t);
+  el.addEventListener("pointerdown",e=>{x=e.clientX;y=e.clientY;stop();t=setTimeout(()=>msMenu(m),500)});
+  el.addEventListener("pointermove",e=>{if(Math.abs(e.clientX-x)>10||Math.abs(e.clientY-y)>10)stop()});
+  ["pointerup","pointercancel","pointerleave"].forEach(n=>el.addEventListener(n,stop));
+  el.addEventListener("contextmenu",e=>{if(!el.classList.contains("sel")){e.preventDefault();stop();msMenu(m)}});
+  return el;
+}
+function msSheet(...kids){
+  const old=document.getElementById("ms-sheet");if(old)old.remove();
+  const bg=H("div",{id:"ms-sheet",on:{click:e=>{if(e.target===bg)bg.remove()}}},H("div",null,...kids));
+  document.getElementById("ms-ov").appendChild(bg);
+}
+const msShut=()=>document.getElementById("ms-sheet")?.remove();
+const msRow=(ic,label,fn)=>H("button",{cls:"ms-item",on:{click:fn}},H("span",null,ic),label);
+async function msDo(body){
+  msShut();if(!msCur)return;const id=msCur.id;
+  try{await msCall({id,...body});await msLoadConv(id)}catch(e){msSetErr(msErr(e))}
+}
+function msMenu(m){
+  if(!msCur||document.getElementById("ms-sheet"))return;
+  if(navigator.vibrate)navigator.vibrate(30);
+  const del=msRow("🗑️",msL("Fafao","Supprimer","Delete"),()=>msDelMenu(m));
+  if(m.gone)return msSheet(del);
+  msSheet(
+    H("div",{cls:"ms-emo"},["❤️","😆","😮","😢","😠","👍"].map(e=>H("button",{on:{click:()=>msDo({action:"react",msg:m.id,emoji:e})}},e)),
+      H("button",{on:{click:()=>{const e=prompt("Emoji");if(e&&e.trim())msDo({action:"react",msg:m.id,emoji:e.trim()})}}},"＋")),
+    msRow("📋",msL("Adikao","Copier","Copy"),async()=>{msShut();try{await navigator.clipboard.writeText(m.text)}catch(e){prompt("",m.text)}}),
+    msRow("Ꮖ",msL("Safidio ny soratra","Sélectionner du texte","Select text"),()=>{msShut();msSheet(H("p",{cls:"ms-b sel"},m.text))}),
+    msRow("↪",msL("Alefaso any amin'ny hafa","Transférer","Forward"),()=>msForward(m)),
+    msRow("↩",msL("Valio","Répondre","Reply"),()=>{msShut();msReply=m;msQuote();document.getElementById("ms-tx")?.focus()}),
+    m.mine?msRow("✏️",msL("Ovay","Modifier","Edit"),()=>{const n=prompt(msL("Ovay ny hafatra","Modifier le message","Edit message"),m.text);if(n&&n.trim()&&n!==m.text)msDo({action:"edit",msg:m.id,text:n.trim()})}):null,
+    del);
+}
+function msDelMenu(m){
+  msShut();
+  msSheet(
+    msRow("🗑️",msL("Fafao ho ahy","Supprimer pour moi","Delete for me"),()=>msDo({action:"delme",msg:m.id})),
+    m.mine&&!m.gone?msRow("🗑️",msL("Fafao ho an'ny rehetra","Supprimer pour tout le monde","Delete for everyone"),()=>msDo({action:"delall",msg:m.id})):null,
+    H("p",{cls:"mu",style:"font-size:12px;padding:0 8px"},msL("Voatahiry ao amin'ny archives ARO ihany ny hafatra voafafa, ho an'ny fanaraha-maso.","Les messages supprimés restent dans les archives ARO, à des fins de contrôle.","Deleted messages stay in ARO archives for moderation.")));
+}
+function msForward(m){
+  msShut();
+  const f=msList.filter(x=>x.status==="ok"&&!x.blocked);
+  msSheet(...(f.length?f.map(x=>msRow("➤",msName(x),async()=>{msShut();try{await msCall({id:x.id,text:m.text});if(msCur)msLoadConv(msCur.id)}catch(e){msSetErr(msErr(e))}})):[H("p",{cls:"mu"},ms().empty)]));
+}
+function msQuote(){
+  document.getElementById("ms-q")?.remove();
+  const bar=document.getElementById("ms-bar");if(!msReply||!bar)return;
+  bar.before(H("div",{id:"ms-q"},H("span",null,"↩ "+msReply.text.slice(0,80)),H("button",{on:{click:()=>{msReply=null;msQuote()}}},"✕")));
+}
+msCss.textContent+=`
+#ms-ov .ms-b{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#ms-ov .ms-b.sel{-webkit-user-select:text;user-select:text;background:#f0f2f5;color:#111827;max-width:100%}
+#ms-ov .ms-b.gone{background:transparent!important;border:1px solid #cbd5e1;color:#8a91a3!important;box-shadow:none;font-style:italic}
+#ms-ov .ms-b em{display:block;font-size:12px;opacity:.75;border-left:3px solid currentColor;padding-left:6px;margin-bottom:4px}
+#ms-ov .ms-rx{display:inline-block;background:#fff;border-radius:999px;padding:0 6px;font-size:14px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+#ms-sheet{position:fixed;inset:0;z-index:2;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}
+#ms-sheet>div{width:100%;max-height:80%;overflow:auto;background:#fff;color:#111827;border-radius:20px 20px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+#ms-ov #ms-sheet button{box-shadow:none!important}
+#ms-ov .ms-emo{display:flex;justify-content:space-between;border-bottom:1px solid #e5e7eb;padding-bottom:8px;margin-bottom:6px}
+#ms-ov .ms-emo button{width:auto!important;margin:0!important;padding:4px!important;background:transparent!important;border:0!important;font-size:28px!important;color:#111827!important}
+#ms-q{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 14px;background:#fff;font-size:13px;color:#475569}
+#ms-q span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#ms-ov #ms-q button{width:auto!important;margin:0!important;padding:4px 8px!important;background:transparent!important;color:#475569!important;border:0!important;box-shadow:none!important}
+`;
+
 async function msAccept(){if(await msAct("accept")&&msCur)msLoadConv(msCur.id)}
 async function msDecline(){if(!msCur||!confirm(ms().confirmReject))return;if(await msAct("reject"))msBack()}
 async function msBlock(){if(!msCur||!confirm(ms().confirmBlock))return;if(await msAct("block")&&msCur)msLoadConv(msCur.id)}
