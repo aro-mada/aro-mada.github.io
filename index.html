@@ -2136,7 +2136,7 @@ function render(){
 const VERSIONS={site:window.ARO_VERSION,apk:"1.1.2.0",api:"—"}; /* "—" = tsy aseho */
 const NEWS={
   v:window.ARO_VERSION,
-  mg:["Bokotra Facebook sy WhatsApp ao amin'ny Fanampiana","Manamarika olana (misy référence)","Famafana kaonty: fangatahana mila fanekena avy amin'ny ekipa"],
+  mg:["Bokotra Facebook sy WhatsApp ao amin'ny Fanampiana","Manamarika olana (misy laharana fanondroana)","Famafana kaonty: fangatahana mila fanekena avy amin'ny ekipa"],
   fr:["Boutons Facebook et WhatsApp dans l'aide","Signaler un problème (avec référence)","Suppression de compte : demande soumise à l'équipe"],
   en:["Facebook and WhatsApp buttons in Help","Report a problem (with reference)","Account deletion: request reviewed by the team"]
 };
@@ -2512,9 +2512,9 @@ boot();
 /* ARO : Fenoy ny mombamomba anao */
 (function(){
 const TX={
-mg:{h:"Fenoy ny mombamomba anao",ln:"Anarana",fn:"Fanampin'anarana",sex:"Lahy sa vavy",m:"Lahy",f:"Vavy",birth:"Daty nahaterahana",bp:"Toerana nahaterahana",pl:"Toerana misy anao izao (faritra, tanàna)",job:"Asa (tsy voatery)",un:"Solon'anarana (ohatra: Rakoto25)",save:"Tehirizo",later:n=>"Aoriana ("+n+" andro sisa)",out:"Hivoaka",priv:"Ny mpanorina sy mpitantana ihany no natao hahita ireo, ankoatra ny solon'anarana.",bad_input:"Fenoy tsara ny saha rehetra.",bad_username:"Solon'anarana: litera, isa, teboka na _ (3 hatramin'ny 20).",username_taken:"Efa misy mampiasa io solon'anarana io.",err:"Tsy nety. Andramo indray.",gone:"Lany ny 7 andro. Midira indray dia fenoy ny mombamomba anao."},
-fr:{h:"Complétez votre profil",ln:"Nom",fn:"Prénom",sex:"Sexe",m:"Homme",f:"Femme",birth:"Date de naissance",bp:"Lieu de naissance",pl:"Lieu de résidence actuel (région, ville)",job:"Métier (facultatif)",un:"Nom d’utilisateur (ex : Rakoto25)",save:"Enregistrer",later:n=>"Plus tard ("+n+" jours restants)",out:"Déconnexion",priv:"Hors nom d’utilisateur, ces informations sont destinées aux fondateurs et administrateurs.",bad_input:"Remplissez bien tous les champs.",bad_username:"Nom d’utilisateur : lettres, chiffres, point ou _ (3 à 20).",username_taken:"Ce nom d’utilisateur est déjà pris.",err:"Échec. Réessayez.",gone:"Les 7 jours sont passés. Reconnectez-vous et complétez votre profil."},
-en:{h:"Complete your profile",ln:"Last name",fn:"First name",sex:"Sex",m:"Male",f:"Female",birth:"Date of birth",bp:"Place of birth",pl:"Where you live now (region, town)",job:"Job (optional)",un:"Username (e.g. Rakoto25)",save:"Save",later:n=>"Later ("+n+" days left)",out:"Log out",priv:"Apart from the username, this is meant for founders and admins.",bad_input:"Please fill in all fields.",bad_username:"Username: letters, digits, dot or _ (3 to 20).",username_taken:"This username is taken.",err:"Failed. Try again.",gone:"The 7 days are over. Log in again and complete your profile."}};
+mg:{h:"Fenoy ny mombamomba anao",ln:"Anarana",fn:"Fanampin'anarana",sex:"Lahy sa vavy",m:"Lahy",f:"Vavy",birth:"Daty nahaterahana",bp:"Toerana nahaterahana",pl:"Toerana misy anao izao (faritra, tanàna)",job:"Asa (tsy voatery)",un:"Solon'anarana (ohatra: Rakoto25)",save:"Tehirizo",later:n=>"Aoriana ("+n+" andro sisa)",out:"Hivoaka",priv:"Ny mpanorina sy mpitantana ihany no natao hahita ireo, ankoatra ny solon'anarana.",bad_input:"Fenoy tsara ny saha rehetra.",bad_username:"Solon'anarana: litera, isa, teboka na _ (3 hatramin'ny 20).",username_taken:"Efa misy mampiasa io solon'anarana io.",ord:"Filaharan'ny anarana",ordAuto:"Otomatika (araka ny fiteny)",ordNom:"Anarana (nom) aloha",ordPrenom:"Fanampin'anarana (prénom) aloha",err:"Tsy nety. Andramo indray.",gone:"Lany ny 7 andro. Midira indray dia fenoy ny mombamomba anao."},
+fr:{h:"Complétez votre profil",ln:"Nom",fn:"Prénom",sex:"Sexe",m:"Homme",f:"Femme",birth:"Date de naissance",bp:"Lieu de naissance",pl:"Lieu de résidence actuel (région, ville)",job:"Métier (facultatif)",un:"Nom d’utilisateur (ex : Rakoto25)",save:"Enregistrer",later:n=>"Plus tard ("+n+" jours restants)",out:"Déconnexion",priv:"Hors nom d’utilisateur, ces informations sont destinées aux fondateurs et administrateurs.",bad_input:"Remplissez bien tous les champs.",bad_username:"Nom d’utilisateur : lettres, chiffres, point ou _ (3 à 20).",username_taken:"Ce nom d’utilisateur est déjà pris.",ord:"Ordre d’affichage du nom",ordAuto:"Automatique (selon la langue)",ordNom:"Nom en premier",ordPrenom:"Prénom en premier",err:"Échec. Réessayez.",gone:"Les 7 jours sont passés. Reconnectez-vous et complétez votre profil."},
+en:{h:"Complete your profile",ln:"Last name",fn:"First name",sex:"Sex",m:"Male",f:"Female",birth:"Date of birth",bp:"Place of birth",pl:"Where you live now (region, town)",job:"Job (optional)",un:"Username (e.g. Rakoto25)",save:"Save",later:n=>"Later ("+n+" days left)",out:"Log out",priv:"Apart from the username, this is meant for founders and admins.",bad_input:"Please fill in all fields.",bad_username:"Username: letters, digits, dot or _ (3 to 20).",username_taken:"This username is taken.",ord:"Name display order",ordAuto:"Automatic (based on language)",ordNom:"Last name first",ordPrenom:"First name first",err:"Failed. Try again.",gone:"The 7 days are over. Log in again and complete your profile."}};
 let done="",dl=0;
 const x=()=>TX[LANG]||TX.mg;
 const close=()=>{const o=document.getElementById("pf");if(o)o.remove()};
@@ -2526,6 +2526,7 @@ function show(days){
   const inp=(id,l,a)=>`<label>${l}<input id="pf_${id}" style="${st}" ${a||""}></label>`;
   o.innerHTML=`<div style="max-width:420px;margin:auto"><h2>${s.h}</h2>
   ${inp("last_name",s.ln)}${inp("first_name",s.fn)}
+  <label>${s.ord}<select id="pf_name_order" style="${st}"><option value="auto">${s.ordAuto}</option><option value="nom">${s.ordNom}</option><option value="prenom">${s.ordPrenom}</option></select></label>
   <label>${s.sex}<select id="pf_sex" style="${st}"><option value=""></option><option value="M">${s.m}</option><option value="F">${s.f}</option></select></label>
   ${inp("birth",s.birth,'type="date"')}${inp("birth_place",s.bp)}${inp("place",s.pl)}${inp("job",s.job)}${inp("username",s.un,'autocapitalize="off"')}
   <p style="font-size:13px">${s.priv}</p><p id="pf_msg" style="color:#c00"></p>
@@ -2539,6 +2540,8 @@ function show(days){
   g("out").onclick=()=>{close();logout()};
   g("ok").onclick=async()=>{
     const b={};["last_name","first_name","sex","birth","birth_place","place","job","username"].forEach(k=>b[k]=g(k).value);
+    /* Otomatika: anarana aloha amin'ny mg/fr, fanampin'anarana aloha amin'ny en */
+    const pick=g("name_order").value;b.name_order=pick==="auto"?(LANG==="en"?"prenom":"nom"):pick;
     try{const j=await api("/api/profile",{method:"POST",body:JSON.stringify(b)});
       if(j.error)g("msg").textContent=s[j.error]||s.err;else{dl=0;close()}
     }catch(e){g("msg").textContent=s.err}
@@ -2571,6 +2574,229 @@ window.pfSection=sec=>sec(a().title,list&&owner===TOK
 window.pfLoad=async()=>{try{const j=await api("/api/profile?all=1");if(!j.list)return alert(a().err);list=j.list;owner=TOK;render()}catch(e){alert(a().err)}};
 window.pfFind=q=>{q=q.toLowerCase();document.querySelectorAll(".pfr").forEach(d=>d.style.display=d.textContent.toLowerCase().includes(q)?"":"none")};
 if(TOK&&ME)render();
+})();
+</script>
+<script>
+/* ===== ARO · Messenger dingana 2 : namana, fangatahana, Ekena/Lavina, Sakanana ===== */
+(function(){
+const MS={
+mg:{title:"Hafatra",friends:"Namana",reqs:"Fangatahana",newc:"Hitady na ampio namana",un:"@username",addF:"➕ Ampio ho namana",sendMsgReq:"✉️ Alefa hafatra (fangatahana)",hint:"Ampio ho namana ny olona, na alefa hafatra voalohany. Raha mbola tsy namana, ny hafatra dia miseho ao amin'ny « Fangatahana » ihany.",msgPh:"Soraty ny hafatra…",send:"Alefa",back:"Hiverina",close:"Hikatona",accept:"Ekena",decline:"Lavina",block:"Sakanana",unblock:"Esorina ny sakana",reqIn:"Fangatahana vaovao avy aminy. Ekena na lavina aloha vao mamaly.",reqOut:"Miandry ny valiny avy aminy. Hafatra iray ihany no azo alefa mandra-pamalian'ny olona.",reqOutNoMsg:"Efa nangataka ianao. Afaka mandefa hafatra iray voalohany.",blocked:"Voasakana ity resaka ity.",blockedByMe:"Ianao no nanakana ity olona ity.",pendingTag:"Fangatahana",empty:"Tsy misy namana mbola. Ampio ny olona ao amin'ny « Hitady ».",noMsg:"Mbola tsy misy hafatra.",loading:"Mampiditra…",confirmBlock:"Hosakanana ity olona ity? Tsy hahazo hafatra avy aminao izy, ary tsy hahazo avy aminy ianao.",confirmReject:"Lavina ity fangatahana ity? Tsy hiseho intsony ny resaka, ary tsy afaka manangataka indray ilay olona.",
+ errs:{need_profile:"Fenoy aloha ny mombamomba anao.",not_found:"Tsy hita io @username io.",too_fast:"Mandehana miadana kely, andramo indray.",unavailable:"Tsy azo alefa io olona io.",accept_first:"Ekena aloha ny fangatahana vao mamaly.",wait:"Miandry ny valiny aloha: hafatra iray ihany no azo alefa mandra-pamalian'ny olona.",bad_input:"Soraty ny hafatra.",network:"Tsy misy fifandraisana."},err:"Tsy nety. Andramo indray."},
+fr:{title:"Messages",friends:"Amis",reqs:"Demandes",newc:"Chercher ou ajouter un ami",un:"@nom d’utilisateur",addF:"➕ Ajouter d’ami",sendMsgReq:"✉️ Envoyer un message (demande)",hint:"Ajoutez un ami, ou envoyez un premier message. Tant que la personne n’est pas amie, votre message apparaît seulement dans « Demandes ».",msgPh:"Écrivez un message…",send:"Envoyer",back:"Retour",close:"Fermer",accept:"Accepter",decline:"Refuser",block:"Bloquer",unblock:"Débloquer",reqIn:"Demande reçue. Acceptez ou refusez avant de répondre.",reqOut:"En attente de sa réponse. Un seul message est possible.",reqOutNoMsg:"Demande envoyée. Vous pouvez écrire un premier message.",blocked:"Conversation bloquée.",blockedByMe:"Vous avez bloqué cette personne.",pendingTag:"Demande",empty:"Pas encore d’amis. Cherchez quelqu’un dans « Chercher ».",noMsg:"Aucun message pour l’instant.",loading:"Chargement…",confirmBlock:"Bloquer cette personne ? Elle ne pourra plus vous écrire, et vous ne pourrez plus lui écrire.",confirmReject:"Refuser cette demande ? Elle disparaît, et la personne ne pourra plus vous en envoyer.",
+ errs:{need_profile:"Complétez d’abord votre profil.",not_found:"@nom introuvable.",too_fast:"Trop de demandes ou de messages, réessayez plus tard.",unavailable:"Envoi impossible vers cette personne.",accept_first:"Acceptez d’abord la demande pour répondre.",wait:"Attendez sa réponse : un seul message est possible tant qu’elle n’a pas répondu.",bad_input:"Écrivez un message.",network:"Pas de connexion."},err:"Échec. Réessayez."},
+en:{title:"Messages",friends:"Friends",reqs:"Requests",newc:"Find or add a friend",un:"@username",addF:"➕ Add friend",sendMsgReq:"✉️ Send a message (request)",hint:"Add a friend, or send a first message. Until the person is your friend, your message only appears under “Requests”.",msgPh:"Write a message…",send:"Send",back:"Back",close:"Close",accept:"Accept",decline:"Decline",block:"Block",unblock:"Unblock",reqIn:"Request received. Accept or decline before replying.",reqOut:"Waiting for their reply. Only one message is allowed.",reqOutNoMsg:"Request sent. You can write a first message.",blocked:"This conversation is blocked.",blockedByMe:"You blocked this person.",pendingTag:"Request",empty:"No friends yet. Find someone under “Find”.",noMsg:"No messages yet.",loading:"Loading…",confirmBlock:"Block this person? They will no longer be able to message you, and you will no longer be able to message them.",confirmReject:"Decline this request? It will disappear and they will not be able to send you another one.",
+ errs:{need_profile:"Complete your profile first.",not_found:"@username not found.",too_fast:"Too many requests or messages, try again later.",unavailable:"Cannot send to this person.",accept_first:"Accept the request first to reply.",wait:"Wait for their reply: only one message is allowed until they answer.",bad_input:"Write a message.",network:"No connection."},err:"Failed. Try again."}
+};
+const ms=()=>MS[LANG]||MS.mg;
+const IN="width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--ln);border-radius:12px;background:var(--in);color:var(--tx);font-size:16px;margin:6px 0;font-family:inherit";
+const BP="background:var(--bl);color:#fff;border:0;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:700;cursor:pointer";
+const BS="background:none;border:2px solid var(--bl);color:var(--bl);border-radius:12px;padding:9px 14px;font-size:15px;font-weight:700;cursor:pointer";
+// H(tag, props, ...enfants): tsy mampiasa innerHTML ho an'ny hafatra, mba tsy hisy script miditra
+const H=(tag,p,...kids)=>{const e=document.createElement(tag);
+  if(p)for(const k in p){const v=p[k];
+    if(k==="on")for(const ev in v)e.addEventListener(ev,v[ev]);
+    else if(k==="cls")e.className=v;
+    else if(v!=null)e.setAttribute(k,v);}
+  e.append(...kids.flat().filter(c=>c!=null&&c!==false));
+  return e};
+const msErr=e=>ms().errs[(e&&(e.code||e.error))]||ms().err;
+const msSetErr=t=>{const e=document.getElementById("ms-msg");if(e)e.textContent=t||""};
+let msList=[],msCur=null,msView="list",msTimer=null,msListErr="",msCount=0;
+
+async function msCall(body){const j=await api("/api/chat",{method:"POST",body:JSON.stringify(body)});if(j&&j.error)throw j;return j}
+
+// Badge: hafatra tsy voavaky amin'ny namana + isan'ny fangatahana miandry
+function msBadge(){
+  const b=document.getElementById("ms-btn");if(!b)return;
+  const n=msList.reduce((a,x)=>a+(x.status==="ok"?(x.unread||0):(x.status==="pending"&&!x.sent?1:0)),0);
+  let d=b.querySelector(".ms-n");
+  if(!n){if(d)d.remove();return}
+  if(!d){d=H("span",{cls:"ms-n",style:"position:absolute;top:-4px;right:-4px;background:var(--bad);color:#fff;border-radius:999px;min-width:22px;height:22px;padding:0 6px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center"});b.appendChild(d)}
+  d.textContent=n>99?"99+":String(n);
+}
+
+function msSync(){
+  const b=document.getElementById("ms-btn");
+  if(!(TOK&&ME)){if(b)b.remove();msClose();return}
+  if(!b){
+    const nb=H("button",{id:"ms-btn",title:ms().title,"aria-label":ms().title,style:"position:fixed;right:16px;bottom:96px;z-index:40;width:58px;height:58px;border-radius:50%;border:0;background:var(--bl);color:#fff;font-size:24px;box-shadow:0 8px 20px rgba(0,0,0,.35);cursor:pointer",on:{click:msOpen}},"💬");
+    document.body.appendChild(nb);msBadge();
+  }
+}
+
+function msHead(title,back){const s=ms();
+  return H("div",{style:"display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px"},
+    H("div",{style:"display:flex;align-items:center;gap:6px;min-width:0"},
+      back?H("button",{style:"background:none;border:0;color:var(--bl);font-size:15px;font-weight:700;cursor:pointer;padding:6px 4px;white-space:nowrap",on:{click:back}},"← "+s.back):null,
+      H("h2",{style:"margin:0;font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"},title)),
+    H("button",{style:"background:none;border:0;color:var(--mu);font-size:22px;cursor:pointer;padding:4px 8px","aria-label":s.close,on:{click:()=>msClose()}},"✕"));
+}
+
+function msOpen(){
+  msClose();
+  const ov=H("div",{id:"ms-ov",style:"position:fixed;inset:0;z-index:8500;background:var(--bg);color:var(--tx);overflow:auto;padding:16px 16px 28px;box-sizing:border-box"},
+    H("div",{id:"ms-in",style:"max-width:560px;margin:auto"},H("p",{cls:"mu"},ms().loading)));
+  document.body.appendChild(ov);
+  msView="list";msCur=null;
+  msTimer=setInterval(msTick,6000);
+  msRefreshList();
+}
+
+function msClose(){
+  clearInterval(msTimer);msTimer=null;
+  const o=document.getElementById("ms-ov");if(o)o.remove();
+  msCur=null;msView="list";
+}
+
+function msBack(){msView="list";msCur=null;msRenderList();msRefreshList()}
+
+async function msRefreshList(){
+  try{const j=await api("/api/chat");if(j.error)throw j;msList=j.list||[];msListErr=""}
+  catch(e){msListErr=msErr(e)}
+  msBadge();
+  if(msView==="list"&&document.getElementById("ms-ov"))msRenderList();
+}
+
+function msTick(){
+  if(!document.getElementById("ms-ov"))return;
+  if(msView==="conv"&&msCur)msLoadConv(msCur.id);
+  else if(msView==="list")msRefreshList();
+}
+
+// Lisitra: namana aloha, fangatahana eo ambony
+function msRenderList(){
+  const inn=document.getElementById("ms-in");if(!inn)return;const s=ms();
+  const friends=msList.filter(x=>x.status==="ok");
+  const reqs=msList.filter(x=>x.status==="pending");
+  const sec=t=>H("h3",{style:"margin:16px 0 8px;font-size:15px;color:var(--mu)"},t);
+  const row=x=>{
+    const incoming=x.status==="pending"&&!x.sent;
+    const sub=x.blocked?s.blocked:(x.status==="pending"&&x.sent?s.reqOut:"");
+    return H("div",{cls:"card",style:"cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px",on:{click:()=>msOpenConv(x)}},
+      H("div",{style:"min-width:0"},
+        H("b",{style:"font-size:16px"},x.user?"@"+x.user:"—"),
+        incoming?H("span",{style:"margin-left:8px;font-size:12px;color:var(--warn)"},s.pendingTag):null,
+        sub?H("div",{cls:"mu"},sub):null),
+      x.unread?H("span",{style:"background:var(--bl);color:#fff;border-radius:999px;padding:2px 9px;font-size:13px;font-weight:700"},String(x.unread)):null);
+  };
+  inn.replaceChildren(msHead(s.title,null),
+    H("button",{style:BP+";width:100%;margin-bottom:4px",on:{click:msNewForm}},"🔍 "+s.newc),
+    msListErr?H("p",{style:"color:#f87171;font-size:14px"},msListErr):null,
+    reqs.length?sec(s.reqs+" ("+reqs.length+")"):null,
+    ...reqs.map(row),
+    sec(s.friends),
+    ...(friends.length?friends.map(row):[H("p",{cls:"mu"},msListErr?"":s.empty)]));
+}
+
+function msNewForm(){
+  msView="form";msCur=null;const s=ms();
+  const inn=document.getElementById("ms-in");if(!inn)return;
+  const un=H("input",{id:"ms-un",placeholder:s.un,autocapitalize:"off",autocomplete:"off",style:IN});
+  const tx=H("textarea",{id:"ms-tx",rows:"3",maxlength:"1000",placeholder:s.msgPh,style:IN+";resize:vertical"});
+  const msg=H("p",{id:"ms-msg",style:"color:#f87171;font-size:14px;min-height:18px;margin:6px 0"});
+  const addB=H("button",{style:BP+";width:100%",on:{click:()=>go(false)}},s.addF);
+  const sendB=H("button",{style:BS+";width:100%;margin-top:8px",on:{click:()=>go(true)}},s.sendMsgReq);
+  async function go(withText){
+    const to=un.value.trim().replace(/^@/,""),text=tx.value.trim();
+    if(!to){msSetErr(s.errs.not_found);return}
+    if(withText&&!text){msSetErr(s.errs.bad_input);return}
+    [addB,sendB].forEach(x=>x.disabled=true);
+    try{
+      const j=await msCall(withText?{to,text}:{to});
+      await msOpenConv({id:j.id,user:to,status:"pending",sent:true,blocked:false,byMe:false});
+    }catch(e){msSetErr(msErr(e))}
+    finally{[addB,sendB].forEach(x=>x.disabled=false)}
+  }
+  inn.replaceChildren(msHead(s.newc,msBack),H("p",{cls:"mu"},s.hint),un,addB,tx,sendB,msg);
+}
+
+async function msOpenConv(info){
+  msView="conv";msCur=info;const s=ms();
+  const inn=document.getElementById("ms-in");if(!inn)return;
+  inn.replaceChildren(msHead(info.user?"@"+info.user:"—",msBack),
+    H("div",{id:"ms-banner"}),
+    H("div",{id:"ms-log",style:"display:flex;flex-direction:column;gap:8px;min-height:180px;max-height:52vh;overflow:auto;padding:6px 2px"},H("p",{cls:"mu"},s.loading)),
+    H("p",{id:"ms-msg",style:"color:#f87171;font-size:14px;min-height:18px;margin:6px 0"}),
+    H("div",{style:"display:flex;gap:8px;align-items:flex-end"},
+      H("textarea",{id:"ms-tx",rows:"2",maxlength:"1000",placeholder:s.msgPh,style:IN+";margin:0;flex:1"}),
+      H("button",{id:"ms-send",style:BP+";padding:12px 14px",on:{click:msSendTx}},s.send)));
+  await msLoadConv(info.id);
+}
+
+async function msLoadConv(id){
+  if(!msCur||msCur.id!==id)return;
+  let j;
+  try{j=await api("/api/chat?id="+encodeURIComponent(id));if(j.error)throw j}
+  catch(e){msSetErr(msErr(e));return}
+  await msRefreshList();                       // statut vaovao (namana, fangatahana, sakana...)
+  if(!msCur||msCur.id!==id)return;
+  const f=msList.find(x=>x.id===id);if(f)msCur=f;
+  msCount=(j.msgs||[]).length;
+  msRenderBanner();
+  msRenderLog(j.msgs||[]);
+}
+
+function msRenderBanner(){
+  const b=document.getElementById("ms-banner"),tx=document.getElementById("ms-tx"),sd=document.getElementById("ms-send");
+  if(!b||!msCur)return;const s=ms(),c=msCur;
+  let note="",canWrite=true;
+  if(c.blocked){note=c.byMe?s.blockedByMe:s.blocked;canWrite=false}
+  else if(c.status==="pending"&&!c.sent){note=s.reqIn;canWrite=false}
+  else if(c.status==="pending"){note=msCount?s.reqOut:s.reqOutNoMsg;canWrite=!msCount}
+  const acts=[];
+  if(!c.blocked){
+    if(c.status==="pending"&&!c.sent){
+      acts.push(H("button",{style:BP+";padding:10px 14px;font-size:15px",on:{click:msAccept}},s.accept));
+      acts.push(H("button",{style:BS,on:{click:msDecline}},s.decline));
+    }
+    acts.push(H("button",{style:BS,on:{click:msBlock}},s.block));
+  }else if(c.byMe)acts.push(H("button",{style:BS,on:{click:msUnblock}},s.unblock));
+  b.replaceChildren(
+    note?H("div",{cls:"card",style:"padding:12px 14px;margin:0 0 10px;font-size:14px"},note):null,
+    acts.length?H("div",{style:"display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"},...acts):null);
+  if(tx)tx.disabled=!canWrite;
+  if(sd)sd.disabled=!canWrite;
+}
+
+function msRenderLog(msgs){
+  const log=document.getElementById("ms-log");if(!log)return;const s=ms();
+  const first=!log.dataset.ok;
+  const atBottom=log.scrollHeight-log.scrollTop-log.clientHeight<60;
+  log.dataset.ok="1";
+  const loc=LANG==="en"?"en-GB":"fr-FR";
+  if(!msgs.length)log.replaceChildren(H("p",{cls:"mu",style:"text-align:center;margin:auto"},s.noMsg));
+  else log.replaceChildren(...msgs.map(m=>H("div",{style:"align-self:"+(m.mine?"flex-end":"flex-start")+";max-width:80%;padding:9px 13px;border-radius:14px;background:"+(m.mine?"var(--bl)":"var(--card)")+";color:"+(m.mine?"#fff":"var(--tx)")+";border:1px solid var(--ln);white-space:pre-wrap;word-break:break-word"},
+    m.text,
+    H("div",{style:"font-size:11px;opacity:.75;margin-top:3px;text-align:right"},new Date(m.created).toLocaleTimeString(loc,{hour:"2-digit",minute:"2-digit"})))));
+  if(first||atBottom)log.scrollTop=log.scrollHeight;
+}
+
+async function msSendTx(){
+  if(!msCur)return;
+  const tx=document.getElementById("ms-tx"),sd=document.getElementById("ms-send");
+  const text=(tx.value||"").trim();if(!text)return;
+  const id=msCur.id;
+  if(sd)sd.disabled=true;
+  try{await msCall({id,text});tx.value="";msSetErr("");await msLoadConv(id)}
+  catch(e){msSetErr(msErr(e))}
+  finally{if(sd)sd.disabled=false}
+}
+
+async function msAct(action){
+  if(!msCur)return false;
+  try{await msCall({id:msCur.id,action});return true}
+  catch(e){msSetErr(msErr(e));return false}
+}
+async function msAccept(){if(await msAct("accept")&&msCur)msLoadConv(msCur.id)}
+async function msDecline(){if(!msCur||!confirm(ms().confirmReject))return;if(await msAct("reject"))msBack()}
+async function msBlock(){if(!msCur||!confirm(ms().confirmBlock))return;if(await msAct("block")&&msCur)msLoadConv(msCur.id)}
+async function msUnblock(){if(await msAct("unblock")&&msCur)msLoadConv(msCur.id)}
+
+// Bokotra: 💬 sy fanavaozana ambanin'ny 30 segondra
+const _msRender=render;
+render=function(){_msRender.apply(this,arguments);msSync()};
+setInterval(()=>{if(TOK&&ME&&!document.getElementById("ms-ov"))msRefreshList()},30000);
+msSync();
 })();
 </script>
 <script>window.addEventListener("load",function(){setTimeout(function(){var s=document.getElementById("splash");if(s){s.style.opacity="0";setTimeout(function(){s.remove()},800)}},8400)});</script></body></html>
