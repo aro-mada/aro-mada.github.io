@@ -1804,6 +1804,7 @@ function admin(){
     ?A.support.map(s=>`<div class="r"><div><b>${esc(s.name)}</b> <span class="mu">${esc(s.phone)}</span><div>${esc(s.text)}</div><div class="mu">${fmtDT(s.created)}</div></div><div><button class="s" onclick="replyTo('${s.phone}')">${t("reply")}</button></div></div>`).join("")
     :`<div class="mu">—</div>`);
   if(A.users)h+=sec(t("membersTitle"),`<input placeholder="${t("searchPh")}" oninput="filterMembers(this.value)">`+A.users.map(memberCard).join(""));
+  if(A.users&&window.pfSection)h+=pfSection(sec);
   if(can("announce"))h+=sec(t("announce"),`<textarea id="an" rows="3" placeholder="${t("announcePh")}"></textarea><button onclick="sendAnnounce()">${t("sendAll")}</button>`);
   if(ME.founder)h+=sec(t("addAdmin"),`<input id="ap" type="tel" placeholder="${t("phone")}">
       <div class="mu">${t("rightsTitle")}</div>${permBoxes()}
@@ -2558,6 +2559,17 @@ render=function(){
   if(ME&&done!==TOK){done=TOK;check()}
 };
 setInterval(()=>{if(TOK&&dl&&Date.now()>dl){dl=0;check()}},60000);
+const AX={mg:{title:"Mombamomba ny mpikambana",show:"Asehoy",find:"Hitady...",no:"Tsy mbola feno",M:"Lahy",F:"Vavy",born:"Teraka",lives:"Monina",job:"Asa",err:"Tsy nety. Andramo indray."},
+fr:{title:"Profils des membres",show:"Afficher",find:"Rechercher...",no:"Profil incomplet",M:"Homme",F:"Femme",born:"Naissance",lives:"Résidence",job:"Métier",err:"Échec. Réessayez."},
+en:{title:"Member profiles",show:"Show",find:"Search...",no:"Profile incomplete",M:"Male",F:"Female",born:"Born",lives:"Lives in",job:"Job",err:"Failed. Try again."}};
+let list=null,owner="";
+const a=()=>AX[LANG]||AX.mg;
+const rows=()=>list.map(m=>{const s=a();return `<div class="r pfr"><div><b>${esc(m.last_name?m.last_name+" "+m.first_name:"—")}</b> <span class="mu">${m.username?"@"+esc(m.username):""} ${esc(m.phone)}</span><div class="mu">${m.last_name?`${s[m.sex]||""} · ${s.born}: ${esc(m.birth)}, ${esc(m.birth_place)}<br>${s.lives}: ${esc(m.place)}${m.job?` · ${s.job}: ${esc(m.job)}`:""}`:s.no}</div></div></div>`}).join("");
+window.pfSection=sec=>sec(a().title,list&&owner===TOK
+  ?`<input placeholder="${a().find}" oninput="pfFind(this.value)">${rows()}`
+  :`<button onclick="pfLoad()">${a().show}</button>`);
+window.pfLoad=async()=>{try{const j=await api("/api/profile?all=1");if(!j.list)return alert(a().err);list=j.list;owner=TOK;render()}catch(e){alert(a().err)}};
+window.pfFind=q=>{q=q.toLowerCase();document.querySelectorAll(".pfr").forEach(d=>d.style.display=d.textContent.toLowerCase().includes(q)?"":"none")};
 if(TOK&&ME)render();
 })();
 </script>
