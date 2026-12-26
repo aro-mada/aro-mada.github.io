@@ -3255,7 +3255,7 @@ msSync();
 })();
 </script>
 <style>
-body:has(#nav a) #ms-btn,body:has(#nav a) #sh-btn{display:none!important}
+body.aro-nav #ms-btn,body.aro-nav #sh-btn{display:none!important}
 .quick2~.banner{display:none}
 .mn-p{display:flex;align-items:center;gap:12px;cursor:pointer;color:inherit}
 .mn-p b,.mn-p small{display:block}
@@ -3308,6 +3308,7 @@ function icons(root){
   }
 }
 function hub(){
+  document.body.classList.toggle("aro-nav",!!document.querySelector("#nav a"));
   const m=document.getElementById("ms-btn"),sp=document.querySelector('#nav a[onclick*="hafatra"] span');
   if(!sp)return;
   const v=m?.querySelector(".ms-n")?.textContent||"";
