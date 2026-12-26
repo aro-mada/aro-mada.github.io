@@ -2823,7 +2823,7 @@ function msNewForm(){
   const inn=document.getElementById("ms-in");if(!inn)return;inn.className="";
   const found=H("div",{id:"ms-found"});
   const un=H("input",{id:"ms-un",on:{input:e=>msSearch(e.target.value,found)},placeholder:msL("Anarana na @username","Nom ou @nom d’utilisateur","Name or @username"),autocapitalize:"off",autocomplete:"off",style:IN});
-  const tx=H("textarea",{id:"ms-tx",rows:"3",maxlength:"1000",placeholder:s.msgPh,style:IN+";resize:vertical"});
+  const tx=H("textarea",{id:"ms-tx",rows:"3",maxlength:"63206",placeholder:s.msgPh,style:IN+";resize:vertical"});
   const msg=H("p",{id:"ms-msg",style:"color:#f87171;font-size:14px;min-height:18px;margin:6px 0"});
   const addB=H("button",{style:BP+";width:100%",on:{click:()=>go(false)}},s.addF);
   const sendB=H("button",{style:BS+";width:100%;margin-top:8px",on:{click:()=>go(true)}},s.sendMsgReq);
@@ -2849,24 +2849,29 @@ async function msOpenConv(info){
     H("div",{id:"ms-log"},H("p",{cls:"mu"},s.loading)),
     H("p",{id:"ms-msg",style:"color:#f87171;font-size:14px;min-height:18px;margin:6px 0"}),
     H("div",{id:"ms-bar"},
-      H("textarea",{id:"ms-tx",rows:"1",maxlength:"1000",placeholder:"Message",on:{input:e=>{const t=e.target;if(msCur&&t.value&&Date.now()-msTypedAt>3000){msTypedAt=Date.now();msCall({id:msCur.id,action:"typing"}).catch(()=>{})}document.getElementById("ms-bar").classList.toggle("typing",!!t.value.trim());t.style.height="auto";t.style.height=Math.min(t.scrollHeight,120)+"px"}}}),
+      H("textarea",{id:"ms-tx",rows:"1",maxlength:"63206",placeholder:"Message",on:{input:e=>{const t=e.target;if(msCur&&t.value&&Date.now()-msTypedAt>3000){msTypedAt=Date.now();msCall({id:msCur.id,action:"typing"}).catch(()=>{})}document.getElementById("ms-bar").classList.toggle("typing",!!t.value.trim());t.style.height="auto";t.style.height=Math.min(t.scrollHeight,120)+"px"}}}),
       H("button",{id:"ms-send",title:s.send,"aria-label":s.send,on:{click:msSendTx}},"➤"),
       H("button",{id:"ms-like","aria-label":"🥰",on:{click:()=>{const t=document.getElementById("ms-tx");if(t.disabled)return;t.value=msGet("like_"+(msCur&&msCur.user))||"🥰";msSendTx()}}},msGet("like_"+info.user)||"🥰")));
   inn.className="ms-chat";
   await msLoadConv(info.id);
 }
 
+let msLast=null;
 async function msLoadConv(id){
   if(!msCur||msCur.id!==id)return;
   let j;
-  try{j=await api("/api/chat?id="+encodeURIComponent(id));if(j.error)throw j}
+  const lg=document.getElementById("ms-log");
+  const known=lg&&lg.dataset.ok&&msLast&&msLast.id===id?msLast:null;
+  try{j=await api("/api/chat?id="+encodeURIComponent(id)+(known?"&sig="+encodeURIComponent(known.sig):""));if(j.error)throw j}
   catch(e){msSetErr(msErr(e));return}
   await msRefreshList();                       // statut vaovao (namana, fangatahana, sakana...)
   if(!msCur||msCur.id!==id)return;
   const f=msList.find(x=>x.id===id);if(f)msCur=f;
+  if(j.same&&known)j.msgs=known.msgs;
+  else msLast={id,sig:j.sig||"",msgs:j.msgs||[]};
   msCount=(j.msgs||[]).length;
   msRenderBanner();
-  msRenderLog(j.msgs||[]);
+  if(!j.same)msRenderLog(j.msgs||[]);
   msStatus(j);
 }
 
