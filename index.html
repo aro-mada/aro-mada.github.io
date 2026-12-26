@@ -3119,8 +3119,32 @@ function shPhoto(file){
 async function shAct(body,mine){
   try{await msCall(body);shList(mine)}catch(e){alert((e&&e.error)==="already"?msL("Efa voatatitra.","Déjà signalé.","Already reported."):msErr(e))}
 }
-async function shContact(g){
-  const text=msL("Salama, mbola misy ve ny","Bonjour, est-ce toujours disponible :","Hello, is this still available:")+" « "+g.title+" » ("+shAr(g.price)+") ?";
+async function shOrder(g){
+  const n=parseInt(prompt(msL("Firy no ilainao?","Quelle quantité ?","How many?"),"1"),10);if(!(n>0))return;
+  const at=(prompt(msL("Aiza no handraisana azy?","Lieu de livraison ou de retrait ?","Delivery or pickup place?"))||"").trim();if(!at)return;
+  shContact(g,"🛒 "+msL("BAIKO","COMMANDE","ORDER")+" : "+g.title+" × "+n+" = "+shAr(g.price*n)+" · 📍 "+at);
+}
+function shSocial(g){
+  const box=H("div",null),bar=H("div",{style:"display:flex;gap:4px;flex-wrap:wrap;margin-top:8px;align-items:center"});
+  const count={};(g.re||"").split(",").filter(Boolean).forEach(e=>count[e]=(count[e]||0)+1);
+  let my=g.my||"",nc=g.nc||0,open=false;
+  const b=(l,on,fn)=>H("button",{style:BS+";padding:5px 9px;font-size:14px"+(on?";border:2px solid #2563eb":""),on:{click:fn}},l);
+  const draw=()=>bar.replaceChildren(...["👍","❤️","😂","😮","😢"].map(e=>b(e+(count[e]?" "+count[e]:""),my===e,async()=>{
+      const next=my===e?"":e;
+      try{await msCall({shop:"react",id:g.id,emoji:next});if(my)count[my]--;if(next)count[next]=(count[next]||0)+1;my=next;draw()}catch(x){alert(msErr(x))}
+    })),b("💬 "+nc,open,()=>{open=!open;draw();if(open)talk({shop:"comments"});else box.replaceChildren()}));
+  const talk=async body=>{
+    try{const j=await msCall({...body,id:g.id});nc=j.comments.length;draw();
+      const input=H("input",{style:IN,maxlength:300,placeholder:msL("Manorata hevitra…","Écrire un commentaire…","Write a comment…")});
+      box.replaceChildren(...j.comments.map(k=>H("div",{style:"margin-top:6px"},H("b",null,k.name+" "),k.text,
+          k.del?b("🗑",false,()=>{if(confirm(msL("Fafana?","Supprimer ?","Delete?")))talk({shop:"uncomment",cid:k.id})}):null)),
+        input,b(msL("Alefa","Envoyer","Send"),false,()=>{if(input.value.trim())talk({shop:"comment",text:input.value})}));
+    }catch(x){alert(msErr(x))}
+  };
+  draw();return H("div",null,bar,box);
+}
+async function shContact(g,order){
+  const text=order||msL("Salama, mbola misy ve ny","Bonjour, est-ce toujours disponible :","Hello, is this still available:")+" « "+g.title+" » ("+shAr(g.price)+") ?";
   if(!confirm(msL("Alefa amin'ny mpivarotra ity hafatra ity?","Envoyer ce message au vendeur ?","Send this message to the seller?")+"\n\n"+text))return;
   try{
     let id;
@@ -3139,10 +3163,12 @@ function shCard(g,mine){
     H("div",{style:"font-weight:800;color:#1d4ed8"},shAr(g.price)),
     H("div",{cls:"mu"},"📍 "+g.place+(g.name?" · "+g.name:"")+(g.status==="sold"?" · "+msL("LAFO","VENDU","SOLD"):"")),
     g.descr?H("div",{style:"white-space:pre-wrap;margin-top:4px"},g.descr):null,
+    shSocial(g),
     H("div",{style:"display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"},
+      !g.mine&&g.user&&g.status!=="sold"?btn("🛒 "+msL("Hibaiko","Commander","Order"),()=>shOrder(g),true):null,
       g.mine?[btn(g.status==="sold"?msL("Amidy indray","Remettre en vente","Relist"):msL("Lafo","Vendu","Sold"),()=>shAct({shop:"sold",id:g.id},mine)),
           btn(msL("Fafao","Supprimer","Delete"),()=>{if(confirm(msL("Fafana?","Supprimer ?","Delete?")))shAct({shop:"remove",id:g.id},mine)})]
-        :[g.user?btn("💬 "+msL("Resaho ny mpivarotra","Contacter le vendeur","Contact seller"),()=>shContact(g),true):null,
+        :[g.user?btn("💬 "+msL("Resaho ny mpivarotra","Contacter le vendeur","Contact seller"),()=>shContact(g)):null,
           btn("⚠️",()=>{const r=prompt(msL("Antony?","Motif ?","Reason?"));if(r&&r.trim())shAct({shop:"report",id:g.id,reason:r.trim()},mine)}),
           msStaff()?btn("🛡️ "+msL("Esory","Retirer","Remove"),()=>{if(confirm(msL("Esorina?","Retirer ?","Remove?")))shAct({shop:"remove",id:g.id},mine)}):null]));
 }
@@ -3158,7 +3184,7 @@ async function shList(mine){
       if(before)list.append(...nodes);else list.replaceChildren(...(nodes.length?nodes:[H("p",{cls:"mu"},msL("Mbola tsy misy vokatra.","Aucun article pour l’instant.","No items yet."))]));
     }catch(e){list.replaceChildren(H("p",{cls:"mu"},msErr(e)))}};
   inn.replaceChildren(msHead(mine?msL("Ny vokatro","Mes articles","My items"):"Tsena",mine?()=>shList(false):null),
-    H("div",{style:"display:flex;gap:8px"},H("button",{style:BP+";flex:1",on:{click:shForm}},"➕ "+msL("Hivarotra","Vendre","Sell")),
+    H("div",{style:"display:flex;gap:8px"},H("button",{style:BP+";flex:1",on:{click:shForm}},"📷 "+msL("Hamoaka vokatra","Publier une photo","Post a photo")),
       mine?null:H("button",{style:BS+";flex:1",on:{click:()=>shList(true)}},msL("Ny vokatro","Mes articles","My items"))),
     H("input",{style:IN,placeholder:msL("Hitady vokatra na toerana","Chercher un article ou un lieu","Search item or place"),on:{input:e=>{term=e.target.value;clearTimeout(timer);timer=setTimeout(()=>load(),400)}}}),list);
   load();
