@@ -703,7 +703,7 @@ const PLANS={1:5000,3:12000,12:40000};
 // Laharana fandoavana: soloy ireto amin'ny laharana marina
 const PAY={"MVola":"034 00 000 00","Orange Money":"032 00 000 00","Airtel Money":"033 00 000 00"};
 const MOMO=["MVola","Orange Money","Airtel Money"];
-const PERMS=["users","support","announce","requests","rename","phone"];
+const PERMS=["users","support","announce","requests","rename","phone","moderation"];
 const COUNTRIES=[["Madagascar","Ar"],["Comores","KMF"],["Maurice","MUR"],["Seychelles","SCR"],["France","EUR"],["Belgique","EUR"],["Suisse","CHF"],["Canada","CAD"],["Royaume-Uni","GBP"],["États-Unis","USD"],["Sénégal","XOF"],["Côte d'Ivoire","XOF"],["Bénin","XOF"],["Togo","XOF"],["Burkina Faso","XOF"],["Mali","XOF"],["Niger","XOF"],["Cameroun","XAF"],["Gabon","XAF"],["Tchad","XAF"],["Congo","XAF"],["Maroc","MAD"],["Afrique du Sud","ZAR"],["Kenya","KES"],["Nigeria","NGN"],["Ghana","GHS"],["Tanzanie","TZS"],["Chine","CNY"],["Inde","INR"],["Émirats arabes unis","AED"],["other","USD"]];
 const CUR_OF=Object.fromEntries(COUNTRIES);
 const CUR={Ar:["Ar","Ariary"],EUR:["€","Euro"],USD:["$","Dollar américain"],GBP:["£","Livre sterling"],CHF:["CHF","Franc suisse"],CAD:["CA$","Dollar canadien"],AUD:["A$","Dollar australien"],NZD:["NZ$","Dollar néo-zélandais"],
@@ -866,7 +866,7 @@ mg:{
  rename:"Ovay ny anarana", newName:"Anarana vaovao", changePhone:"Ovay ny laharana", newPhone:"Laharana vaovao", changeEmail:"Ovay ny adiresy mailaka",
  delUser:"Hamafa", delConfirm:"Hofafana tanteraka ity kaonty ity?",
  role_founder:"Mpanorina", role_admin:"Mpitantana", role_user:"Mpampiasa",
- pv_users:"Mahita ny mpampiasa sy ny angona", pv_support:"Mamaly ny fanampiana", pv_announce:"Mandefa hafatra", pv_requests:"Manamarina Premium", pv_rename:"Manova anarana", pv_phone:"Manova laharana",
+ pv_users:"Mahita ny mpampiasa sy ny angona", pv_support:"Mamaly ny fanampiana", pv_announce:"Mandefa hafatra", pv_requests:"Manamarina Premium", pv_rename:"Manova anarana", pv_moderation:"Fanaraha-maso resaka",pv_phone:"Manova laharana",
  err_need_login:"Miditra indray, azafady.", err_bad_input:"Diso ny vaovao nampidirina.", err_too_many:"Be loatra ny andrana. Andraso 15 minitra.", err_phone_taken:"Efa misy kaonty amin'io laharana io.",
  err_bad_login:"Diso ny laharana na ny teny miafina.", err_bad_old:"Diso ny teny miafina taloha.", err_short_pw:"Teny miafina 6 farafahakeliny.",
  err_limit:"Tanteraka ny fetra maimaim-poana.", err_not_found:"Tsy hita.", err_forbidden:"Tsy ampy ny alalana.",
@@ -942,7 +942,7 @@ fr:{
  rename:"Modifier le nom", newName:"Nouveau nom", changePhone:"Modifier le numéro", newPhone:"Nouveau numéro", changeEmail:"Modifier l'e-mail",
  delUser:"Supprimer", delConfirm:"Supprimer définitivement ce compte ?",
  role_founder:"Fondateur", role_admin:"Administrateur", role_user:"Utilisateur",
- pv_users:"Voir les membres et leurs données", pv_support:"Répondre au support", pv_announce:"Envoyer des messages", pv_requests:"Valider le Premium", pv_rename:"Modifier les noms", pv_phone:"Modifier les numéros",
+ pv_users:"Voir les membres et leurs données", pv_support:"Répondre au support", pv_announce:"Envoyer des messages", pv_requests:"Valider le Premium", pv_rename:"Modifier les noms", pv_moderation:"Modération des conversations",pv_phone:"Modifier les numéros",
  err_need_login:"Reconnectez-vous.", err_bad_input:"Données invalides.", err_too_many:"Trop d’essais. Attendez 15 minutes.", err_phone_taken:"Ce numéro a déjà un compte.",
  err_bad_login:"Numéro ou mot de passe incorrect.", err_bad_old:"Ancien mot de passe incorrect.", err_short_pw:"Mot de passe : 6 caractères minimum.",
  err_limit:"Limite gratuite atteinte.", err_not_found:"Introuvable.", err_forbidden:"Accès refusé.",
@@ -1018,7 +1018,7 @@ en:{
  rename:"Rename", newName:"New name", changePhone:"Change number", newPhone:"New number", changeEmail:"Change e-mail",
  delUser:"Delete", delConfirm:"Permanently delete this account?",
  role_founder:"Founder", role_admin:"Admin", role_user:"User",
- pv_users:"View members and their data", pv_support:"Answer support", pv_announce:"Send messages", pv_requests:"Approve Premium", pv_rename:"Edit names", pv_phone:"Edit phone numbers",
+ pv_users:"View members and their data", pv_support:"Answer support", pv_announce:"Send messages", pv_requests:"Approve Premium", pv_rename:"Edit names", pv_moderation:"Moderate conversations",pv_phone:"Edit phone numbers",
  err_need_login:"Please log in again.", err_bad_input:"Invalid input.", err_too_many:"Too many attempts. Wait 15 minutes.", err_phone_taken:"This number already has an account.",
  err_bad_login:"Wrong number or password.", err_bad_old:"Current password is wrong.", err_short_pw:"Password: at least 6 characters.",
  err_limit:"Free limit reached.", err_not_found:"Not found.", err_forbidden:"Access denied.",
@@ -1214,7 +1214,7 @@ function authView(){
     <div class="au-f" style="margin-top:10px"><input id="rf" placeholder="${t("refOpt")}" value="${esc(localStorage.getItem("aro_ref")||"")}"></div>
     <label class="row"><input type="checkbox" id="ck"><span>${t("ck")}</span></label>
     <button class="s o" onclick="showLegal()">${t("legalBtn")}</button>`
-    :`<div class="au-rf"><label><input type="checkbox" id="rm" ${rem?"checked":""}><span>${t("remember")}</span></label><a onclick="setMsg(t('forgotMsg'))">${t("forgot")}</a></div>`}
+    :`<div class="au-rf"><label><input type="checkbox" id="rm" ${rem?"checked":""}><span>${t("remember")}</span></label><a onclick="resetPw()">${t("forgot")}</a></div>`}
     <button class="au-go" onclick="submitAuth()"><span>${reg?t("register"):t("login")}</span><i>→</i></button>
     <div class="au-sw">${reg?t("haveAcc"):t("newAcc")}: <a onclick="setMode('${reg?"login":"reg"}')">${reg?t("login"):t("register")}</a></div>
     <div id="msg" class="mu" style="text-align:center"></div>
@@ -1277,6 +1277,21 @@ function startTimer(){
   if(!TIMER)TIMER=setInterval(()=>{if(TOK&&ME&&!gateView())loadMsgs().catch(()=>{})},60000);
 }
 
+async function resetPw(){
+  let p=normPh($("p")?$("p").value:"");
+  if(!p) p=normPh(prompt("Laharana finday:")||"");
+  if(!p) return;
+  const code=(prompt("Kaody nomen'ny ekipa ARO (mandeha 24 ora ihany):")||"").trim();
+  if(!code) return;
+  const pw=prompt("Teny miafina vaovao (6 tarehy farafahakeliny):")||"";
+  if(pw.length<6) return setMsg("Fohy loha ny teny miafina (6 tarehy farafahakeliny).");
+  try{
+    await api("/api/reset",{method:"POST",body:JSON.stringify({phone:p,code:code,password:pw})});
+    setMsg("Voaova ny teny miafina. Midira indray.");
+  }catch(e){
+    setMsg(e.code==="network"?"Tsy afaka mifandray amin'ny server.":"Diso ny kaody na efa lany andro.");
+  }
+}
 async function submitAuth(){
   const p=normPh($("p").value),w=$("w").value,n=mode==="reg"?$("n").value.trim():"";
   const emTyped=$("em")?$("em").value.trim():"";
@@ -1728,6 +1743,12 @@ const decideDel=(id,ok)=>adm("/api/admin/delreq",{id,ok});
 function renameUser(ph){const n=prompt(t("newName"));if(n&&n.trim())adm("/api/admin/rename",{phone:ph,name:n.trim()})}
 function changePhone(ph){const n=prompt(t("newPhone"));if(n&&n.trim())adm("/api/admin/phone",{phone:ph,newPhone:n.trim()})}
 function changeEmail(ph){const n=prompt(t("changeEmail"));if(n&&n.trim())adm("/api/admin/email",{phone:ph,email:n.trim()})}
+async function resetCode(ph){
+  if(!confirm("Hamorona kaody fanarenana ho an'ity mpampiasa ity?"))return;
+  try{const r=await api("/api/admin/reset-code",{method:"POST",body:JSON.stringify({phone:ph})});
+    prompt("Adikao ny kaody dia alefaso any amin'ilay olona (mandeha 24 ora):",r.code)}
+  catch(e){alert(errMsg(e))}
+}
 function delUser(ph){if(confirm(t("delConfirm")))adm("/api/admin/delete",{phone:ph})}
 function replyTo(ph){const x=prompt(t("replyPrompt"));if(x&&x.trim())adm("/api/admin/message",{to:ph,text:x.trim()})}
 async function toggleMember(ph){
@@ -1781,6 +1802,7 @@ function memberCard(x){
       ${can("phone")&&(x.role==="user"||ME.founder)?`<button class="s o" onclick="changeEmail('${x.phone}')">✉️ ${t("changeEmail")}</button>`:""}
       ${ME.founder&&x.role==="admin"?`<button class="s o" onclick="editRights('${x.phone}')">🔑 ${t("editRights")}</button>`:""}
       ${can("users")&&x.role==="user"?`<button class="s o" onclick="delUser('${x.phone}')">🗑 ${t("delUser")}</button>`:""}
+      ${can("users")&&(x.role==="user"||(ME.founder&&x.role==="admin"))?`<button class="s o" onclick="resetCode('${x.phone}')">🔑 Kaody fanarenana</button>`:""}
     </div>
     ${open?`<div style="margin-top:8px">${items||`<div class="mu">${t("empty")}</div>`}</div>`:""}
   </div>`;
