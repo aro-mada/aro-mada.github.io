@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="mg"><head><meta charset="utf-8">
+<html lang="mg"><head><meta name="google" content="notranslate"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ARO</title>
 <meta name="description" content="ARO: fitantanana ny volanao sy ny fifandraisanao, amin'ny finday. Misoratra anarana maimaim-poana.">
@@ -2759,7 +2759,7 @@ function msOpen(){
     H("div",{id:"ms-in",style:"max-width:560px;margin:0 auto"},H("p",{cls:"mu"},ms().loading)));
   document.body.appendChild(ov);
   const bs=getComputedStyle(document.body);
-  ov.style.setProperty("--msbg",bs.backgroundImage);ov.style.setProperty("--msbgc",bs.backgroundColor);
+  ov.style.setProperty("--msbg",bs.backgroundImage);ov.style.setProperty("--msbgc",/^(transparent|rgba\(.*,\s*0\))$/.test(bs.backgroundColor)?(document.documentElement.classList.contains("light")?"#f6f7fb":"#0b1222"):bs.backgroundColor);
   new MutationObserver(()=>msPaint(ov)).observe(ov,{childList:true,subtree:true});
   msView="list";msCur=null;
   msTimer=setInterval(msTick,4000);
