@@ -2700,14 +2700,38 @@ function shBar(){
   return H("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"},shSel(shF.cat,v=>{shF.cat=v;shList(false)}),f("place","Toerana"),f("min","Vidiny ambany",1),f("max","Vidiny ambony",1),
     bt(shF.fav?"★ Favoris ✓":"☆ Favoris",()=>{shF.fav=shF.fav?"":"1";shList(false)}),bt("📦 Baiko",shOrders));
 }
-async function shOrders(){
+async function shOrders(all){
+  all=all===true;
   msView="shop";const inn=document.getElementById("ms-in");if(!inn)return;shSeq++;
-  try{const j=await api("/api/chat?shop=orders");if(j.error)throw j;
+  try{const j=await api("/api/chat?shop=orders"+(all?"&all=1":""));if(j.error)throw j;
     const ST={new:"Miandry valiny",ok:"Nekena",no:"Nolavina",done:"Vita",cancel:"Nofoanana"};
-    const set=(o,s,l)=>H("button",{cls:"shx",style:BS,on:{click:async()=>{if(!confirm(l+" ?"))return;try{await msCall({shop:"orderset",id:o.id,status:s})}catch(e){alert(msErr(e))}shOrders()}}},l);
-    inn.replaceChildren(msHead("Baiko",()=>shList(false)),...(j.orders.length?j.orders.map(o=>H("div",{style:"border:1px solid var(--ln);border-radius:12px;padding:10px;margin-top:8px"},
-      H("b",null,o.title+" × "+o.qty+" = "+shAr(o.total)),H("div",{cls:"mu"},(o.sale?"Mpividy: ":"Mpivarotra: ")+(o.name||"?")+(o.user?" @"+o.user:"")+" · 📍 "+o.place),H("div",null,ST[o.status]),
-      o.sale&&o.status==="new"?[set(o,"ok","Ekena"),set(o,"no","Lavina")]:o.sale&&o.status==="ok"?set(o,"done","Vita"):!o.sale&&o.status==="new"?set(o,"cancel","Foanana"):null)):[H("p",{cls:"mu"},"Mbola tsy misy baiko.")]));
+    const PAY={none:"Tsy voaloa",sent:"Miandry fanamarinana",paid:"Voaloa"};
+    const act=(o,s,l,ask)=>H("button",{cls:"shx",style:BS,on:{click:async()=>{let text="";if(ask){text=(prompt(ask)||"").trim();if(!text)return}else if(!confirm(l+" ?"))return;try{await msCall({shop:"orderset",id:o.id,status:s,text})}catch(e){alert(msErr(e))}shOrders(all)}}},l);
+    const who=(n,u)=>(n||"?")+(u?" @"+u:"");
+    const card=o=>{
+      const live=o.status==="ok"||o.status==="done",b=[];
+      if(o.sale&&o.status==="new")b.push(act(o,"ok","Ekena"),act(o,"no","Lavina"));
+      if(o.bought&&o.status==="new")b.push(act(o,"cancel","Foanana"));
+      if(o.status==="ok"&&(o.sale||o.bought))b.push(act(o,"done",o.sale?"Vita":"Voaray ny entana"));
+      if(o.bought&&live&&o.pay==="none")b.push(act(o,"pay","Nandoa aho","Référence Mobile Money (na \"espèces\"):"));
+      if(o.sale&&o.pay==="sent")b.push(act(o,"paid","Voaray ny vola"),act(o,"unpaid","Tsy voaray"));
+      if((o.sale||o.bought)&&live&&!o.dispute)b.push(act(o,"dispute","Hitaraina","Inona ny olana?"));
+      if(all&&o.dispute===1)b.push(act(o,"resolve","Voavaha ny fitarainana"));
+      if(all&&o.fee>0&&!o.feepaid)b.push(act(o,"feepaid","Voaray ny 1%"));
+      return H("div",{style:"border:1px solid var(--ln);border-radius:12px;padding:10px;margin-top:8px"},
+        H("b",null,"#"+o.id+" · "+o.title+" × "+o.qty+" = "+shAr(o.total)),
+        H("div",{cls:"mu"},all?"Mpivarotra: "+who(o.sname,o.suser)+" · Mpividy: "+who(o.bname,o.buser):o.sale?"Mpividy: "+who(o.bname,o.buser):"Mpivarotra: "+who(o.sname,o.suser)),
+        H("div",{cls:"mu"},"📍 "+o.place+" · "+new Date(o.created).toLocaleDateString("fr-FR")),
+        H("div",null,ST[o.status]+(live?" · "+PAY[o.pay||"none"]+(o.ref?" ("+o.ref+")":""):"")),
+        o.fee>0&&(o.sale||all)?H("div",{cls:"mu"},"Commission 1%: "+shAr(o.fee)+(o.feepaid?" ✅ voaloa":" · mbola tsy voaloa")):null,
+        o.dispute?H("div",null,(o.dispute===1?"⚠️ Fitarainana: ":"✅ Voavaha: ")+o.note):null,
+        H("div",{style:"display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"},...b));
+    };
+    const s=j.sum;
+    inn.replaceChildren(msHead(all?"Baiko rehetra":"Baiko",()=>shList(false)),
+      ...(ME.founder?[H("button",{cls:"shx",style:BS,on:{click:()=>shOrders(!all)}},all?"Ny baiko-ko":"👁 Baiko rehetra (Fondateur)")]:[]),
+      H("div",{cls:"mu",style:"margin-top:8px"},"Vita: "+s.n+" · Varotra: "+shAr(s.sales)+" · 1% tsy voaloa: "+shAr(s.due)+" · voaloa: "+shAr(s.paid)),
+      ...(j.orders.length?j.orders.map(card):[H("p",{cls:"mu"},"Mbola tsy misy baiko.")]));
   }catch(e){alert(msErr(e))}
 }
 const msPics={};
