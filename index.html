@@ -2697,13 +2697,16 @@ let msList=[],msCur=null,msView="list",msTimer=null,msListErr="",msCount=0;
 
 const CATS2=[["","Sokajy rehetra","Toutes les catégories","All categories"],["phone","Finday","Téléphones","Phones"],["clothes","Akanjo","Vêtements","Clothes"],["food","Sakafo","Alimentation","Food"],["home","Trano","Maison","Home"],["vehicle","Fiara/moto","Auto/moto","Vehicles"],["other","Hafa","Autres","Other"]];
 let shF={cat:"",min:"",max:"",place:"",fav:""};
-const shQ=()=>Object.entries(shF).map(([k,v])=>v?"&"+k+"="+encodeURIComponent(v):"").join("");
+const shQ=()=>Object.entries(shF).filter(([k])=>k!=="open").map(([k,v])=>v?"&"+k+"="+encodeURIComponent(v):"").join("");
 const shSel=(v,fn)=>{const s=H("select",{style:IN,on:{change:e=>fn(e.target.value)}},...CATS2.map(([k,...l])=>H("option",{value:k},msL(...l))));s.value=v;return s};
 function shBar(){
   const f=(k,p,n)=>H("input",{style:IN,placeholder:p,value:shF[k],inputmode:n?"numeric":"text",on:{change:e=>{shF[k]=n?e.target.value.replace(/\D/g,""):e.target.value;shList(false)}}});
   const bt=(l,fn)=>H("button",{cls:"shx",style:BS,on:{click:fn}},l);
-  return H("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"},shSel(shF.cat,v=>{shF.cat=v;shList(false)}),f("place",msL("Toerana","Lieu","Place")),f("min",msL("Vidiny ambany","Prix minimum","Min price"),1),f("max",msL("Vidiny ambony","Prix maximum","Max price"),1),
-    bt((shF.fav?"★ ":"☆ ")+msL("Tiako","Favoris","Favorites")+(shF.fav?" ✓":""),()=>{shF.fav=shF.fav?"":"1";shList(false)}),bt("📦 "+msL("Nafariko","Mes commandes","My orders"),shOrders));
+  const more=H("div",{style:"display:"+(shF.open?"grid":"none")+";grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"},f("place",msL("Toerana","Lieu","Place")),f("min",msL("Vidiny ambany","Prix minimum","Min price"),1),f("max",msL("Vidiny ambony","Prix maximum","Max price"),1));
+  const ic={"": "🛍️", "phone": "📱", "clothes": "👕", "food": "🍲", "home": "🏠", "vehicle": "🚗", "other": "📦"};
+  const cats=H("div",{style:"display:flex;gap:8px;overflow-x:auto;padding:8px 0 4px"},...CATS2.map(([k,...l])=>H("button",{style:"flex:none;border:0;border-radius:14px;padding:10px 14px;font-weight:700;cursor:pointer;color:#fff;background:"+(shF.cat===k?"linear-gradient(135deg,#1d4ed8,#7c3aed)":"#3b6fe0"),on:{click:()=>{shF.cat=k;shList(false)}}},ic[k]+" "+msL(...l))));
+  const tog=H("button",{cls:"shx",style:BS+";width:100%;margin-top:6px",on:{click:()=>{shF.open=shF.open?"":"1";more.style.display=shF.open?"grid":"none"}}},"⚙️ "+msL("Sivana","Filtres","Filters"));
+  return H("div",null,cats,tog,more,H("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"},bt((shF.fav?"★ ":"☆ ")+msL("Tiako","Favoris","Favorites")+(shF.fav?" ✓":""),()=>{shF.fav=shF.fav?"":"1";shList(false)}),bt("📦 "+msL("Nafariko","Mes commandes","My orders"),shOrders)));
 }
 // Laharana Mobile Money an'ny ARO. Rehefa tonga ny puce Yas: soloy ao amin'ny const PAY ny laharana MVola
 const ARO_MVOLA=PAY.MVola.includes("00 000")?"":PAY.MVola;
@@ -3283,12 +3286,17 @@ async function shContact(g,order){
 const shImg=g=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(g.photo||"")?g.photo:"";
 const shSold=()=>msL("LAFO","VENDU","SOLD");
 function shCard(g,mine){
-  const src=shImg(g),box="width:100%;aspect-ratio:1/1;border-radius:10px;display:block";
-  return H("div",{role:"button",tabindex:"0",style:"cursor:pointer;min-width:0",on:{click:()=>shDetail(g,mine),keydown:e=>{if(e.key==="Enter")shDetail(g,mine)}}},
+  const src=shImg(g),box="width:100%;aspect-ratio:1/1;border-radius:14px;display:block";
+  const fresh=Date.now()-g.created<7*86400000,sold=g.status==="sold";
+  const heart=H("button",{"aria-label":msL("Tiako","Favoris","Favorites"),style:"position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:#fff;color:#e11d48;font-size:20px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)",on:{click:async e=>{e.stopPropagation();try{await msCall({shop:"fav",id:g.id});g.fav=!g.fav;heart.textContent=g.fav?"♥":"♡"}catch(x){alert(msErr(x))}}}},g.fav?"♥":"♡");
+  return H("div",{role:"button",tabindex:"0",style:"position:relative;cursor:pointer;min-width:0;padding:6px;border-radius:18px;background:var(--card,rgba(127,127,127,.06));box-shadow:0 3px 14px rgba(20,40,90,.14)",on:{click:()=>shDetail(g,mine),keydown:e=>{if(e.key==="Enter")shDetail(g,mine)}}},
     src?H("img",{src,alt:g.title,loading:"lazy",style:box+";object-fit:cover"}):H("div",{style:box+";background:rgba(127,127,127,.18);display:flex;align-items:center;justify-content:center;font-size:40px"},"🛍️"),
-    H("div",{style:"padding:8px 2px 0;font-size:16px;font-weight:800"},(g.status==="sold"?shSold()+" · ":"")+shAr(g.price)),
-    H("div",{style:"padding:1px 2px 3px;font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden"},g.title),
-    H("div",{cls:"mu",style:"font-size:12px;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"},"📍 "+g.place+(g.ver?" ✅":"")));
+    sold||fresh?H("span",{style:"position:absolute;top:12px;left:12px;padding:3px 9px;border-radius:8px;color:#fff;font-size:11px;font-weight:800;background:"+(sold?"#ea580c":"#0d9488")},sold?shSold():msL("Vaovao","Neuf","New")):null,
+    g.mine?null:heart,
+    H("div",{style:"padding:8px 4px 0;font-size:18px;font-weight:800;color:#1d4ed8"},shAr(g.price)),
+    H("div",{style:"padding:2px 4px;font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden"},g.title),
+    H("div",{cls:"mu",style:"font-size:12px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"},"📍 "+g.place),
+    g.name?H("div",{cls:"mu",style:"font-size:12px;padding:0 4px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"},g.name):null);
 }
 function shDetail(g,mine){
   const inn=document.getElementById("ms-in");if(!inn)return;shSeq++;
@@ -3306,7 +3314,7 @@ function shDetail(g,mine){
   inn.replaceChildren(msHead(msL("Tsena","Marché","Market"),()=>shList(mine),g.title),H("div",{style:"word-break:break-word"},
     src?H("img",{src,alt:g.title,style:"width:100%;max-height:60vh;object-fit:contain;border-radius:12px;background:rgba(127,127,127,.15)"}):null,
     H("div",{style:"font-size:21px;font-weight:800;margin-top:10px"},g.title),
-    H("div",{style:"font-size:18px;font-weight:700"},shAr(g.price)+(g.status==="sold"?" · "+shSold():"")),
+    H("div",{style:"font-size:24px;font-weight:800;color:#1d4ed8"},shAr(g.price)+(g.status==="sold"?" · "+shSold():"")),
     H("div",{cls:"mu",style:"margin-top:4px"},new Date(g.created).toLocaleDateString("fr-FR")+" · 📍 "+g.place+(g.name?" · "+g.name:"")),
     can&&g.status!=="sold"?H("div",{cls:"card",style:"padding:12px;margin-top:12px"},H("b",null,msL("Andefaso hafatra ny mpivarotra","Envoyer un message au vendeur","Message the seller")),msg,
       H("button",{style:BP+";width:100%;margin-top:6px",on:{click:()=>{if(msg.value.trim())shContact(g,msg.value.trim())}}},msL("Alefa","Envoyer","Send"))):null,
@@ -3318,7 +3326,7 @@ function shDetail(g,mine){
 async function shList(mine){
   msView="shop";msCur=null;const inn=document.getElementById("ms-in");if(!inn)return;inn.className="";
   const wide=el=>{el.style.gridColumn="1/-1";return el};
-  const list=H("div",{style:"display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 6px;margin-top:10px"},wide(H("p",{cls:"mu"},ms().loading)));
+  const list=H("div",{style:"display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;margin-top:10px;padding-bottom:12px"},wide(H("p",{cls:"mu"},ms().loading)));
   let term="",timer=null;
   const load=async before=>{const k=before?shSeq:++shSeq;
     try{const j=await api("/api/chat?shop="+(mine?"mine":"list")+"&q="+encodeURIComponent(term)+(before?"&before="+before:"")+(mine?"":shQ()));
@@ -3329,10 +3337,10 @@ async function shList(mine){
       if(before)list.append(...nodes);else list.replaceChildren(...(nodes.length?nodes:[wide(H("p",{cls:"mu"},msL("Mbola tsy misy vokatra.","Aucun article pour l’instant.","No items yet.")))]));
     }catch(e){list.replaceChildren(wide(H("p",{cls:"mu"},msErr(e))))}};
   const chip=(l,fn,on)=>H("button",{cls:"shx",style:"border:0;border-radius:999px;padding:9px 14px;font-weight:700;font-size:14px;white-space:nowrap;cursor:pointer;color:"+(on?"#fff":"inherit")+";background:"+(on?"#2563eb":"rgba(127,127,127,.18)"),on:{click:fn}},l);
-  inn.replaceChildren(msHead(mine?msL("Ny vokatro","Mes articles","My items"):msL("Tsena","Marché","Market"),mine?()=>shList(false):null),
+  inn.replaceChildren(msHead(mine?msL("Ny vokatro","Mes articles","My items"):"🛍️ "+msL("Tsena","Marché","Market"),mine?()=>shList(false):null),
     H("div",{style:"display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px"},
       chip("📷 "+msL("Hivarotra","Vendre","Sell"),shForm,true),chip("👤 "+msL("Ny vokatro","Mes articles","My items"),()=>shList(!mine),mine),chip("💬 "+msL("Hafatra","Messagerie","Messages"),()=>msOpen())),
-    H("input",{style:IN,type:"search",placeholder:"🔍 "+msL("Hitady vokatra na toerana","Chercher un article ou un lieu","Search item or place"),on:{input:e=>{term=e.target.value;clearTimeout(timer);timer=setTimeout(()=>load(),400)}}}),mine?null:shBar(),list);
+    H("input",{style:IN,type:"search",placeholder:"🔍 "+msL("Hitady vokatra na toerana","Chercher un article ou un lieu","Search item or place"),on:{input:e=>{term=e.target.value;clearTimeout(timer);timer=setTimeout(()=>load(),400)}}}),mine?null:shBar(),mine?null:H("div",{style:"font-size:19px;font-weight:800;margin-top:14px"},msL("Natolotra ho anao","Recommandé pour vous","Recommended for you")),list);
   load();
 }
 function shForm(){
