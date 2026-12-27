@@ -718,7 +718,7 @@ const DAY=86400000;
 const PLANS={1:5000,3:12000,12:40000};
 // Laharana fandoavana: soloy ireto amin'ny laharana marina
 const PAY_NAME="FANIRINTSOA FRANCIS";
-const PAY={"MVola":"034 00 000 00","Orange Money":"032 77 454 24","Airtel Money":"035 87 454 24"};
+const PAY={"MVola":"038 04 155 23","Orange Money":"032 77 454 24","Airtel Money":"035 87 454 24"};
 const MOMO=["MVola","Orange Money","Airtel Money"];
 const PERMS=["users","support","announce","requests","rename","phone","moderation"];
 const COUNTRIES=[["Madagascar","Ar"],["Comores","KMF"],["Maurice","MUR"],["Seychelles","SCR"],["France","EUR"],["Belgique","EUR"],["Suisse","CHF"],["Canada","CAD"],["Royaume-Uni","GBP"],["États-Unis","USD"],["Sénégal","XOF"],["Côte d'Ivoire","XOF"],["Bénin","XOF"],["Togo","XOF"],["Burkina Faso","XOF"],["Mali","XOF"],["Niger","XOF"],["Cameroun","XAF"],["Gabon","XAF"],["Tchad","XAF"],["Congo","XAF"],["Maroc","MAD"],["Afrique du Sud","ZAR"],["Kenya","KES"],["Nigeria","NGN"],["Ghana","GHS"],["Tanzanie","TZS"],["Chine","CNY"],["Inde","INR"],["Émirats arabes unis","AED"],["other","USD"]];
@@ -2743,10 +2743,15 @@ function shBill(b,done){
     H("div",{style:"margin:6px 0;user-select:text"},"Alefaso amin'ny: "+ARO_MM),
     H("button",{cls:"shx",style:BS,on:{click:async()=>{const text=(prompt("Alefaso amin'ny "+ARO_MM+" ny "+shAr(b.total)+", dia soraty ny référence:")||"").trim();if(!text)return;try{await msCall({shop:"orderset",status:"feeall",text})}catch(e){alert(msErr(e))}done()}}},msL("Nandefa ny 1%","J'ai envoyé le 1%","I sent the 1%")));
 }
-function shOrderView(o,stL,payL){
+const shNum=o=>o.num||"O"+(Number(o.id)||0).toString(36).toUpperCase().padStart(5,"0");
+function shOrderView(o,stL,payL,again){
   const who=(n,u)=>(n||"?")+(u?" @"+u:"");
   const row=(l,v)=>H("div",{style:"display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--ln)"},H("span",{cls:"mu"},l),H("b",{style:"text-align:right;word-break:break-word"},v===null||v===undefined||v===""?"—":String(v)));
-  msSheet(H("b",{style:"display:block;font-size:17px;margin-bottom:6px"},"#"+o.id+" · "+o.title),
+  const stars=o.bought&&o.status==="done"?(o.rated?H("div",{cls:"mu",style:"margin-top:12px"},msL("Efa nanome naoty ity varotra ity","Vous avez déjà noté cet achat","You already rated this purchase")):H("div",{style:"margin-top:14px"},
+    H("b",{style:"display:block;margin-bottom:6px"},msL("Omeo naoty ny mpivarotra","Noter le vendeur","Rate the seller")),
+    H("div",{style:"display:flex;gap:4px"},...[1,2,3,4,5].map(n=>H("button",{style:"background:none;border:0;font-size:32px;line-height:1;color:#f59e0b;cursor:pointer;padding:0 2px",on:{click:async()=>{try{await msCall({shop:"rate",id:o.id,stars:n});msShut();if(again)again()}catch(e){alert(msErr(e))}}}},"★"))))):null;
+  msSheet(H("b",{style:"display:block;font-size:17px;margin-bottom:6px"},shNum(o)+" · "+o.title),
+    row(msL("Laharana","N° de vente","Sale no."),shNum(o)),
     row(msL("Isa","Quantité","Qty"),o.qty),
     row(msL("Vidiny","Total","Total"),shAr(o.total)),
     row(msL("Toerana","Lieu","Place"),o.place),
@@ -2757,16 +2762,19 @@ function shOrderView(o,stL,payL){
     row(msL("Mpividy","Acheteur","Buyer"),who(o.bname,o.buser)),
     row(msL("Referansa","Référence","Reference"),o.ref),
     o.dispute?H("div",{style:"margin-top:10px"},(o.dispute===1?"⚠️ ":"✅ ")+(o.note||"")):null,
+    stars,
     H("button",{style:BS+";width:100%;margin-top:14px",on:{click:msShut}},msL("Hidio","Fermer","Close")));
 }
-async function shOrders(all){
+async function shOrders(all,box){
   all=all===true;
-  msView="shop";const inn=document.getElementById("ms-in");if(!inn)return;shSeq++;
+  const inn=box||document.getElementById("ms-in");if(!inn)return;
+  if(!box){msView="shop";shSeq++}
+  const again=()=>box?msMod("baiko"):shOrders(all);
+  const who=(n,u)=>(n||"?")+(u?" @"+u:"");
   try{const j=await api("/api/chat?shop=orders"+(all?"&all=1":""));if(j.error)throw j;
     const ST={new:msL("Miandry valiny","En attente","Pending"),ok:msL("Nekena","Acceptée","Accepted"),no:msL("Nolavina","Refusée","Refused"),done:msL("Vita","Terminée","Completed"),cancel:msL("Nofoanana","Annulée","Cancelled")};
     const PAY={none:msL("Tsy voaloa","Non payée","Unpaid"),sent:msL("Miandry fanamarinana","À vérifier","To verify"),paid:msL("Voaloa","Payée","Paid")};
-    const act=(o,s,l,ask)=>H("button",{cls:"shx",style:BS,on:{click:async()=>{let text="";if(ask){text=(prompt(ask)||"").trim();if(!text)return}else if(!confirm(l+" ?"))return;try{await msCall({shop:"orderset",id:o.id,status:s,text})}catch(e){const k=e&&(e.error||e.code);if(k==="mode_needed"){shModeAsk(()=>shOrders(all));return}alert(k==="fee_due"?"Aloavy aloha ny 1% amin'ny varotra vita.":k==="no_stock"?"Tsy ampy ny tahiry.":msErr(e))}shOrders(all)}}},l);
-    const who=(n,u)=>(n||"?")+(u?" @"+u:"");
+    const act=(o,s,l,ask)=>H("button",{cls:"shx",style:BS,on:{click:async()=>{let text="";if(ask){text=(prompt(ask)||"").trim();if(!text)return}else if(!confirm(l+" ?"))return;try{await msCall({shop:"orderset",id:o.id,status:s,text})}catch(e){const k=e&&(e.error||e.code);if(k==="mode_needed"){shModeAsk(again);return}alert(k==="fee_due"?"Aloavy aloha ny 1% amin'ny varotra vita.":k==="no_stock"?"Tsy ampy ny tahiry.":msErr(e))}again()}}},l);
     const card=o=>{
       const live=o.status==="ok"||o.status==="done",b=[];
       if(o.sale&&o.status==="new")b.push(act(o,"ok",msL("Ekena","Accepter","Accept")),act(o,"no",msL("Lavina","Refuser","Refuse")));
@@ -2779,10 +2787,10 @@ async function shOrders(all){
       if(all&&o.fee>0&&!o.feepaid){b.push(act(o,"feepaid",msL("Voaray ny 1%","1% reçu","1% received")));if(o.feeref)b.push(act(o,"feeno",msL("Tsy voaray ny 1%","1% non reçu","1% not received")))}
       const stL=ST[o.status]||"",payL=live?PAY[o.pay||"none"]:"";
       const pill=!live?"#e2e8f0;color:#334155":(o.pay==="paid"?"#bbf7d0;color:#166534":o.pay==="sent"?"#dbeafe;color:#1e40af":"#fed7aa;color:#9a3412");
-      b.push(H("button",{cls:"shx",style:BP+";padding:9px 14px;font-size:15px",on:{click:()=>shOrderView(o,stL,payL)}},msL("Jereo","Voir","View")));
+      b.push(H("button",{cls:"shx",style:BP+";padding:9px 14px;font-size:15px",on:{click:()=>shOrderView(o,stL,payL,again)}},msL("Jereo","Voir","View")));
       return H("div",{style:"border:1px solid var(--ln);border-left:4px solid "+(live?"var(--bl)":"var(--ln)")+";border-radius:12px;padding:10px;margin-top:8px"},
         H("div",{style:"display:flex;justify-content:space-between;align-items:center;gap:8px"},
-          H("span",{style:"background:#0f172a;color:#fff;border-radius:8px;padding:2px 8px;font-weight:800;font-size:13px"},"#"+o.id),
+          H("span",{style:"background:#0f172a;color:#fff;border-radius:8px;padding:3px 9px;font-weight:800;font-size:13px;letter-spacing:.06em;font-family:ui-monospace,Menlo,Consolas,monospace"},shNum(o)),
           H("span",{style:"font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:"+pill},payL||stL)),
         H("b",{style:"display:block;margin-top:8px;font-size:16px"},o.title+" × "+o.qty+" — "+shAr(o.total)),
         H("div",{cls:"mu"},all?msL("Mpivarotra: ","Vendeur : ","Seller: ")+who(o.sname,o.suser)+" · "+msL("Mpividy: ","Acheteur : ","Buyer: ")+who(o.bname,o.buser):o.sale?msL("Mpividy: ","Acheteur : ","Buyer: ")+who(o.bname,o.buser):msL("Mpivarotra: ","Vendeur : ","Seller: ")+who(o.sname,o.suser)),
@@ -2793,12 +2801,13 @@ async function shOrders(all){
         H("div",{style:"display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"},...b));
     };
     const s=j.sum;
-    inn.replaceChildren(msHead(all?msL("Baiko rehetra (Fondateur)","Tous les Baiko (Fondateur)","All Baiko (Founder)"):msL("Nafariko","Mes commandes","My orders"),()=>shList(false)),
-      ...(ME.founder?[H("button",{cls:"shx",style:BS,on:{click:()=>shOrders(!all)}},all?msL("Nafariko","Mes commandes","My orders"):"👁 "+msL("Baiko rehetra","Tous les Baiko","All Baiko"))]:[]),
+    const body=[
       H("div",{style:"display:flex;flex-wrap:wrap;gap:6px;margin-top:10px"},...[msL("Vita: ","Terminées : ","Completed: ")+s.n,msL("Varotra: ","Ventes : ","Sales: ")+shAr(s.sales),msL("1% tsy voaloa: ","1% à payer : ","1% due: ")+shAr(s.due),msL("voaloa: ","payé : ","paid: ")+shAr(s.paid)].map(t=>H("span",{style:"background:rgba(37,99,235,.12);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:700"},t))),
-      ...[all?null:shBill(j.bill,()=>shOrders())].filter(Boolean),
-      ...(!all&&j.bill.mode&&!j.bill.total?[H("button",{cls:"shx",style:BS+";margin-top:8px",on:{click:()=>shModeAsk(()=>shOrders())}},msL("Ovaina ny fomba 1%","Changer le mode du 1 %","Change 1% mode"))]:[]),
-      ...(j.orders.length?j.orders.map(card):[H("p",{cls:"mu"},msL("Mbola tsy misy fanafarana.","Aucune commande.","No orders yet."))]));
+      ...[all?null:shBill(j.bill,()=>again())].filter(Boolean),
+      ...(!all&&j.bill.mode&&!j.bill.total?[H("button",{cls:"shx",style:BS+";margin-top:8px",on:{click:()=>shModeAsk(()=>again())}},msL("Ovaina ny fomba 1%","Changer le mode du 1 %","Change 1% mode"))]:[]),
+      ...(j.orders.length?j.orders.map(card):[H("p",{cls:"mu"},msL("Mbola tsy misy fanafarana.","Aucune commande.","No orders yet."))])];
+    if(box)inn.replaceChildren(...body);
+    else inn.replaceChildren(msHead(msL("Nafariko","Mes commandes","My orders"),()=>shList(false)),...body);
   }catch(e){alert(msErr(e))}
 }
 const msPics={};
@@ -3018,23 +3027,30 @@ function msRenderList(){
   const inn=document.getElementById("ms-in");if(!inn)return;inn.className="";const s=ms();
   const friends=msList.filter(x=>x.status==="ok");
   const reqs=msList.filter(x=>x.status==="pending");
-  const sec=(t,more)=>H("div",{style:"display:flex;justify-content:space-between;align-items:center;gap:8px;margin:18px 0 8px"},H("b",{style:"font-size:17px"},t),more||null);
+  const sec=(t,more)=>H("div",{style:"display:flex;justify-content:space-between;align-items:center;gap:8px;margin:20px 0 10px"},H("b",{style:"font-size:20px"},t),more||null);
+  const icon=(d,c)=>{const e=H("span",{style:"display:inline-flex;flex:none"});e.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';return e};
   const row=x=>{
     const incoming=x.status==="pending"&&!x.sent;
     const sub=x.blocked?s.blocked:(x.status==="pending"&&x.sent?s.reqOut:"");
-    return H("div",{cls:"card",style:"cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 8px",on:{click:()=>msOpenConv(x)}},
-      H("span",{cls:"ms-face","data-u":x.user||""},msName(x).replace("@","").charAt(0).toUpperCase()),
+    return H("div",{cls:"card",style:"cursor:pointer;display:flex;align-items:center;gap:14px;padding:14px 16px;margin:0 0 10px;border-radius:20px",on:{click:()=>msOpenConv(x)}},
+      H("span",{cls:"ms-face","data-u":x.user||"",style:"width:60px;height:60px;font-size:22px"},msName(x).replace("@","").charAt(0).toUpperCase()),
       H("div",{style:"min-width:0;flex:1"},
-        H("b",{style:"font-size:16px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"},msName(x)),
+        H("b",{style:"font-size:17px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"},msName(x)),
         incoming?H("span",{style:"font-size:12px;color:var(--warn)"},s.pendingTag):null,
-        sub?H("div",{cls:"mu",style:"font-size:13px"},sub):null),
+        sub?H("div",{cls:"mu",style:"font-size:14px"},sub):null),
       x.unread?H("span",{style:"background:var(--bl);color:#fff;border-radius:999px;min-width:24px;text-align:center;padding:2px 8px;font-size:13px;font-weight:700"},String(x.unread)):null);
   };
-  const search=H("button",{style:"display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;border:0;border-radius:999px;padding:13px 16px;background:rgba(100,116,139,.15);color:var(--mu);font-size:15px;cursor:pointer;margin-top:10px;text-align:left",on:{click:msNewForm}},"🔎 "+s.newc);
-  const mod=msStaff()?H("button",{style:"width:100%;box-sizing:border-box;border:2px solid var(--bl);background:none;color:var(--bl);border-radius:999px;padding:12px;font-weight:800;font-size:15px;cursor:pointer;margin-top:10px",on:{click:()=>msMod("reports")}},"🛡️ "+msL("Fanaraha-maso","Modération","Moderation")+" ›"):null;
+  const search=H("button",{style:"display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;border:0;border-radius:999px;padding:14px 18px;background:rgba(100,116,139,.15);color:var(--mu);font-size:16px;cursor:pointer;margin-top:12px;text-align:left",on:{click:msNewForm}},icon('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',"#2563eb"),s.newc);
+  const mod=msStaff()?H("button",{style:"width:100%;box-sizing:border-box;border:2px solid #93b4f5;background:#f1f6ff;color:#1d4ed8;border-radius:999px;padding:14px;font-weight:800;font-size:17px;cursor:pointer;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:10px",on:{click:()=>msMod("reports")}},icon('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',"#2563eb"),msL("Fanaraha-maso","Modération","Moderation"),H("span",{style:"color:#2563eb"},"›")):null;
+  const link=()=>"https://aro-mada.github.io/?add="+encodeURIComponent(ME.username);
+  const inv=ME&&ME.username?H("div",{style:"display:flex;align-items:center;gap:14px;background:#fff;color:#0f172a;border-radius:20px;padding:14px;margin-top:12px;box-shadow:0 2px 10px rgba(20,40,90,.08)"},
+    H("div",{style:"min-width:0;flex:1"},
+      H("b",{style:"display:block;font-size:16px"},msL("Hiantso namana","Inviter un ami","Invite a friend")),
+      H("div",{cls:"mu",style:"font-size:12px;word-break:break-all;margin-top:4px"},link()),
+      H("button",{style:BS+";margin-top:8px;padding:8px 12px;font-size:14px",on:{click:async()=>{try{await navigator.clipboard.writeText(link());alert(msL("Voadika.","Copié.","Copied."))}catch(e){alert(link())}}}},msL("Adikao ny rohy","Copier le lien","Copy link")))):null;
   const shown=msShowAll?friends.length:Math.min(5,friends.length);
   const more=friends.length>5?H("button",{style:"background:none;border:0;color:var(--bl);font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap",on:{click:()=>{msShowAll=!msShowAll;msRenderList()}}},(msShowAll?msL("Asehoy kely","Voir moins","See less"):msL("Hijery rehetra","Voir tout","See all"))+" ("+friends.length+")"):null;
-  msFill(inn,msHead(s.title,null),search,mod,
+  msFill(inn,msHead(s.title,null),search,mod,inv,
     msListErr?H("p",{style:"color:#f87171;font-size:14px"},msListErr):null,
     reqs.length?sec(s.reqs+" ("+reqs.length+")"):null,
     ...reqs.map(row),
@@ -3248,25 +3264,46 @@ async function msMod(tab,arg){
   msView="mod";msCur=null;const seq=++msModSeq;
   const inn=document.getElementById("ms-in");if(!inn)return;inn.className="";
   const out=H("div",null,H("p",{cls:"mu"},ms().loading));
-  const tb=(k,l)=>H("button",{style:(tab===k?BP:BS)+";padding:8px 12px;font-size:14px",on:{click:()=>msMod(k)}},l);
-  inn.replaceChildren(msHead(msL("Fanaraha-maso","Modération","Moderation"),tab==="conv"?()=>msMod("convs"):msBack),
-    H("div",{style:"display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"},tb("reports",msL("Tatitra","Signalements","Reports")),tb("convs",msL("Resaka","Discussions","Chats")),ME.founder?tb("log","Log"):null),out);
+  const tb=(k,l)=>H("button",{style:"flex:1;border:0;cursor:pointer;border-radius:999px;padding:10px 4px;font-size:15px;font-weight:"+(tab===k?800:600)+";color:"+(tab===k?"#0f172a":"#475569")+";background:"+(tab===k?"#fff":"transparent")+";box-shadow:"+(tab===k?"0 2px 6px rgba(15,23,42,.12)":"none"),on:{click:()=>msMod(k)}},l);
+  inn.replaceChildren(
+    H("div",{style:"display:flex;align-items:center;justify-content:space-between;gap:8px"},
+      msHead(msL("Fanaraha-maso","Modération","Moderation"),tab==="conv"?()=>msMod("convs"):msBack),
+      H("span",{style:"flex:none;border-radius:999px;padding:9px 14px;background:#e0e9ff;color:#0f172a;font-weight:700;font-size:14px"},"🛡️ "+msL("Fanaraha-maso","Modération","Moderation"))),
+    H("div",{style:"display:flex;gap:4px;background:rgba(100,116,139,.15);border-radius:999px;padding:4px;margin-top:12px"},
+      tb("reports",msL("Tatitra","Signalements","Reports")),tb("convs",msL("Resaka","Discussions","Chats")),
+      ME.founder?tb("baiko","Baiko"):null,ME.founder?tb("log","Log"):null),out);
   const when=t=>new Date(t).toLocaleString(LANG==="en"?"en-GB":"fr-FR");
-  const card=(fn,...k)=>H("div",{cls:"card",style:"padding:12px 14px;word-break:break-word"+(fn?";cursor:pointer":""),on:fn?{click:fn}:{}},...k);
+  const card=(fn,...k)=>H("div",{cls:"card",style:"padding:14px 16px;word-break:break-word;border-radius:20px;margin-top:10px"+(fn?";cursor:pointer":""),on:fn?{click:fn}:{}},...k);
   const load=async q=>{const j=await api("/api/chat?"+q);if(j.error)throw j;return j};
   const none=H("p",{cls:"mu"},msL("Tsy misy","Aucun élément","Nothing"));
   const put=(...k)=>{if(seq===msModSeq)out.replaceChildren(...(k.length?k:[none]))};
+  const pill=(bg,fg,t)=>H("span",{style:"font-size:13px;font-weight:700;padding:4px 11px;border-radius:999px;background:"+bg+";color:"+fg},t);
+  const face=(n,g)=>H("span",{style:"width:52px;height:52px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px;background:"+g},(String(n||"?").replace(/[^A-Za-z0-9]/g,"").charAt(0)||"?").toUpperCase());
+  const names=(a,b,fa,fb)=>H("div",{style:"display:flex;align-items:center;gap:10px"},fa,H("span",{style:"color:#64748b;font-size:18px"},"⇄"),fb,H("div",{style:"min-width:0;flex:1;margin-left:4px"},H("b",{style:"display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"},a),H("span",{cls:"mu",style:"display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"},b)));
   try{
     if(tab==="reports"){
       const j=await load("mod=reports");
-      put(...j.reports.map(r=>card(null,H("span",{style:"font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;align-self:flex-start;background:"+(r.status==="done"?"#dcfce7;color:#166534":"#ffedd5;color:#9a3412")},r.status==="done"?msL("Vita","Traité","Done"):msL("Miandry","En attente","Pending")),H("b",null,r.sender+" → "+r.target),H("div",null,r.reason),H("div",{cls:"mu"},when(r.created)+(r.status==="done"?" · ✓":"")),
-        H("div",{style:"display:flex;gap:8px;margin-top:8px"},
-          r.conv?H("button",{style:BS,on:{click:()=>msMod("conv",r.conv)}},msL("Jereo ny resaka","Voir la discussion","Open chat")):null,
-          r.status==="new"?H("button",{style:BS,on:{click:async()=>{try{await msCall({mod:"done",id:r.id});msMod("reports")}catch(e){alert(msErr(e))}}}},msL("Vita","Traité","Done")):null))));
+      const items=j.reports.map(r=>{const tm=(r.reason||"").match(/Tsena #\d+/),done=r.status==="done";
+        return card(null,
+          names(r.sender,"↪ "+r.target,face(r.sender,"linear-gradient(135deg,#7c3aed,#4f46e5)"),face(r.target,"linear-gradient(135deg,#14b8a6,#06b6d4)")),
+          H("div",{style:"display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"},
+            done?pill("#dcfce7","#166534","✓ "+msL("Vita","Traité","Done")):pill("#ffedd5","#9a3412","⚠ "+msL("Miandry","En attente","Pending")),
+            tm?pill("#e2e8f0","#334155","# "+tm[0]):(r.conv?pill("#e2e8f0","#334155","# "+msL("Resaka #","Discussion #","Chat #")+r.conv):null)),
+          H("div",{style:"font-size:17px;font-weight:800;margin-top:12px;word-break:break-word"},r.reason),
+          H("div",{cls:"mu",style:"margin-top:6px"},"🕒 "+when(r.created)),
+          H("div",{style:"border-top:1px solid var(--ln);margin-top:12px;padding-top:12px;display:flex;gap:8px;flex-wrap:wrap"},
+            r.conv?H("button",{style:BS,on:{click:()=>msMod("conv",r.conv)}},msL("Jereo ny resaka","Voir la discussion","Open chat")):null,
+            !done?H("button",{style:BP,on:{click:async()=>{try{await msCall({mod:"done",id:r.id});msMod("reports")}catch(e){alert(msErr(e))}}}},"✓ "+msL("Marina ho vita","Marquer comme traité","Mark as done")):null));
+      });
+      if(items.length)items.push(H("p",{cls:"mu",style:"text-align:center;margin-top:14px"},items.length+" "+msL("tatitra","signalement(s)","report(s)")));
+      put(...items);
     }else if(tab==="convs"){
       const list=H("div",null);let t=null,n=0;
       const fill=async q=>{const k=++n;const j=await load("mod=convs&q="+encodeURIComponent(q));if(k!==n)return;
-        list.replaceChildren(...j.convs.map(v=>card(()=>msMod("conv",v.id),H("b",null,v.a+" ↔ "+v.b),H("div",{cls:"mu"},v.n+" · "+v.status))))};
+        list.replaceChildren(...j.convs.map(v=>card(()=>msMod("conv",v.id),
+          names(v.a,"⇄ "+v.b,face(v.a,"linear-gradient(135deg,#6d28d9,#4338ca)"),face(v.b,"linear-gradient(135deg,#f43f5e,#fb7185)")),
+          H("div",{style:"border-top:1px solid var(--ln);margin-top:12px;padding-top:10px;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#64748b"},
+            H("span",null,msL("Resaka","Conversation","Conversation")),pill("#dcfce7","#166534",v.n+" ok ✓")))))};
       put(H("input",{style:IN,placeholder:msL("Anaran'olona","Nom d’un membre","Member name"),on:{input:e=>{clearTimeout(t);t=setTimeout(()=>fill(e.target.value).catch(()=>{}),400)}}}),list);
       await fill("");
     }else if(tab==="conv"){
@@ -3279,6 +3316,8 @@ async function msMod(tab,arg){
         const more=j.msgs.length===100?H("button",{style:BS+";width:100%",on:{click:async()=>{more.remove();try{await page(j.msgs[0].id)}catch(e){msSetErr(msErr(e))}}}},msL("Ireo taloha","Plus anciens","Older")):null;
         box.prepend(...[more,...j.msgs.map(row)].filter(Boolean))};
       await page();put(box);
+    }else if(tab==="baiko"){
+      await shOrders(true,out);
     }else{
       const j=await load("mod=log");
       put(...j.log.map(l=>card(null,H("b",null,l.name),H("div",{cls:"mu"},l.action+(l.conv?" #"+l.conv:"")+" · "+when(l.at)))));
@@ -3340,6 +3379,18 @@ async function shContact(g,order){
 }
 const shImg=g=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(g.photo||"")?g.photo:"";
 const shSold=()=>msL("LAFO","VENDU","SOLD");
+function shPrice(g,size){
+  const off=g.oldp>g.price;
+  return H("div",{style:"display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:"+size+"px;font-weight:800;color:#1d4ed8"},shAr(g.price),
+    off?H("span",{style:"font-size:13px;color:#64748b;text-decoration:line-through;font-weight:600"},shAr(g.oldp)):null,
+    off?H("span",{style:"background:#dc2626;color:#fff;border-radius:6px;padding:2px 7px;font-size:12px;font-weight:800"},"-"+Math.round((1-g.price/g.oldp)*100)+"%"):null);
+}
+function shRate(g,compact){
+  const rv=g.nr>0?H("span",{style:"font-weight:800;color:#b45309"},Number(g.rv).toFixed(1)+"★ · "+g.nr+" "+msL("naoty","avis","reviews")):(compact?null:H("span",{cls:"mu"},"☆ "+msL("Naoty: tsy mbola misy","Pas encore d'avis","No rating yet")));
+  const pop=g.fc>0?H("span",{style:"font-weight:700;color:#e11d48"},"♥ "+g.fc+" "+msL("tiako","favoris","favorites")):null;
+  const kids=[rv,pop].filter(Boolean);
+  return kids.length?H("div",{style:"display:flex;flex-wrap:wrap;gap:10px;font-size:13px;align-items:center;padding:"+(compact?"4px 10px 2px":"10px 0 0")},...kids):null;
+}
 function shCard(g,mine){
   const src=shImg(g),box="width:100%;aspect-ratio:1/1;border-radius:14px 14px 0 0;display:block";
   const fresh=Date.now()-g.created<7*86400000,sold=g.status==="sold";
@@ -3348,8 +3399,9 @@ function shCard(g,mine){
     src?H("img",{src,alt:g.title,loading:"lazy",style:box+";object-fit:cover"}):H("div",{style:box+";background:rgba(127,127,127,.18);display:flex;align-items:center;justify-content:center;font-size:40px"},"🛍️"),
     sold||fresh?H("span",{style:"position:absolute;top:10px;"+(g.mine?"right":"left")+":10px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:800;color:"+(sold?"#fff;background:#dc2626":"#b45309;background:#ffedd5")},sold?shSold():msL("VAOVAO","NEUF","NEW")):null,
     g.mine?null:heart,
-    H("div",{style:"padding:10px 10px 0;font-size:21px;font-weight:800;color:#1d4ed8"},shAr(g.price)),
+    H("div",{style:"padding:10px 10px 0"},shPrice(g,21)),
     H("div",{style:"padding:2px 10px;font-size:15px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"},g.title),
+    shRate(g,true),
     H("div",{style:"display:flex;gap:4px;align-items:center;padding:4px 8px 10px;font-size:11px"},H("span",{style:"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"},"📍 "+g.place+(g.name?" • "+g.name.replace(" ✅",""):"")),g.ver?H("span",{style:"background:#ccfbf1;color:#0f766e;border-radius:6px;padding:1px 5px"},msL("Voamarina","Vérifié","Verified")):null));
 }
 function shDetail(g,mine){
@@ -3368,7 +3420,9 @@ function shDetail(g,mine){
   inn.replaceChildren(msHead(msL("Tsena","Marché","Market"),()=>shList(mine),g.title),H("div",{style:"word-break:break-word"},
     src?H("img",{src,alt:g.title,style:"width:100%;max-height:60vh;object-fit:contain;border-radius:12px;background:rgba(127,127,127,.15)"}):null,
     H("div",{style:"font-size:21px;font-weight:800;margin-top:10px"},g.title),
-    H("div",{style:"font-size:24px;font-weight:800;color:#1d4ed8"},shAr(g.price)+(g.status==="sold"?" · "+shSold():"")),
+    shPrice(g,24),
+    g.status==="sold"?H("div",{style:"font-weight:700;margin-top:4px"},shSold()):null,
+    shRate(g,false),
     H("div",{cls:"mu",style:"margin-top:4px"},new Date(g.created).toLocaleDateString("fr-FR")+" · 📍 "+g.place+(g.name?" · "+g.name:"")),
     can&&g.status!=="sold"?H("div",{cls:"card",style:"padding:12px;margin-top:12px"},H("b",null,msL("Andefaso hafatra ny mpivarotra","Envoyer un message au vendeur","Message the seller")),msg,
       H("button",{style:BP+";width:100%;margin-top:6px",on:{click:()=>{if(msg.value.trim())shContact(g,msg.value.trim())}}},msL("Alefa","Envoyer","Send"))):null,
