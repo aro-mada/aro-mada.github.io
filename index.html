@@ -717,7 +717,8 @@ const FREE=3;
 const DAY=86400000;
 const PLANS={1:5000,3:12000,12:40000};
 // Laharana fandoavana: soloy ireto amin'ny laharana marina
-const PAY={"MVola":"034 00 000 00","Orange Money":"032 00 000 00","Airtel Money":"033 00 000 00"};
+const PAY_NAME="FANIRINTSOA FRANCIS";
+const PAY={"MVola":"034 00 000 00","Orange Money":"032 77 454 24","Airtel Money":"035 87 454 24"};
 const MOMO=["MVola","Orange Money","Airtel Money"];
 const PERMS=["users","support","announce","requests","rename","phone","moderation"];
 const COUNTRIES=[["Madagascar","Ar"],["Comores","KMF"],["Maurice","MUR"],["Seychelles","SCR"],["France","EUR"],["Belgique","EUR"],["Suisse","CHF"],["Canada","CAD"],["Royaume-Uni","GBP"],["États-Unis","USD"],["Sénégal","XOF"],["Côte d'Ivoire","XOF"],["Bénin","XOF"],["Togo","XOF"],["Burkina Faso","XOF"],["Mali","XOF"],["Niger","XOF"],["Cameroun","XAF"],["Gabon","XAF"],["Tchad","XAF"],["Congo","XAF"],["Maroc","MAD"],["Afrique du Sud","ZAR"],["Kenya","KES"],["Nigeria","NGN"],["Ghana","GHS"],["Tanzanie","TZS"],["Chine","CNY"],["Inde","INR"],["Émirats arabes unis","AED"],["other","USD"]];
@@ -1482,12 +1483,16 @@ function spinCard(){
   return `<div class="card"><h3>${t("spinTitle")}</h3>
     <div class="mu">${t("pointsNow")}: <b>${ME.points||0}</b> · ${t("lottery")}: <b>${Math.floor((ME.points||0)/20)}</b></div>
     <div class="mu">${t("pointsTxt")}</div>
-    <button ${spinReady()?"":"disabled"} onclick="spin()">${spinReady()?t("spinBtn"):t("spinWait")(fmtWait((ME.last_spin||0)+DAY-Date.now()))}</button></div>`;
+    <div style="text-align:center;margin:8px 0"><div style="font-size:22px">▼</div><div id="wheel" style="width:180px;height:180px;margin:auto;border-radius:50%;border:6px solid #1d4ed8;background:conic-gradient(#2563eb 0 45deg,#f59e0b 0 90deg,#16a34a 0 135deg,#dc2626 0 180deg,#7c3aed 0 225deg,#0d9488 0 270deg,#ea580c 0 315deg,#db2777 0);transition:transform 4s cubic-bezier(.15,.7,.1,1)"></div></div>
+    <button id="spinb" ${spinReady()?"":"disabled"} onclick="spin()">${spinReady()?t("spinBtn"):t("spinWait")(fmtWait((ME.last_spin||0)+DAY-Date.now()))}</button></div>`;
 }
 async function spin(){
+  const sb=document.getElementById("spinb");if(sb)sb.disabled=true;
   try{
     const j=await api("/api/spin",{method:"POST"});
     ME.points=j.points;ME.last_spin=Date.now();
+    const w=document.getElementById("wheel");
+    if(w){w.style.transform="rotate("+(1800+Math.floor(Math.random()*360))+"deg)";await new Promise(r=>setTimeout(r,4200))}
     alert("🎉 "+t("spinGot")(j.gain));
     render();
   }catch(e){
@@ -2041,7 +2046,7 @@ function premiumCard(){
   const pl=ME.premium?t("premiumUntil")(fmtDate(ME.premium_until)):t("planFree");
   const months=Object.keys(ME.prices).map(m=>`<option value="${m}">${t("months")(m)} — ${fmtAmt(ME.prices[m],ME.pay_cur)}</option>`).join("");
   const methods=ME.pay_methods.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join("");
-  const payLines=ME.pay_cur==="Ar"?Object.keys(PAY).map(m=>`<div class="mu">${esc(m)} : <b>${esc(PAY[m])}</b></div>`).join(""):`<div class="mu">${t("payInfoForeign")}</div>`;
+  const payLines=ME.pay_cur==="Ar"?`<div class="mu">Amin'ny anarana: <b>${PAY_NAME}</b></div>`+Object.keys(PAY).map(m=>`<div class="mu">${esc(m)} : <b>${esc(PAY[m])}</b></div>`).join(""):`<div class="mu">${t("payInfoForeign")}</div>`;
   const myReqs=MYREQ.length?MYREQ.map(r=>`<div class="r"><span>${t("months")(r.months)} · ${fmtAmt(r.amount,r.currency)} · ${esc(r.method)}</span><span class="mu">${t("status_"+r.status)}</span></div>`).join(""):`<div class="mu">${t("noMyReq")}</div>`;
   return `<div class="card"><div class="pl-t">${ICO("crown","#f97316",26)} <b>${t("premium")}</b> <span class="pill gold">${esc(pl)}</span></div>
     <div class="mu">${t("premiumDesc")}</div><div class="mu">${t("premiumCountry")}</div><div class="mu">${t("choosePlan")}</div>
@@ -2185,7 +2190,7 @@ function addPay(k,i){
 }
 function payMethod(k,i,m){
   const x=DT[k][i];
-  if(!confirm(`${m}: ${PAY[m]||""}\n\n${t("payConfirm")}`))return;
+  if(!confirm(`Anarana: ${PAY_NAME}\n${m}: ${PAY[m]||""}\n\n${t("payConfirm")}`))return;
   recPay(x,remOf(x));
   x.ok=1;x.pay=x.v;x.method=m;
   CAT=k;tab="dettes";
@@ -2698,7 +2703,19 @@ function shBar(){
   const f=(k,p,n)=>H("input",{style:IN,placeholder:p,value:shF[k],inputmode:n?"numeric":"text",on:{change:e=>{shF[k]=n?e.target.value.replace(/\D/g,""):e.target.value;shList(false)}}});
   const bt=(l,fn)=>H("button",{cls:"shx",style:BS,on:{click:fn}},l);
   return H("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"},shSel(shF.cat,v=>{shF.cat=v;shList(false)}),f("place","Toerana"),f("min","Vidiny ambany",1),f("max","Vidiny ambony",1),
-    bt(shF.fav?"★ Favoris ✓":"☆ Favoris",()=>{shF.fav=shF.fav?"":"1";shList(false)}),bt("📦 Baiko",shOrders));
+    bt(shF.fav?"★ Tiako ✓":"☆ Tiako",()=>{shF.fav=shF.fav?"":"1";shList(false)}),bt("📦 Ny fanafarako",shOrders));
+}
+// Laharana Mobile Money an'ny ARO. Rehefa tonga ny puce Yas: soloy ao amin'ny const PAY ny laharana MVola
+const ARO_MVOLA=PAY.MVola.includes("00 000")?"":PAY.MVola;
+const ARO_MM="anarana "+PAY_NAME+": "+["032 77 454 24 (Orange Money)","035 87 454 24 (Airtel Money)",ARO_MVOLA&&ARO_MVOLA+" (MVola)"].filter(Boolean).join(" na ");
+function shBill(b,done){
+  if(!b||!b.total)return null;
+  const d=t=>new Date(t).toLocaleDateString("fr-FR"),late=Date.now()>b.due,stop=Date.now()>b.block;
+  return H("div",{style:"border:2px solid "+(late?"#dc2626":"var(--ln)")+";border-radius:12px;padding:10px;margin-top:8px"},
+    H("b",null,"Anjaran'ny ARO 1%: "+shAr(b.total)),
+    H("div",null,stop?"⛔ Tsy afaka mamoaka na manaiky fanafarana ianao mandra-pandoa.":late?"⚠️ Tara ny fandoavana. Aloavy alohan'ny "+d(b.block)+".":"Aloa alohan'ny "+d(b.due)+(b.total>=10000?" (efa mihoatra ny 10 000 Ar)":"")),
+    H("div",{style:"margin:6px 0;user-select:text"},"Alefaso amin'ny: "+ARO_MM),
+    H("button",{cls:"shx",style:BS,on:{click:async()=>{const text=(prompt("Alefaso amin'ny "+ARO_MM+" ny "+shAr(b.total)+", dia soraty ny référence:")||"").trim();if(!text)return;try{await msCall({shop:"orderset",status:"feeall",text})}catch(e){alert(msErr(e))}done()}}},"Nandefa ny 1%"));
 }
 async function shOrders(all){
   all=all===true;
@@ -2706,32 +2723,33 @@ async function shOrders(all){
   try{const j=await api("/api/chat?shop=orders"+(all?"&all=1":""));if(j.error)throw j;
     const ST={new:"Miandry valiny",ok:"Nekena",no:"Nolavina",done:"Vita",cancel:"Nofoanana"};
     const PAY={none:"Tsy voaloa",sent:"Miandry fanamarinana",paid:"Voaloa"};
-    const act=(o,s,l,ask)=>H("button",{cls:"shx",style:BS,on:{click:async()=>{let text="";if(ask){text=(prompt(ask)||"").trim();if(!text)return}else if(!confirm(l+" ?"))return;try{await msCall({shop:"orderset",id:o.id,status:s,text})}catch(e){alert(msErr(e))}shOrders(all)}}},l);
+    const act=(o,s,l,ask)=>H("button",{cls:"shx",style:BS,on:{click:async()=>{let text="";if(ask){text=(prompt(ask)||"").trim();if(!text)return}else if(!confirm(l+" ?"))return;try{await msCall({shop:"orderset",id:o.id,status:s,text})}catch(e){const k=e&&(e.error||e.code);alert(k==="fee_due"?"Aloavy aloha ny 1% amin'ny varotra vita.":k==="no_stock"?"Tsy ampy ny tahiry.":msErr(e))}shOrders(all)}}},l);
     const who=(n,u)=>(n||"?")+(u?" @"+u:"");
     const card=o=>{
       const live=o.status==="ok"||o.status==="done",b=[];
       if(o.sale&&o.status==="new")b.push(act(o,"ok","Ekena"),act(o,"no","Lavina"));
-      if(o.bought&&o.status==="new")b.push(act(o,"cancel","Foanana"));
+      if(o.bought&&o.status==="new")b.push(act(o,"cancel","Hanafoana ny fividianana"));
       if(o.status==="ok"&&(o.sale||o.bought))b.push(act(o,"done",o.sale?"Vita":"Voaray ny entana"));
-      if(o.bought&&live&&o.pay==="none")b.push(act(o,"pay","Nandoa aho","Référence Mobile Money (na \"espèces\"):"));
+      if(o.bought&&live&&o.pay==="none")b.push(act(o,"pay","Nandoa aho","Laharan'ny fandefasana vola (na \"vola madinika\"):"));
       if(o.sale&&o.pay==="sent")b.push(act(o,"paid","Voaray ny vola"),act(o,"unpaid","Tsy voaray"));
       if((o.sale||o.bought)&&live&&!o.dispute)b.push(act(o,"dispute","Hitaraina","Inona ny olana?"));
       if(all&&o.dispute===1)b.push(act(o,"resolve","Voavaha ny fitarainana"));
-      if(all&&o.fee>0&&!o.feepaid)b.push(act(o,"feepaid","Voaray ny 1%"));
+      if(all&&o.fee>0&&!o.feepaid){b.push(act(o,"feepaid","Voaray ny 1%"));if(o.feeref)b.push(act(o,"feeno","Tsy voaray ny 1%"))}
       return H("div",{style:"border:1px solid var(--ln);border-radius:12px;padding:10px;margin-top:8px"},
         H("b",null,"#"+o.id+" · "+o.title+" × "+o.qty+" = "+shAr(o.total)),
         H("div",{cls:"mu"},all?"Mpivarotra: "+who(o.sname,o.suser)+" · Mpividy: "+who(o.bname,o.buser):o.sale?"Mpividy: "+who(o.bname,o.buser):"Mpivarotra: "+who(o.sname,o.suser)),
         H("div",{cls:"mu"},"📍 "+o.place+" · "+new Date(o.created).toLocaleDateString("fr-FR")),
         H("div",null,ST[o.status]+(live?" · "+PAY[o.pay||"none"]+(o.ref?" ("+o.ref+")":""):"")),
-        o.fee>0&&(o.sale||all)?H("div",{cls:"mu"},"Commission 1%: "+shAr(o.fee)+(o.feepaid?" ✅ voaloa":" · mbola tsy voaloa")):null,
+        o.fee>0&&(o.sale||all)?H("div",{cls:"mu"},"Anjaran'ny ARO 1%: "+shAr(o.fee)+(o.feepaid?" ✅ voaloa":o.feeref?" · miandry fanamarinana ("+o.feeref+")":" · mbola tsy voaloa")):null,
         o.dispute?H("div",null,(o.dispute===1?"⚠️ Fitarainana: ":"✅ Voavaha: ")+o.note):null,
         H("div",{style:"display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"},...b));
     };
     const s=j.sum;
-    inn.replaceChildren(msHead(all?"Baiko rehetra":"Baiko",()=>shList(false)),
-      ...(ME.founder?[H("button",{cls:"shx",style:BS,on:{click:()=>shOrders(!all)}},all?"Ny baiko-ko":"👁 Baiko rehetra (Fondateur)")]:[]),
+    inn.replaceChildren(msHead(all?"Fanafarana rehetra":"Ny novidiko / Ny fanafarako",()=>shList(false)),
+      ...(ME.founder?[H("button",{cls:"shx",style:BS,on:{click:()=>shOrders(!all)}},all?"Ny fanafarako":"👁 Fanafarana rehetra (Mpanorina)")]:[]),
       H("div",{cls:"mu",style:"margin-top:8px"},"Vita: "+s.n+" · Varotra: "+shAr(s.sales)+" · 1% tsy voaloa: "+shAr(s.due)+" · voaloa: "+shAr(s.paid)),
-      ...(j.orders.length?j.orders.map(card):[H("p",{cls:"mu"},"Mbola tsy misy baiko.")]));
+      ...[all?null:shBill(j.bill,()=>shOrders())].filter(Boolean),
+      ...(j.orders.length?j.orders.map(card):[H("p",{cls:"mu"},"Mbola tsy misy fanafarana.")]));
   }catch(e){alert(msErr(e))}
 }
 const msPics={};
@@ -3228,7 +3246,7 @@ async function shAct(body,mine){
   try{await msCall(body);shList(mine)}catch(e){alert((e&&e.error)==="already"?msL("Efa voatatitra.","Déjà signalé.","Already reported."):msErr(e))}
 }
 async function shOrder(g){
-  const n=parseInt(prompt(msL("Firy no ilainao?","Quelle quantité ?","How many?"),"1"),10);if(!(n>0))return;
+  const n=parseInt(prompt(msL("Firy no ilainao?","Quelle quantité ?","How many?")+(g.stock!=null?" (sisa "+g.stock+")":""),"1"),10);if(!(n>0))return;
   const at=(prompt(msL("Aiza no handraisana azy?","Lieu de livraison ou de retrait ?","Delivery or pickup place?"))||"").trim();if(!at)return;
   try{await msCall({shop:"order",id:g.id,qty:n,place:at});shOrders()}catch(e){alert(msErr(e))}
 }
@@ -3270,7 +3288,7 @@ function shCard(g,mine){
     src?H("img",{src,alt:g.title,loading:"lazy",style:box+";object-fit:cover"}):H("div",{style:box+";background:rgba(127,127,127,.18);display:flex;align-items:center;justify-content:center;font-size:40px"},"🛍️"),
     H("div",{style:"padding:8px 2px 0;font-size:16px;font-weight:800"},(g.status==="sold"?shSold()+" · ":"")+shAr(g.price)),
     H("div",{style:"padding:1px 2px 3px;font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden"},g.title),
-    H("div",{cls:"mu",style:"font-size:12px;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"},"📍 "+g.place));
+    H("div",{cls:"mu",style:"font-size:12px;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"},"📍 "+g.place+(g.ver?" ✅":"")));
 }
 function shDetail(g,mine){
   const inn=document.getElementById("ms-in");if(!inn)return;shSeq++;
@@ -3283,7 +3301,7 @@ function shDetail(g,mine){
   const report=()=>{const r=prompt(msL("Antony?","Motif ?","Reason?"));if(r&&r.trim())shAct({shop:"report",id:g.id,reason:r.trim()},mine)};
   const remove=()=>{if(confirm(msL("Fafana?","Supprimer ?","Delete?")))shAct({shop:"remove",id:g.id},mine)};
   const acts=g.mine?[round("✅",g.status==="sold"?msL("Amidy indray","Remettre","Relist"):msL("Lafo","Vendu","Sold"),()=>shAct({shop:"sold",id:g.id},mine)),round("🗑️",msL("Fafao","Supprimer","Delete"),remove),round("↗️",msL("Zarao","Partager","Share"),share)]
-    :[round(g.fav?"★":"☆","Favoris",async()=>{try{await msCall({shop:"fav",id:g.id});g.fav=!g.fav;shDetail(g,mine)}catch(e){alert(msErr(e))}}),can&&g.status!=="sold"?round("🛒",msL("Hibaiko","Commander","Order"),()=>shOrder(g)):null,can?round("💬",msL("Hafatra","Message","Message"),()=>shContact(g)):null,round("↗️",msL("Zarao","Partager","Share"),share),round("⚠️",msL("Tatitra","Signaler","Report"),report),
+    :[round(g.fav?"★":"☆",msL("Tiako","Favoris","Favorites"),async()=>{try{await msCall({shop:"fav",id:g.id});g.fav=!g.fav;shDetail(g,mine)}catch(e){alert(msErr(e))}}),can&&g.status!=="sold"?round("🛒",msL("Hividy","Commander","Order"),()=>shOrder(g)):null,can?round("💬",msL("Hafatra","Message","Message"),()=>shContact(g)):null,round("↗️",msL("Zarao","Partager","Share"),share),round("⚠️",msL("Tatitra","Signaler","Report"),report),
       msStaff()?round("🛡️",msL("Esory","Retirer","Remove"),remove):null];
   inn.replaceChildren(msHead("Tsena",()=>shList(mine),g.title),H("div",{style:"word-break:break-word"},
     src?H("img",{src,alt:g.title,style:"width:100%;max-height:60vh;object-fit:contain;border-radius:12px;background:rgba(127,127,127,.15)"}):null,
@@ -3307,6 +3325,7 @@ async function shList(mine){
       if(j.error)throw j;if(k!==shSeq)return;
       const more=j.goods.length===15?wide(H("button",{style:BS,on:{click:()=>{more.remove();load(j.goods[14].id)}}},msL("Hijery hafa","Voir plus","More"))):null;
       const nodes=[...j.goods.map(g=>shCard(g,mine)),more].filter(Boolean);
+      const bb=!before&&j.bill&&Date.now()>j.bill.due?shBill(j.bill,()=>shList(mine)):null;if(bb)nodes.unshift(wide(bb));
       if(before)list.append(...nodes);else list.replaceChildren(...(nodes.length?nodes:[wide(H("p",{cls:"mu"},msL("Mbola tsy misy vokatra.","Aucun article pour l’instant.","No items yet.")))]));
     }catch(e){list.replaceChildren(wide(H("p",{cls:"mu"},msErr(e))))}};
   const chip=(l,fn,on)=>H("button",{cls:"shx",style:"border:0;border-radius:999px;padding:9px 14px;font-weight:700;font-size:14px;white-space:nowrap;cursor:pointer;color:"+(on?"#fff":"inherit")+";background:"+(on?"#2563eb":"rgba(127,127,127,.18)"),on:{click:fn}},l);
@@ -3323,6 +3342,7 @@ function shForm(){
   const title=field(msL("Anaran'ny vokatra","Nom de l’article","Item name"),{maxlength:"80"});
   const price=field(msL("Vidiny (Ar)","Prix (Ar)","Price (Ar)"),{inputmode:"numeric"});
   const place=field(msL("Toerana","Lieu","Place"),{maxlength:"60"});
+  const stock=field(msL("Isa misy (tahiry)","Quantité en stock","Stock"),{inputmode:"numeric",maxlength:"6"});
   let cat="other";const csel=shSel(cat,v=>cat=v);
   const descr=H("textarea",{style:IN,rows:"3",maxlength:"600",placeholder:msL("Famaritana (tsy voatery)","Description (facultatif)","Description (optional)")});
   const prev=H("img",{style:"width:100%;max-height:200px;object-fit:contain;display:none"});
@@ -3333,9 +3353,9 @@ function shForm(){
     const p=Number(price.value.replace(/\D/g,""));
     if(!title.value.trim()||!place.value.trim()||!p){msSetErr(msL("Fenoy ny anarana, vidiny ary toerana.","Remplissez le nom, le prix et le lieu.","Fill in name, price and place."));return}
     send.disabled=true;
-    try{await msCall({shop:"add",cat,title:title.value,price:p,place:place.value,descr:descr.value,photo});shList(true)}
-    catch(e){msSetErr(msErr(e));send.disabled=false}}}},msL("Avoaka","Publier","Publish"));
-  inn.replaceChildren(msHead(msL("Hivarotra","Vendre","Sell"),()=>shList(false)),file,prev,title,price,csel,place,descr,msg,send);
+    try{await msCall({shop:"add",cat,title:title.value,price:p,place:place.value,descr:descr.value,photo,stock:Number(stock.value.replace(/\D/g,""))||1});shList(true)}
+    catch(e){if(e&&(e.error==="fee_due"||e.code==="fee_due"))alert("Aloavy aloha ny 1% (Ny fanafarako).");msSetErr(msErr(e));send.disabled=false}}}},msL("Avoaka","Publier","Publish"));
+  inn.replaceChildren(msHead(msL("Hivarotra","Vendre","Sell"),()=>shList(false)),file,prev,title,price,stock,csel,place,descr,msg,send);
 }
 
 async function msAccept(){if(await msAct("accept")&&msCur)msLoadConv(msCur.id)}
