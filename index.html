@@ -1081,7 +1081,7 @@ const fmtCur=(n,cur)=>cur==="Ar"?Number(n||0).toLocaleString("fr-FR")+" Ar":Numb
 const fmtAmt=(n,cur)=>fmtCur(n,cur||"Ar");
 const fmtDate=s=>new Date(s).toLocaleDateString(LANG==="en"?"en-GB":"fr-FR");
 const fmtDT=ts=>new Date(ts).toLocaleString(LANG==="en"?"en-GB":"fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
-const fmtWait=ms=>{const h=Math.floor(ms/3600000),mn=Math.ceil((ms%3600000)/60000);return h+"h "+mn+"m"};
+const fmtWait=ms=>{const m=Math.ceil(ms/60000),h=Math.floor(m/60),mn=m%60;return h+"h "+mn+"m"};
 const paidOf=x=>x.ok?x.v:Math.min(x.v,x.pay||0);
 const remOf=x=>Math.max(0,x.v-paidOf(x));
 const st=x=>remOf(x)===0?t("st_paid"):paidOf(x)>0?t("st_partial"):t("st_unpaid");
@@ -1483,7 +1483,7 @@ function spinCard(){
   return `<div class="card"><h3>${t("spinTitle")}</h3>
     <div class="mu">${t("pointsNow")}: <b>${ME.points||0}</b> · ${t("lottery")}: <b>${Math.floor((ME.points||0)/20)}</b></div>
     <div class="mu">${t("pointsTxt")}</div>
-    <div style="text-align:center;margin:8px 0"><div style="font-size:22px">▼</div><div id="wheel" style="width:180px;height:180px;margin:auto;border-radius:50%;border:6px solid #1d4ed8;background:conic-gradient(#2563eb 0 45deg,#f59e0b 0 90deg,#16a34a 0 135deg,#dc2626 0 180deg,#7c3aed 0 225deg,#0d9488 0 270deg,#ea580c 0 315deg,#db2777 0);transition:transform 4s cubic-bezier(.15,.7,.1,1)"></div></div>
+    <div style="text-align:center;margin:8px 0"><div style="font-size:22px">▼</div><div id="wheel" style="position:relative;width:220px;height:220px;margin:auto;border-radius:50%;border:6px solid #1d4ed8;background:conic-gradient(#2563eb 0deg 36deg,#b45309 36deg 72deg,#15803d 72deg 108deg,#dc2626 108deg 144deg,#7c3aed 144deg 180deg,#0f766e 180deg 216deg,#c2410c 216deg 252deg,#be185d 252deg 288deg,#4338ca 288deg 324deg,#475569 324deg 360deg);transition:transform 4s cubic-bezier(.15,.7,.1,1)">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<b style="position:absolute;left:0;top:0;width:100%;height:100%;text-align:center;color:#fff;font-size:18px;line-height:52px;transform:rotate(${n*36-18}deg)">+${n}</b>`).join("")}</div></div>
     <button id="spinb" ${spinReady()?"":"disabled"} onclick="spin()">${spinReady()?t("spinBtn"):t("spinWait")(fmtWait((ME.last_spin||0)+DAY-Date.now()))}</button></div>`;
 }
 async function spin(){
@@ -1492,7 +1492,7 @@ async function spin(){
     const j=await api("/api/spin",{method:"POST"});
     ME.points=j.points;ME.last_spin=Date.now();
     const w=document.getElementById("wheel");
-    if(w){w.style.transform="rotate("+(1800+Math.floor(Math.random()*360))+"deg)";await new Promise(r=>setTimeout(r,4200))}
+    if(w){w.style.transform="rotate("+(2160-(j.gain*36-18))+"deg)";await new Promise(r=>setTimeout(r,4200))}
     alert("🎉 "+t("spinGot")(j.gain));
     render();
   }catch(e){
@@ -2218,7 +2218,7 @@ function render(){
   const V={home:home,dettes:()=>dettesView(CAT),add:addView,hist:histView,ana:anaView,ctc:ctcView,notif:notifView,svc:svcView,sub:()=>subView(SUB),me:profile,menu:menuView,cal:calView,admin:()=>ME.admin?admin():home(),pay:home};
   $("m").innerHTML=(V[tab]||home)()+adBox();
   const on=k=>(NAVMAP[tab]||tab)===k;
-  $("nav").innerHTML=NAVI.map(([k,ic,lab])=>`<a class="${on(k)?"on":""}" onclick="go('${k}')"><span>${ICO(ic,"currentColor",24)}${k==="menu"&&UNSEEN?`<b class="nbadge">${UNSEEN}</b>`:""}</span>${lab==="Menu"||lab==="Tsena"?lab:lab==="Hafatra"?(LANG==="mg"?lab:"Messages"):t(lab)}</a>`).join("");
+  $("nav").innerHTML=NAVI.map(([k,ic,lab])=>`<a class="${on(k)?"on":""}" onclick="go('${k}')"><span>${ICO(ic,"currentColor",24)}${k==="menu"&&UNSEEN?`<b class="nbadge">${UNSEEN}</b>`:""}</span>${lab==="Tsena"?(LANG==="fr"?"Marché":LANG==="en"?"Market":"Tsena"):lab==="Menu"?lab:lab==="Hafatra"?(LANG==="mg"?lab:"Messages"):t(lab)}</a>`).join("");
 }
 
 
@@ -2695,15 +2695,15 @@ const msErr=e=>ms().errs[(e&&(e.code||e.error))]||ms().err;
 const msSetErr=t=>{const e=document.getElementById("ms-msg");if(e)e.textContent=t||""};
 let msList=[],msCur=null,msView="list",msTimer=null,msListErr="",msCount=0;
 
-const CATS2=[["","Sokajy rehetra"],["phone","Finday"],["clothes","Akanjo"],["food","Sakafo"],["home","Trano"],["vehicle","Fiara/moto"],["other","Hafa"]];
+const CATS2=[["","Sokajy rehetra","Toutes les catégories","All categories"],["phone","Finday","Téléphones","Phones"],["clothes","Akanjo","Vêtements","Clothes"],["food","Sakafo","Alimentation","Food"],["home","Trano","Maison","Home"],["vehicle","Fiara/moto","Auto/moto","Vehicles"],["other","Hafa","Autres","Other"]];
 let shF={cat:"",min:"",max:"",place:"",fav:""};
 const shQ=()=>Object.entries(shF).map(([k,v])=>v?"&"+k+"="+encodeURIComponent(v):"").join("");
-const shSel=(v,fn)=>{const s=H("select",{style:IN,on:{change:e=>fn(e.target.value)}},...CATS2.map(([k,l])=>H("option",{value:k},l)));s.value=v;return s};
+const shSel=(v,fn)=>{const s=H("select",{style:IN,on:{change:e=>fn(e.target.value)}},...CATS2.map(([k,...l])=>H("option",{value:k},msL(...l))));s.value=v;return s};
 function shBar(){
   const f=(k,p,n)=>H("input",{style:IN,placeholder:p,value:shF[k],inputmode:n?"numeric":"text",on:{change:e=>{shF[k]=n?e.target.value.replace(/\D/g,""):e.target.value;shList(false)}}});
   const bt=(l,fn)=>H("button",{cls:"shx",style:BS,on:{click:fn}},l);
-  return H("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"},shSel(shF.cat,v=>{shF.cat=v;shList(false)}),f("place","Toerana"),f("min","Vidiny ambany",1),f("max","Vidiny ambony",1),
-    bt(shF.fav?"★ Tiako ✓":"☆ Tiako",()=>{shF.fav=shF.fav?"":"1";shList(false)}),bt("📦 Ny fanafarako",shOrders));
+  return H("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"},shSel(shF.cat,v=>{shF.cat=v;shList(false)}),f("place",msL("Toerana","Lieu","Place")),f("min",msL("Vidiny ambany","Prix minimum","Min price"),1),f("max",msL("Vidiny ambony","Prix maximum","Max price"),1),
+    bt((shF.fav?"★ ":"☆ ")+msL("Tiako","Favoris","Favorites")+(shF.fav?" ✓":""),()=>{shF.fav=shF.fav?"":"1";shList(false)}),bt("📦 "+msL("Nafariko","Mes commandes","My orders"),shOrders));
 }
 // Laharana Mobile Money an'ny ARO. Rehefa tonga ny puce Yas: soloy ao amin'ny const PAY ny laharana MVola
 const ARO_MVOLA=PAY.MVola.includes("00 000")?"":PAY.MVola;
@@ -2715,29 +2715,29 @@ function shBill(b,done){
     H("b",null,"Anjaran'ny ARO 1%: "+shAr(b.total)),
     H("div",null,stop?"⛔ Tsy afaka mamoaka na manaiky fanafarana ianao mandra-pandoa.":late?"⚠️ Tara ny fandoavana. Aloavy alohan'ny "+d(b.block)+".":"Aloa alohan'ny "+d(b.due)+(b.total>=10000?" (efa mihoatra ny 10 000 Ar)":"")),
     H("div",{style:"margin:6px 0;user-select:text"},"Alefaso amin'ny: "+ARO_MM),
-    H("button",{cls:"shx",style:BS,on:{click:async()=>{const text=(prompt("Alefaso amin'ny "+ARO_MM+" ny "+shAr(b.total)+", dia soraty ny référence:")||"").trim();if(!text)return;try{await msCall({shop:"orderset",status:"feeall",text})}catch(e){alert(msErr(e))}done()}}},"Nandefa ny 1%"));
+    H("button",{cls:"shx",style:BS,on:{click:async()=>{const text=(prompt("Alefaso amin'ny "+ARO_MM+" ny "+shAr(b.total)+", dia soraty ny référence:")||"").trim();if(!text)return;try{await msCall({shop:"orderset",status:"feeall",text})}catch(e){alert(msErr(e))}done()}}},msL("Nandefa ny 1%","J'ai envoyé le 1%","I sent the 1%")));
 }
 async function shOrders(all){
   all=all===true;
   msView="shop";const inn=document.getElementById("ms-in");if(!inn)return;shSeq++;
   try{const j=await api("/api/chat?shop=orders"+(all?"&all=1":""));if(j.error)throw j;
-    const ST={new:"Miandry valiny",ok:"Nekena",no:"Nolavina",done:"Vita",cancel:"Nofoanana"};
-    const PAY={none:"Tsy voaloa",sent:"Miandry fanamarinana",paid:"Voaloa"};
+    const ST={new:msL("Miandry valiny","En attente","Pending"),ok:msL("Nekena","Acceptée","Accepted"),no:msL("Nolavina","Refusée","Refused"),done:msL("Vita","Terminée","Completed"),cancel:msL("Nofoanana","Annulée","Cancelled")};
+    const PAY={none:msL("Tsy voaloa","Non payée","Unpaid"),sent:msL("Miandry fanamarinana","À vérifier","To verify"),paid:msL("Voaloa","Payée","Paid")};
     const act=(o,s,l,ask)=>H("button",{cls:"shx",style:BS,on:{click:async()=>{let text="";if(ask){text=(prompt(ask)||"").trim();if(!text)return}else if(!confirm(l+" ?"))return;try{await msCall({shop:"orderset",id:o.id,status:s,text})}catch(e){const k=e&&(e.error||e.code);alert(k==="fee_due"?"Aloavy aloha ny 1% amin'ny varotra vita.":k==="no_stock"?"Tsy ampy ny tahiry.":msErr(e))}shOrders(all)}}},l);
     const who=(n,u)=>(n||"?")+(u?" @"+u:"");
     const card=o=>{
       const live=o.status==="ok"||o.status==="done",b=[];
-      if(o.sale&&o.status==="new")b.push(act(o,"ok","Ekena"),act(o,"no","Lavina"));
-      if(o.bought&&o.status==="new")b.push(act(o,"cancel","Hanafoana ny fividianana"));
-      if(o.status==="ok"&&(o.sale||o.bought))b.push(act(o,"done",o.sale?"Vita":"Voaray ny entana"));
-      if(o.bought&&live&&o.pay==="none")b.push(act(o,"pay","Nandoa aho","Laharan'ny fandefasana vola (na \"vola madinika\"):"));
-      if(o.sale&&o.pay==="sent")b.push(act(o,"paid","Voaray ny vola"),act(o,"unpaid","Tsy voaray"));
-      if((o.sale||o.bought)&&live&&!o.dispute)b.push(act(o,"dispute","Hitaraina","Inona ny olana?"));
-      if(all&&o.dispute===1)b.push(act(o,"resolve","Voavaha ny fitarainana"));
-      if(all&&o.fee>0&&!o.feepaid){b.push(act(o,"feepaid","Voaray ny 1%"));if(o.feeref)b.push(act(o,"feeno","Tsy voaray ny 1%"))}
+      if(o.sale&&o.status==="new")b.push(act(o,"ok",msL("Ekena","Accepter","Accept")),act(o,"no",msL("Lavina","Refuser","Refuse")));
+      if(o.bought&&o.status==="new")b.push(act(o,"cancel",msL("Hanafoana ny fividianana","Annuler l'achat","Cancel purchase")));
+      if(o.status==="ok"&&(o.sale||o.bought))b.push(act(o,"done",o.sale?msL("Vita","Terminée","Completed"):msL("Voaray ny entana","Article reçu","Item received")));
+      if(o.bought&&live&&o.pay==="none")b.push(act(o,"pay",msL("Nandoa aho","J'ai payé","I paid"),"Laharan'ny fandefasana vola (na \"vola madinika\"):"));
+      if(o.sale&&o.pay==="sent")b.push(act(o,"paid",msL("Voaray ny vola","Argent reçu","Money received")),act(o,"unpaid",msL("Tsy voaray","Non reçu","Not received")));
+      if((o.sale||o.bought)&&live&&!o.dispute)b.push(act(o,"dispute",msL("Hitaraina","Réclamer","Report a problem"),msL("Inona ny olana?","Quel est le problème ?","What is the problem?")));
+      if(all&&o.dispute===1)b.push(act(o,"resolve",msL("Voavaha ny fitarainana","Réclamation réglée","Problem solved")));
+      if(all&&o.fee>0&&!o.feepaid){b.push(act(o,"feepaid",msL("Voaray ny 1%","1% reçu","1% received")));if(o.feeref)b.push(act(o,"feeno",msL("Tsy voaray ny 1%","1% non reçu","1% not received")))}
       return H("div",{style:"border:1px solid var(--ln);border-radius:12px;padding:10px;margin-top:8px"},
         H("b",null,"#"+o.id+" · "+o.title+" × "+o.qty+" = "+shAr(o.total)),
-        H("div",{cls:"mu"},all?"Mpivarotra: "+who(o.sname,o.suser)+" · Mpividy: "+who(o.bname,o.buser):o.sale?"Mpividy: "+who(o.bname,o.buser):"Mpivarotra: "+who(o.sname,o.suser)),
+        H("div",{cls:"mu"},all?msL("Mpivarotra: ","Vendeur : ","Seller: ")+who(o.sname,o.suser)+" · "+msL("Mpividy: ","Acheteur : ","Buyer: ")+who(o.bname,o.buser):o.sale?msL("Mpividy: ","Acheteur : ","Buyer: ")+who(o.bname,o.buser):msL("Mpivarotra: ","Vendeur : ","Seller: ")+who(o.sname,o.suser)),
         H("div",{cls:"mu"},"📍 "+o.place+" · "+new Date(o.created).toLocaleDateString("fr-FR")),
         H("div",null,ST[o.status]+(live?" · "+PAY[o.pay||"none"]+(o.ref?" ("+o.ref+")":""):"")),
         o.fee>0&&(o.sale||all)?H("div",{cls:"mu"},"Anjaran'ny ARO 1%: "+shAr(o.fee)+(o.feepaid?" ✅ voaloa":o.feeref?" · miandry fanamarinana ("+o.feeref+")":" · mbola tsy voaloa")):null,
@@ -2745,11 +2745,11 @@ async function shOrders(all){
         H("div",{style:"display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"},...b));
     };
     const s=j.sum;
-    inn.replaceChildren(msHead(all?"Fanafarana rehetra":"Ny novidiko / Ny fanafarako",()=>shList(false)),
-      ...(ME.founder?[H("button",{cls:"shx",style:BS,on:{click:()=>shOrders(!all)}},all?"Ny fanafarako":"👁 Fanafarana rehetra (Mpanorina)")]:[]),
-      H("div",{cls:"mu",style:"margin-top:8px"},"Vita: "+s.n+" · Varotra: "+shAr(s.sales)+" · 1% tsy voaloa: "+shAr(s.due)+" · voaloa: "+shAr(s.paid)),
+    inn.replaceChildren(msHead(all?msL("Fanafarana rehetra","Toutes les commandes","All orders"):msL("Nafariko","Mes commandes","My orders"),()=>shList(false)),
+      ...(ME.founder?[H("button",{cls:"shx",style:BS,on:{click:()=>shOrders(!all)}},all?msL("Nafariko","Mes commandes","My orders"):"👁 "+msL("Fanafarana rehetra","Toutes les commandes","All orders"))]:[]),
+      H("div",{cls:"mu",style:"margin-top:8px"},msL("Vita: ","Terminées : ","Completed: ")+s.n+msL(" · Varotra: "," · Ventes : "," · Sales: ")+shAr(s.sales)+msL(" · 1% tsy voaloa: "," · 1% à payer : "," · 1% due: ")+shAr(s.due)+msL(" · voaloa: "," · payé : "," · paid: ")+shAr(s.paid)),
       ...[all?null:shBill(j.bill,()=>shOrders())].filter(Boolean),
-      ...(j.orders.length?j.orders.map(card):[H("p",{cls:"mu"},"Mbola tsy misy fanafarana.")]));
+      ...(j.orders.length?j.orders.map(card):[H("p",{cls:"mu"},msL("Mbola tsy misy fanafarana.","Aucune commande.","No orders yet."))]));
   }catch(e){alert(msErr(e))}
 }
 const msPics={};
@@ -3301,9 +3301,9 @@ function shDetail(g,mine){
   const report=()=>{const r=prompt(msL("Antony?","Motif ?","Reason?"));if(r&&r.trim())shAct({shop:"report",id:g.id,reason:r.trim()},mine)};
   const remove=()=>{if(confirm(msL("Fafana?","Supprimer ?","Delete?")))shAct({shop:"remove",id:g.id},mine)};
   const acts=g.mine?[round("✅",g.status==="sold"?msL("Amidy indray","Remettre","Relist"):msL("Lafo","Vendu","Sold"),()=>shAct({shop:"sold",id:g.id},mine)),round("🗑️",msL("Fafao","Supprimer","Delete"),remove),round("↗️",msL("Zarao","Partager","Share"),share)]
-    :[round(g.fav?"★":"☆",msL("Tiako","Favoris","Favorites"),async()=>{try{await msCall({shop:"fav",id:g.id});g.fav=!g.fav;shDetail(g,mine)}catch(e){alert(msErr(e))}}),can&&g.status!=="sold"?round("🛒",msL("Hividy","Commander","Order"),()=>shOrder(g)):null,can?round("💬",msL("Hafatra","Message","Message"),()=>shContact(g)):null,round("↗️",msL("Zarao","Partager","Share"),share),round("⚠️",msL("Tatitra","Signaler","Report"),report),
+    :[round(g.fav?"★":"☆",msL("Tiako","Favoris","Favorites"),async()=>{try{await msCall({shop:"fav",id:g.id});g.fav=!g.fav;shDetail(g,mine)}catch(e){alert(msErr(e))}}),can&&g.status!=="sold"?round("🛒",msL("Hividy","Acheter","Buy"),()=>shOrder(g)):null,can?round("💬",msL("Hafatra","Message","Message"),()=>shContact(g)):null,round("↗️",msL("Zarao","Partager","Share"),share),round("⚠️",msL("Tatitra","Signaler","Report"),report),
       msStaff()?round("🛡️",msL("Esory","Retirer","Remove"),remove):null];
-  inn.replaceChildren(msHead("Tsena",()=>shList(mine),g.title),H("div",{style:"word-break:break-word"},
+  inn.replaceChildren(msHead(msL("Tsena","Marché","Market"),()=>shList(mine),g.title),H("div",{style:"word-break:break-word"},
     src?H("img",{src,alt:g.title,style:"width:100%;max-height:60vh;object-fit:contain;border-radius:12px;background:rgba(127,127,127,.15)"}):null,
     H("div",{style:"font-size:21px;font-weight:800;margin-top:10px"},g.title),
     H("div",{style:"font-size:18px;font-weight:700"},shAr(g.price)+(g.status==="sold"?" · "+shSold():"")),
@@ -3329,7 +3329,7 @@ async function shList(mine){
       if(before)list.append(...nodes);else list.replaceChildren(...(nodes.length?nodes:[wide(H("p",{cls:"mu"},msL("Mbola tsy misy vokatra.","Aucun article pour l’instant.","No items yet.")))]));
     }catch(e){list.replaceChildren(wide(H("p",{cls:"mu"},msErr(e))))}};
   const chip=(l,fn,on)=>H("button",{cls:"shx",style:"border:0;border-radius:999px;padding:9px 14px;font-weight:700;font-size:14px;white-space:nowrap;cursor:pointer;color:"+(on?"#fff":"inherit")+";background:"+(on?"#2563eb":"rgba(127,127,127,.18)"),on:{click:fn}},l);
-  inn.replaceChildren(msHead(mine?msL("Ny vokatro","Mes articles","My items"):"Tsena",mine?()=>shList(false):null),
+  inn.replaceChildren(msHead(mine?msL("Ny vokatro","Mes articles","My items"):msL("Tsena","Marché","Market"),mine?()=>shList(false):null),
     H("div",{style:"display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px"},
       chip("📷 "+msL("Hivarotra","Vendre","Sell"),shForm,true),chip("👤 "+msL("Ny vokatro","Mes articles","My items"),()=>shList(!mine),mine),chip("💬 "+msL("Hafatra","Messagerie","Messages"),()=>msOpen())),
     H("input",{style:IN,type:"search",placeholder:"🔍 "+msL("Hitady vokatra na toerana","Chercher un article ou un lieu","Search item or place"),on:{input:e=>{term=e.target.value;clearTimeout(timer);timer=setTimeout(()=>load(),400)}}}),mine?null:shBar(),list);
