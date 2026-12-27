@@ -2092,6 +2092,32 @@ async function doBackup(){
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(j)],{type:"application/json"}));
     a.download="aro-backup-"+j.date.slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove()}catch(e){alert(errMsg(e))}
 }
+async function doRestore(){
+  const f=document.createElement("input");f.type="file";f.accept=".json,application/json";f.style.display="none";
+  f.onchange=async()=>{
+    let total=0,name="";
+    try{
+      const j=JSON.parse(await f.files[0].text());
+      if(!j.tables||!j.tables.users){alert("Tsy rakitra backup ARO io.");return}
+      if(!confirm("Haverina ny angona tsy eo intsony, avy amin'ny backup "+String(j.date).slice(0,10)+".\nMety hiverina koa ny kaonty sy zavatra efa nofafana ninia natao. Tohizana?"))return;
+      const names=Object.keys(j.tables).filter(n=>j.tables[n].rows&&j.tables[n].rows.length);
+      names.sort((a,b)=>(b==="users")-(a==="users"));
+      for(name of names){
+        let part=[],size=0;
+        const send=async()=>{if(!part.length)return;const r=await api("/api/admin/restore",{method:"POST",body:JSON.stringify({table:name,rows:part})});total+=r.added;part=[];size=0};
+        for(const row of j.tables[name].rows){
+          const n=JSON.stringify(row).length;
+          if(part.length&&(size+n>300000||part.length>=200))await send();
+          part.push(row);size+=n;
+        }
+        await send();
+      }
+      alert("Vita ny famerenana: andalana "+total+" no niverina.");
+    }catch(e){alert("Tapaka ny famerenana ("+(name||"rakitra")+"): "+errMsg(e)+"\nNiverina: "+total+". Azo averina atao tsy misy risika.")}
+    finally{f.remove()}
+  };
+  document.body.appendChild(f);f.click();
+}
 function menuView(){
   const L=(mg,fr,en)=>LANG==="mg"?mg:LANG==="fr"?fr:en;
   const card=([ic,c,lab,fn,n])=>`<a class="mn-c" onclick="${fn}"><span style="background:${c}">${ICO(ic,"#fff",24)}</span><b>${lab}</b>${n?`<em>${n}</em>`:""}</a>`;
@@ -2099,7 +2125,7 @@ function menuView(){
   return `<div class="ptitle">Menu</div>
   <a class="card mn-p" onclick="go('me')">${avatarHTML(ME.avatar,ME.name,56)}<span><b>${esc(ME.name)}${VERIF}</b><small class="mu">${L("Hijery ny mombamomba","Voir votre profil","View your profile")}</small></span></a>
   <div class="mn-g">${[["chart","#2563eb",t("nav_ana"),"go('ana')"],["bell","#dc2626",t("nav_notif"),"go('notif')",UNSEEN],["clock","#7c3aed",t("q_hist"),"go('hist')"],["calendar","#0d9488",t("reminders"),"go('cal')"],["grid","#ea580c",t("q_svc"),"go('svc')"]].concat(ME.admin?[["shield","#b7860b","Admin","go('admin')"]]:[]).map(card).join("")}</div>
-  <div class="card mn-l">${row("gear",L("Fikirana","Paramètres","Settings"),"go('me')")}${row("headset",t("help_row"),"subTo('help')")}${ME.founder?row("download","Backup","doBackup()"):""}${row("logout",L("Hivoaka","Déconnexion","Log out"),"logout()")}</div>`;
+  <div class="card mn-l">${row("gear",L("Fikirana","Paramètres","Settings"),"go('me')")}${row("headset",t("help_row"),"subTo('help')")}${ME.founder?row("download","Backup","doBackup()")+row("download",L("Famerenana","Restaurer","Restore"),"doRestore()"):""}${row("logout",L("Hivoaka","Déconnexion","Log out"),"logout()")}</div>`;
 }
 
 function profile(){
