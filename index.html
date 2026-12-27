@@ -2716,10 +2716,10 @@ function shSellers(goods,list){
   if(!all.length)return null;
   const row=H("div",{style:"display:flex;gap:10px;overflow-x:auto;padding:10px 2px 14px;scrollbar-width:none"},...all.map((s,n)=>{
     const lab=()=>fol(s.user)?msL("Arahina ✓","Suivi ✓","Following ✓"):msL("Araho","Suivre","Follow");
-    const b=H("button",{style:"width:auto;margin:0;box-shadow:none;border:0;border-radius:999px;background:#2563eb;color:#fff;font-weight:700;padding:9px;width:100%;margin-top:8px;cursor:pointer",on:{click:e=>{e.stopPropagation();msPut("follow_"+s.user,fol(s.user)?"":"1");b.textContent=lab()}}},lab());
+    const b=H("button",{style:"width:auto;margin:0;box-shadow:none;border:0;border-radius:999px;background:#2563eb;color:#fff;font-weight:700;padding:9px;width:100%;margin-top:8px;cursor:pointer",on:{click:e=>{e.stopPropagation();const was=fol(s.user);msPut("follow_"+s.user,was?"":"1");b.textContent=lab();if(!was)row.prepend(b.parentElement)}}},lab());
     return H("div",{style:"flex:0 0 31%;min-width:112px;text-align:center;padding:10px 6px;border-radius:16px;background:var(--card,#fff);box-shadow:0 3px 14px rgba(20,40,90,.13);cursor:pointer",on:{click:()=>list.replaceChildren(...goods.filter(g=>g.user===s.user).map(g=>shCard(g,false)))}},
       H("div",{style:"width:72px;height:72px;border-radius:50%;margin:auto;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:#fff;background:"+["#7c3aed","#3b73c9","#e4572e"][n%3]},s.name.charAt(0).toUpperCase()),
-      H("div",{style:"font-weight:800;font-size:13px;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"},s.name+(s.ver?" ✅":"")),
+      H("div",{style:"font-weight:800;font-size:13px;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"},s.name,s.ver?(()=>{const v=H("span",{style:"display:inline-block;margin-left:3px;line-height:0;vertical-align:-2px"});v.innerHTML=VERIF;return v})():null),
       H("div",{cls:"mu",style:"font-size:12px"},s.n+" "+msL("vokatra","articles","items")),b)}));
   return H("div",null,shH(msL("Mpivarotra akaiky anao","Vendeurs près de vous","Sellers near you"),()=>{row.style.flexWrap=row.style.flexWrap?"":"wrap"}),row);
 }
@@ -2728,7 +2728,7 @@ function shNav(){
   const it=(k,label,fn,on,n)=>H("button",{style:"width:auto;margin:0;box-shadow:none;flex:1;position:relative;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:"+(on?800:500)+";color:"+(on?"#1d4ed8":"#64748b"),on:{click:fn}},shSvg(SHI[k],26),label,n?H("span",{style:"position:absolute;top:-4px;right:18%;background:#dc2626;color:#fff;border-radius:999px;min-width:18px;font-size:11px"},String(n)):null);
   const to=x=>()=>{msClose();go(x)};
   return H("div",{style:"position:fixed;left:0;right:0;bottom:0;display:flex;padding:10px 4px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card,#fff);border-radius:22px 22px 0 0;box-shadow:0 -4px 18px rgba(20,40,90,.12)"},
-    it("home",msL("Fandraisana","Accueil","Home"),to("home"),true),it("money",msL("Trosa","Dettes","Debts"),to("dettes")),it("","Tsena",()=>shList(false)),it("chat",msL("Hafatra","Messages","Messages"),()=>msOpen(),false,unread),it("user",msL("Mombamomba","Profil","Profile"),to("me")));
+    it("home",msL("Fandraisana","Accueil","Home"),to("home"),true),it("money",msL("Trosa","Dettes","Debts"),to("dettes")),it("",msL("Tsena","Marché","Market"),()=>shList(false)),it("chat",msL("Hafatra","Messages","Messages"),()=>msOpen(),false,unread),it("user",msL("Mombamomba","Profil","Profile"),to("me")));
 }
 // Laharana Mobile Money an'ny ARO. Rehefa tonga ny puce Yas: soloy ao amin'ny const PAY ny laharana MVola
 const ARO_MVOLA=PAY.MVola.includes("00 000")?"":PAY.MVola;
@@ -2738,6 +2738,7 @@ function shBill(b,done){
   const d=t=>new Date(t).toLocaleDateString("fr-FR"),late=Date.now()>b.due,stop=Date.now()>b.block;
   return H("div",{style:"border:2px solid "+(late?"#dc2626":"var(--ln)")+";border-radius:12px;padding:10px;margin-top:8px"},
     H("b",null,"Anjaran'ny ARO 1%: "+shAr(b.total)),
+    H("div",{cls:"mu"},b.mode===1?msL("Fomba: aloa rehefa feno 10 000 Ar","Mode : payer dès 10 000 Ar","Mode : pay at 10,000 Ar"):msL("Fomba: aloa isam-bolana","Mode : payer chaque mois","Mode : pay monthly")),
     H("div",null,stop?"⛔ Tsy afaka mamoaka na manaiky fanafarana ianao mandra-pandoa.":late?"⚠️ Tara ny fandoavana. Aloavy alohan'ny "+d(b.block)+".":"Aloa alohan'ny "+d(b.due)+(b.total>=10000?" (efa mihoatra ny 10 000 Ar)":"")),
     H("div",{style:"margin:6px 0;user-select:text"},"Alefaso amin'ny: "+ARO_MM),
     H("button",{cls:"shx",style:BS,on:{click:async()=>{const text=(prompt("Alefaso amin'ny "+ARO_MM+" ny "+shAr(b.total)+", dia soraty ny référence:")||"").trim();if(!text)return;try{await msCall({shop:"orderset",status:"feeall",text})}catch(e){alert(msErr(e))}done()}}},msL("Nandefa ny 1%","J'ai envoyé le 1%","I sent the 1%")));
@@ -2748,7 +2749,7 @@ async function shOrders(all){
   try{const j=await api("/api/chat?shop=orders"+(all?"&all=1":""));if(j.error)throw j;
     const ST={new:msL("Miandry valiny","En attente","Pending"),ok:msL("Nekena","Acceptée","Accepted"),no:msL("Nolavina","Refusée","Refused"),done:msL("Vita","Terminée","Completed"),cancel:msL("Nofoanana","Annulée","Cancelled")};
     const PAY={none:msL("Tsy voaloa","Non payée","Unpaid"),sent:msL("Miandry fanamarinana","À vérifier","To verify"),paid:msL("Voaloa","Payée","Paid")};
-    const act=(o,s,l,ask)=>H("button",{cls:"shx",style:BS,on:{click:async()=>{let text="";if(ask){text=(prompt(ask)||"").trim();if(!text)return}else if(!confirm(l+" ?"))return;try{await msCall({shop:"orderset",id:o.id,status:s,text})}catch(e){const k=e&&(e.error||e.code);alert(k==="fee_due"?"Aloavy aloha ny 1% amin'ny varotra vita.":k==="no_stock"?"Tsy ampy ny tahiry.":msErr(e))}shOrders(all)}}},l);
+    const act=(o,s,l,ask)=>H("button",{cls:"shx",style:BS,on:{click:async()=>{let text="";if(ask){text=(prompt(ask)||"").trim();if(!text)return}else if(!confirm(l+" ?"))return;try{await msCall({shop:"orderset",id:o.id,status:s,text})}catch(e){const k=e&&(e.error||e.code);if(k==="mode_needed"){shModeAsk(()=>shOrders(all));return}alert(k==="fee_due"?"Aloavy aloha ny 1% amin'ny varotra vita.":k==="no_stock"?"Tsy ampy ny tahiry.":msErr(e))}shOrders(all)}}},l);
     const who=(n,u)=>(n||"?")+(u?" @"+u:"");
     const card=o=>{
       const live=o.status==="ok"||o.status==="done",b=[];
@@ -2774,6 +2775,7 @@ async function shOrders(all){
       ...(ME.founder?[H("button",{cls:"shx",style:BS,on:{click:()=>shOrders(!all)}},all?msL("Nafariko","Mes commandes","My orders"):"👁 "+msL("Fanafarana rehetra","Toutes les commandes","All orders"))]:[]),
       H("div",{cls:"mu",style:"margin-top:8px"},msL("Vita: ","Terminées : ","Completed: ")+s.n+msL(" · Varotra: "," · Ventes : "," · Sales: ")+shAr(s.sales)+msL(" · 1% tsy voaloa: "," · 1% à payer : "," · 1% due: ")+shAr(s.due)+msL(" · voaloa: "," · payé : "," · paid: ")+shAr(s.paid)),
       ...[all?null:shBill(j.bill,()=>shOrders())].filter(Boolean),
+      ...(!all&&j.bill.mode&&!j.bill.total?[H("button",{cls:"shx",style:BS+";margin-top:8px",on:{click:()=>shModeAsk(()=>shOrders())}},msL("Ovaina ny fomba 1%","Changer le mode du 1 %","Change 1% mode"))]:[]),
       ...(j.orders.length?j.orders.map(card):[H("p",{cls:"mu"},msL("Mbola tsy misy fanafarana.","Aucune commande.","No orders yet."))]));
   }catch(e){alert(msErr(e))}
 }
@@ -2807,7 +2809,7 @@ function msSync(){
   if(!b){
     const nb=H("button",{id:"ms-btn",title:ms().title,"aria-label":ms().title,style:"position:fixed;right:16px;bottom:96px;z-index:40;width:58px;height:58px;border-radius:50%;border:0;background:var(--bl);color:#fff;font-size:24px;box-shadow:0 8px 20px rgba(0,0,0,.35);cursor:pointer",on:{click:msOpen}},"💬");
     document.body.appendChild(nb);msBadge();
-    document.body.appendChild(H("button",{id:"sh-btn",title:"Tsena","aria-label":"Tsena",style:"position:fixed;right:16px;bottom:164px;z-index:40;width:58px;height:58px;border-radius:50%;border:0;background:#f59e0b;color:#fff;font-size:24px;box-shadow:0 8px 20px rgba(0,0,0,.35);cursor:pointer",on:{click:()=>shopOpen()}},"🛒"));
+    document.body.appendChild(H("button",{id:"sh-btn",title:msL("Tsena","Marché","Market"),"aria-label":msL("Tsena","Marché","Market"),style:"position:fixed;right:16px;bottom:164px;z-index:40;width:58px;height:58px;border-radius:50%;border:0;background:#f59e0b;color:#fff;font-size:24px;box-shadow:0 8px 20px rgba(0,0,0,.35);cursor:pointer",on:{click:()=>shopOpen()}},"🛒"));
   }
 }
 
@@ -3354,21 +3356,38 @@ async function shList(mine){
       if(j.error)throw j;if(k!==shSeq)return;
       const more=j.goods.length===15?wide(H("button",{style:BS,on:{click:()=>{more.remove();load(j.goods[14].id)}}},msL("Hijery hafa","Voir plus","More"))):null;
       const nodes=[...j.goods.map(g=>shCard(g,mine)),more].filter(Boolean);
-      const bb=!before&&j.bill&&Date.now()>j.bill.due?shBill(j.bill,()=>shList(mine)):null;if(bb)nodes.unshift(wide(bb));
+      // 1%: asehoy raha tara na efa >= 10 000 Ar (azo aloa isaky ny mahafeno 10 000 Ar)
+      const bb=!before&&j.bill&&(Date.now()>j.bill.due||j.bill.total>=10000)?shBill(j.bill,()=>shList(mine)):null;if(bb)nodes.unshift(wide(bb));
       if(!before&&!mine){const sv=shSellers(j.goods,list);sellers.replaceChildren(...(sv?[sv]:[]))}
       if(before)list.append(...nodes);else list.replaceChildren(...(nodes.length?nodes:[wide(H("p",{cls:"mu"},msL("Mbola tsy misy vokatra.","Aucun article pour l’instant.","No items yet.")))]));
     }catch(e){list.replaceChildren(wide(H("p",{cls:"mu"},msErr(e))))}};
   const chip=(l,fn,on)=>H("button",{cls:"shx",style:"border:0;border-radius:999px;padding:9px 14px;font-weight:700;font-size:14px;white-space:nowrap;cursor:pointer;color:"+(on?"#fff":"inherit")+";background:"+(on?"#2563eb":"rgba(127,127,127,.18)"),on:{click:fn}},l);
   const search=H("div",{style:"display:flex;align-items:center;gap:10px;margin-top:8px;padding:4px 14px;border-radius:14px;background:rgba(100,116,139,.13)"},shSvg(SHI.search,22),H("input",{type:"search",style:"flex:1;min-width:0;border:0;background:transparent!important;box-shadow:none!important;border:0!important;margin:0;color:inherit;font-size:15px;padding:12px 0;outline:0",placeholder:msL("Hitady vokatra, toerana...","Rechercher un article, un lieu...","Search item, place..."),on:{input:e=>{term=e.target.value;clearTimeout(timer);timer=setTimeout(()=>load(),400)}}}));
   const top=(k,label,fn,on,n)=>H("button",{style:"width:auto;margin:0;box-shadow:none;flex:1 0 auto;position:relative;display:flex;align-items:center;justify-content:center;gap:5px;border:0;border-radius:999px;padding:12px 9px;font-weight:800;font-size:13.5px;cursor:pointer;"+(on?"color:#fff;background:linear-gradient(100deg,#1d9bf0,#4f46e5);box-shadow:0 6px 16px rgba(79,70,229,.35)":"color:inherit;background:rgba(100,116,139,.15)"),on:{click:fn}},shSvg(SHI[k],21),label);
-  const head=msHead(mine?msL("Ny vokatro","Mes articles","My items"):"Tsena",mine?()=>shList(false):null);
+  const head=msHead(mine?msL("Ny vokatro","Mes articles","My items"):msL("Tsena","Marché","Market"),mine?()=>shList(false):null);
   if(!mine){const w=head.querySelector(".ms-who");if(w){w.style.fontSize="30px";w.querySelectorAll("*").forEach(n=>n.style.fontSize="30px");const bag=H("span",{style:"display:inline-flex;vertical-align:middle"});bag.innerHTML='<svg width="42" height="42" viewBox="0 0 24 24"><defs><linearGradient id="shg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22b8cf"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><path d="M8 9V6a4 4 0 0 1 8 0v3" fill="none" stroke="#7c3aed" stroke-width="2"/><path d="M4 8h16l1 14H3z" fill="url(#shg)"/></svg>';bag.style.marginRight="8px";w.prepend(bag)}}
   const sellers=H("div",null);
   inn.replaceChildren(head,H("div",{style:"display:flex;gap:6px;overflow-x:auto;padding:6px 2px 10px;scrollbar-width:none"},top("cam",msL("Hivarotra","Vendre","Sell"),shForm,true),top("user",msL("Ny vokatro","Mes articles","My items"),()=>shList(!mine),false),top("chat",msL("Hafatra","Messages","Messages"),()=>msOpen(),false)),
     search,mine?null:shBar(),mine?null:shH(msL("Natolotra ho anao","Recommandés pour vous","Recommended for you"),()=>{shF={cat:"",min:"",max:"",place:"",fav:""};shList(false)}),list,sellers,H("div",{style:"height:90px"}),shNav());
   load();
 }
-function shForm(){
+// Safidy fomba fandoavana ny 1%: alohan'ny hampidirana vokatra na handray commande
+function shModeAsk(next){
+  const inn=document.getElementById("ms-in");if(!inn)return;
+  const pick=async m=>{try{await msCall({shop:"setmode",mode:m});next()}catch(e){alert(msErr(e))}};
+  inn.replaceChildren(msHead(msL("Fomba fandoavana","Mode de paiement","Payment mode"),()=>shList(false)),
+    H("p",{cls:"mu",style:"margin-top:10px"},msL("Safidio ny fomba fandoavana ny 1% alohan'ny hampidirana vokatra na handray commande.","Choisissez comment payer le 1% avant de publier un article ou d’accepter une commande.","Choose how to pay the 1% before publishing an item or accepting an order.")),
+    H("button",{style:BP+";width:100%;margin-top:12px",on:{click:()=>pick(1)}},msL("Aloa rehefa feno 10 000 Ar","Payer dès 10 000 Ar","Pay at 10,000 Ar")),
+    H("button",{style:BS+";width:100%;margin-top:8px",on:{click:()=>pick(2)}},msL("Aloa isam-bolana","Payer chaque mois","Pay monthly")),
+    H("p",{cls:"mu",style:"margin-top:12px"},msL("Tsy maintsy aloa isam-bolana ny 1% nalana, na dia tsy feno 10 000 Ar aza. Ny volana voalohany dia maimaim-poana.","Le 1% doit être payé chaque mois, même sous 10 000 Ar. Le premier mois est gratuit.","The 1% must be paid every month, even under 10,000 Ar. The first month is free.")));
+}
+async function shForm(){
+  msView="shop";const inn=document.getElementById("ms-in");if(!inn)return;
+  let mode=1;try{mode=(await api("/api/chat?shop=orders")).bill.mode}catch(e){}
+  if(!mode)return shModeAsk(shForm);
+  shFormBody();
+}
+function shFormBody(){
   msView="shop";const inn=document.getElementById("ms-in");if(!inn)return;shSeq++;
   let photo="";
   const field=(ph,extra)=>H("input",{style:IN,placeholder:ph,...extra});
@@ -3387,7 +3406,7 @@ function shForm(){
     if(!title.value.trim()||!place.value.trim()||!p){msSetErr(msL("Fenoy ny anarana, vidiny ary toerana.","Remplissez le nom, le prix et le lieu.","Fill in name, price and place."));return}
     send.disabled=true;
     try{await msCall({shop:"add",cat,title:title.value,price:p,place:place.value,descr:descr.value,photo,stock:Number(stock.value.replace(/\D/g,""))||1});shList(true)}
-    catch(e){if(e&&(e.error==="fee_due"||e.code==="fee_due"))alert("Aloavy aloha ny 1% (Ny fanafarako).");msSetErr(msErr(e));send.disabled=false}}}},msL("Avoaka","Publier","Publish"));
+    catch(e){if(e&&e.error==="mode_needed"){shModeAsk(shForm);return}if(e&&(e.error==="fee_due"||e.code==="fee_due"))alert("Aloavy aloha ny 1% (Ny fanafarako).");msSetErr(msErr(e));send.disabled=false}}}},msL("Avoaka","Publier","Publish"));
   inn.replaceChildren(msHead(msL("Hivarotra","Vendre","Sell"),()=>shList(false)),file,prev,title,price,stock,csel,place,descr,msg,send);
 }
 
