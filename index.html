@@ -2695,18 +2695,40 @@ const msErr=e=>ms().errs[(e&&(e.code||e.error))]||ms().err;
 const msSetErr=t=>{const e=document.getElementById("ms-msg");if(e)e.textContent=t||""};
 let msList=[],msCur=null,msView="list",msTimer=null,msListErr="",msCount=0;
 
-const CATS2=[["","Sokajy rehetra","Toutes les catégories","All categories"],["phone","Finday","Téléphones","Phones"],["clothes","Akanjo","Vêtements","Clothes"],["food","Sakafo","Alimentation","Food"],["home","Trano","Maison","Home"],["vehicle","Fiara/moto","Auto/moto","Vehicles"],["other","Hafa","Autres","Other"]];
+const CATS2=[["","Sokajy rehetra","Toutes les catégories","All categories"],["phone","Elektronika","Électronique","Electronics"],["audio","Audio","Audio","Audio"],["clothes","Akanjo","Vêtements","Clothes"],["food","Sakafo","Alimentation","Food"],["home","Trano","Maison","Home"],["vehicle","Fiara/moto","Auto/moto","Vehicles"],["other","Hafa","Autres","Other"]];
 let shF={cat:"",min:"",max:"",place:"",fav:""};
 const shQ=()=>Object.entries(shF).filter(([k])=>k!=="open").map(([k,v])=>v?"&"+k+"="+encodeURIComponent(v):"").join("");
 const shSel=(v,fn)=>{const s=H("select",{style:IN,on:{change:e=>fn(e.target.value)}},...CATS2.map(([k,...l])=>H("option",{value:k},msL(...l))));s.value=v;return s};
+const shSvg=(d,s,c)=>{const e=H("span",{style:"display:inline-flex;vertical-align:middle;color:"+(c||"currentColor")});e.innerHTML='<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';return e};
+const SHI={"":'<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>',phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',audio:'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1"/><rect x="17" y="14" width="4" height="6" rx="1"/>',home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',clothes:'<path d="M8 3l-5 4 3 4 2-1v10h8V10l2 1 3-4-5-4a4 4 0 0 1-8 0z"/>',vehicle:'<path d="M3 16v-4l2-5h14l2 5v4zM6 16v3M18 16v3M3 12h18"/>',food:'<path d="M6 3v18M4 3v5a2 2 0 0 0 4 0V3M17 3c-3 2-3 8 0 10v8"/>',other:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>',filter:'<path d="M4 7h16M7 12h10M10 17h4"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',cam:'<path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>',chat:'<path d="M4 20l2-4a8 7 0 1 1 3 3z"/>',money:'<circle cx="12" cy="12" r="9"/><path d="M15 9c-1-2-6-2-6 1s6 2 6 4-5 3-6 1M12 6v12"/>'};
 function shBar(){
   const f=(k,p,n)=>H("input",{style:IN,placeholder:p,value:shF[k],inputmode:n?"numeric":"text",on:{change:e=>{shF[k]=n?e.target.value.replace(/\D/g,""):e.target.value;shList(false)}}});
-  const bt=(l,fn)=>H("button",{cls:"shx",style:BS,on:{click:fn}},l);
   const more=H("div",{style:"display:"+(shF.open?"grid":"none")+";grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"},f("place",msL("Toerana","Lieu","Place")),f("min",msL("Vidiny ambany","Prix minimum","Min price"),1),f("max",msL("Vidiny ambony","Prix maximum","Max price"),1));
-  const ic={"": "🛍️", "phone": "📱", "clothes": "👕", "food": "🍲", "home": "🏠", "vehicle": "🚗", "other": "📦"};
-  const cats=H("div",{style:"display:flex;gap:8px;overflow-x:auto;padding:8px 0 4px"},...CATS2.map(([k,...l])=>H("button",{style:"flex:none;border:0;border-radius:14px;padding:10px 14px;font-weight:700;cursor:pointer;color:#fff;background:"+(shF.cat===k?"linear-gradient(135deg,#1d4ed8,#7c3aed)":"#3b6fe0"),on:{click:()=>{shF.cat=k;shList(false)}}},ic[k]+" "+msL(...l))));
-  const tog=H("button",{cls:"shx",style:BS+";width:100%;margin-top:6px",on:{click:()=>{shF.open=shF.open?"":"1";more.style.display=shF.open?"grid":"none"}}},"⚙️ "+msL("Sivana","Filtres","Filters"));
-  return H("div",null,cats,tog,more,H("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"},bt((shF.fav?"★ ":"☆ ")+msL("Tiako","Favoris","Favorites")+(shF.fav?" ✓":""),()=>{shF.fav=shF.fav?"":"1";shList(false)}),bt("📦 "+msL("Nafariko","Mes commandes","My orders"),shOrders)));
+  const chip=(k,label,fn,on)=>H("button",{style:"width:auto;margin:0;box-shadow:none;flex:none;display:flex;align-items:center;gap:6px;border:0;border-radius:12px;padding:12px 13px;font-weight:700;font-size:14px;cursor:pointer;color:#fff;background:"+(on?"#173ea8":"#2563eb"),on:{click:fn}},shSvg(SHI[k],19),label);
+  const cats=H("div",{style:"display:flex;gap:8px;overflow-x:auto;padding:12px 0 8px;scrollbar-width:none"},...CATS2.map(([k,...l])=>chip(k,k?msL(...l):msL("Rehetra","Tout","All"),()=>{shF.cat=k;shList(false)},shF.cat===k)),chip("filter",msL("Sivana","Filtres","Filters"),()=>{shF.open=shF.open?"":"1";more.style.display=shF.open?"grid":"none"},false));
+  const soft=(label,fn)=>H("button",{style:"width:auto;margin:0;box-shadow:none;border:0;border-radius:14px;padding:14px;font-weight:700;font-size:15px;cursor:pointer;background:rgba(100,116,139,.13);color:#1d4ed8",on:{click:fn}},label);
+  return H("div",null,cats,more,H("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px"},soft((shF.fav?"★ ":"☆ ")+msL("Tiako","Favoris","Favorites")+(shF.fav?" ✓":""),()=>{shF.fav=shF.fav?"":"1";shList(false)}),soft("📦 "+msL("Nafariko","Mes commandes","My orders"),shOrders)));
+}
+const shH=(title,fn)=>H("div",{style:"display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:8px"},H("b",{style:"font-size:19px"},title),H("button",{style:"width:auto;margin:0;box-shadow:none;border:0;background:none;color:#1d4ed8;font-size:15px;cursor:pointer;white-space:nowrap",on:{click:fn}},msL("Hijery rehetra","Voir tout","See all")+" →"));
+function shSellers(goods,list){
+  const m=new Map();goods.filter(g=>g.user&&!g.mine).forEach(g=>{const s=m.get(g.user)||{user:g.user,name:(g.name||g.user).replace(" ✅",""),ver:g.ver,n:0};s.n++;m.set(g.user,s)});
+  const fol=u=>msGet("follow_"+u)==="1",all=[...m.values()].sort((a,b)=>fol(b.user)-fol(a.user)||!!b.ver-!!a.ver);
+  if(!all.length)return null;
+  const row=H("div",{style:"display:flex;gap:10px;overflow-x:auto;padding:10px 2px 14px;scrollbar-width:none"},...all.map((s,n)=>{
+    const lab=()=>fol(s.user)?msL("Arahina ✓","Suivi ✓","Following ✓"):msL("Araho","Suivre","Follow");
+    const b=H("button",{style:"width:auto;margin:0;box-shadow:none;border:0;border-radius:999px;background:#2563eb;color:#fff;font-weight:700;padding:9px;width:100%;margin-top:8px;cursor:pointer",on:{click:e=>{e.stopPropagation();msPut("follow_"+s.user,fol(s.user)?"":"1");b.textContent=lab()}}},lab());
+    return H("div",{style:"flex:0 0 31%;min-width:112px;text-align:center;padding:10px 6px;border-radius:16px;background:var(--card,#fff);box-shadow:0 3px 14px rgba(20,40,90,.13);cursor:pointer",on:{click:()=>list.replaceChildren(...goods.filter(g=>g.user===s.user).map(g=>shCard(g,false)))}},
+      H("div",{style:"width:72px;height:72px;border-radius:50%;margin:auto;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:#fff;background:"+["#7c3aed","#3b73c9","#e4572e"][n%3]},s.name.charAt(0).toUpperCase()),
+      H("div",{style:"font-weight:800;font-size:13px;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"},s.name+(s.ver?" ✅":"")),
+      H("div",{cls:"mu",style:"font-size:12px"},s.n+" "+msL("vokatra","articles","items")),b)}));
+  return H("div",null,shH(msL("Mpivarotra akaiky anao","Vendeurs près de vous","Sellers near you"),()=>{row.style.flexWrap=row.style.flexWrap?"":"wrap"}),row);
+}
+function shNav(){
+  const unread=msList.filter(x=>msGet("mute_"+x.user)!=="1").reduce((a,x)=>a+(x.status==="ok"?(x.unread||0):(x.status==="pending"&&!x.sent?1:0)),0);
+  const it=(k,label,fn,on,n)=>H("button",{style:"width:auto;margin:0;box-shadow:none;flex:1;position:relative;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:"+(on?800:500)+";color:"+(on?"#1d4ed8":"#64748b"),on:{click:fn}},shSvg(SHI[k],26),label,n?H("span",{style:"position:absolute;top:-4px;right:18%;background:#dc2626;color:#fff;border-radius:999px;min-width:18px;font-size:11px"},String(n)):null);
+  const to=x=>()=>{msClose();go(x)};
+  return H("div",{style:"position:fixed;left:0;right:0;bottom:0;display:flex;padding:10px 4px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card,#fff);border-radius:22px 22px 0 0;box-shadow:0 -4px 18px rgba(20,40,90,.12)"},
+    it("home",msL("Fandraisana","Accueil","Home"),to("home"),true),it("money",msL("Trosa","Dettes","Debts"),to("dettes")),it("",msL("Tsena","Marché","Market"),()=>shList(false)),it("chat",msL("Hafatra","Messages","Messages"),()=>msOpen(),false,unread),it("user",msL("Mombamomba","Profil","Profile"),to("me")));
 }
 // Laharana Mobile Money an'ny ARO. Rehefa tonga ny puce Yas: soloy ao amin'ny const PAY ny laharana MVola
 const ARO_MVOLA=PAY.MVola.includes("00 000")?"":PAY.MVola;
@@ -3286,17 +3308,16 @@ async function shContact(g,order){
 const shImg=g=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(g.photo||"")?g.photo:"";
 const shSold=()=>msL("LAFO","VENDU","SOLD");
 function shCard(g,mine){
-  const src=shImg(g),box="width:100%;aspect-ratio:1/1;border-radius:14px;display:block";
+  const src=shImg(g),box="width:100%;aspect-ratio:1/1;border-radius:14px 14px 0 0;display:block";
   const fresh=Date.now()-g.created<7*86400000,sold=g.status==="sold";
-  const heart=H("button",{"aria-label":msL("Tiako","Favoris","Favorites"),style:"position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:#fff;color:#e11d48;font-size:20px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)",on:{click:async e=>{e.stopPropagation();try{await msCall({shop:"fav",id:g.id});g.fav=!g.fav;heart.textContent=g.fav?"♥":"♡"}catch(x){alert(msErr(x))}}}},g.fav?"♥":"♡");
-  return H("div",{role:"button",tabindex:"0",style:"position:relative;cursor:pointer;min-width:0;padding:6px;border-radius:18px;background:var(--card,rgba(127,127,127,.06));box-shadow:0 3px 14px rgba(20,40,90,.14)",on:{click:()=>shDetail(g,mine),keydown:e=>{if(e.key==="Enter")shDetail(g,mine)}}},
+  const heart=H("button",{"aria-label":msL("Tiako","Favoris","Favorites"),style:"padding:0;margin:0;position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:#fff;color:#e11d48;font-size:20px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)",on:{click:async e=>{e.stopPropagation();try{await msCall({shop:"fav",id:g.id});g.fav=!g.fav;heart.textContent=g.fav?"♥":"♡"}catch(x){alert(msErr(x))}}}},g.fav?"♥":"♡");
+  return H("div",{role:"button",tabindex:"0",style:"position:relative;cursor:pointer;min-width:0;overflow:hidden;border-radius:16px;background:var(--card,#fff);box-shadow:0 3px 14px rgba(20,40,90,.14)",on:{click:()=>shDetail(g,mine),keydown:e=>{if(e.key==="Enter")shDetail(g,mine)}}},
     src?H("img",{src,alt:g.title,loading:"lazy",style:box+";object-fit:cover"}):H("div",{style:box+";background:rgba(127,127,127,.18);display:flex;align-items:center;justify-content:center;font-size:40px"},"🛍️"),
-    sold||fresh?H("span",{style:"position:absolute;top:12px;left:12px;padding:3px 9px;border-radius:8px;color:#fff;font-size:11px;font-weight:800;background:"+(sold?"#ea580c":"#0d9488")},sold?shSold():msL("Vaovao","Neuf","New")):null,
+    sold||fresh?H("span",{style:"position:absolute;top:12px;left:8px;padding:4px 10px;border-radius:8px;color:#fff;font-size:11px;font-weight:800;background:"+(sold?"#ea580c":"#0d9488")},sold?shSold():msL("Vaovao","Neuf","New")):null,
     g.mine?null:heart,
-    H("div",{style:"padding:8px 4px 0;font-size:18px;font-weight:800;color:#1d4ed8"},shAr(g.price)),
-    H("div",{style:"padding:2px 4px;font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden"},g.title),
-    H("div",{cls:"mu",style:"font-size:12px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"},"📍 "+g.place),
-    g.name?H("div",{cls:"mu",style:"font-size:12px;padding:0 4px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"},g.name):null);
+    H("div",{style:"padding:10px 10px 0;font-size:21px;font-weight:800;color:#1537b0"},shAr(g.price)),
+    H("div",{style:"padding:2px 10px;font-size:15px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"},g.title),
+    H("div",{style:"display:flex;gap:4px;align-items:center;padding:4px 8px 10px;font-size:11px"},H("span",{style:"flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"},"📍 "+g.place+(g.name?" • "+g.name.replace(" ✅",""):"")),g.ver?H("span",{style:"background:#ccfbf1;color:#0f766e;border-radius:6px;padding:1px 5px"},msL("Voamarina","Vérifié","Verified")):null));
 }
 function shDetail(g,mine){
   const inn=document.getElementById("ms-in");if(!inn)return;shSeq++;
@@ -3334,13 +3355,17 @@ async function shList(mine){
       const more=j.goods.length===15?wide(H("button",{style:BS,on:{click:()=>{more.remove();load(j.goods[14].id)}}},msL("Hijery hafa","Voir plus","More"))):null;
       const nodes=[...j.goods.map(g=>shCard(g,mine)),more].filter(Boolean);
       const bb=!before&&j.bill&&Date.now()>j.bill.due?shBill(j.bill,()=>shList(mine)):null;if(bb)nodes.unshift(wide(bb));
+      if(!before&&!mine){const sv=shSellers(j.goods,list);sellers.replaceChildren(...(sv?[sv]:[]))}
       if(before)list.append(...nodes);else list.replaceChildren(...(nodes.length?nodes:[wide(H("p",{cls:"mu"},msL("Mbola tsy misy vokatra.","Aucun article pour l’instant.","No items yet.")))]));
     }catch(e){list.replaceChildren(wide(H("p",{cls:"mu"},msErr(e))))}};
   const chip=(l,fn,on)=>H("button",{cls:"shx",style:"border:0;border-radius:999px;padding:9px 14px;font-weight:700;font-size:14px;white-space:nowrap;cursor:pointer;color:"+(on?"#fff":"inherit")+";background:"+(on?"#2563eb":"rgba(127,127,127,.18)"),on:{click:fn}},l);
-  inn.replaceChildren(msHead(mine?msL("Ny vokatro","Mes articles","My items"):"🛍️ "+msL("Tsena","Marché","Market"),mine?()=>shList(false):null),
-    H("div",{style:"display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px"},
-      chip("📷 "+msL("Hivarotra","Vendre","Sell"),shForm,true),chip("👤 "+msL("Ny vokatro","Mes articles","My items"),()=>shList(!mine),mine),chip("💬 "+msL("Hafatra","Messagerie","Messages"),()=>msOpen())),
-    H("input",{style:IN,type:"search",placeholder:"🔍 "+msL("Hitady vokatra na toerana","Chercher un article ou un lieu","Search item or place"),on:{input:e=>{term=e.target.value;clearTimeout(timer);timer=setTimeout(()=>load(),400)}}}),mine?null:shBar(),mine?null:H("div",{style:"font-size:19px;font-weight:800;margin-top:14px"},msL("Natolotra ho anao","Recommandé pour vous","Recommended for you")),list);
+  const search=H("div",{style:"display:flex;align-items:center;gap:10px;margin-top:8px;padding:4px 14px;border-radius:14px;background:rgba(100,116,139,.13)"},shSvg(SHI.search,22),H("input",{type:"search",style:"flex:1;min-width:0;border:0;background:transparent!important;box-shadow:none!important;border:0!important;margin:0;color:inherit;font-size:15px;padding:12px 0;outline:0",placeholder:msL("Hitady vokatra, toerana...","Rechercher un article, un lieu...","Search item, place..."),on:{input:e=>{term=e.target.value;clearTimeout(timer);timer=setTimeout(()=>load(),400)}}}));
+  const top=(k,label,fn,on,n)=>H("button",{style:"width:auto;margin:0;box-shadow:none;flex:1 0 auto;position:relative;display:flex;align-items:center;justify-content:center;gap:5px;border:0;border-radius:999px;padding:12px 9px;font-weight:800;font-size:13.5px;cursor:pointer;"+(on?"color:#fff;background:linear-gradient(100deg,#1d9bf0,#4f46e5);box-shadow:0 6px 16px rgba(79,70,229,.35)":"color:inherit;background:rgba(100,116,139,.15)"),on:{click:fn}},shSvg(SHI[k],21),label);
+  const head=msHead(mine?msL("Ny vokatro","Mes articles","My items"):msL("Tsena","Marché","Market"),mine?()=>shList(false):null);
+  if(!mine){const w=head.querySelector(".ms-who");if(w){w.style.fontSize="30px";w.querySelectorAll("*").forEach(n=>n.style.fontSize="30px");const bag=shSvg(SHI[""],40,"#6d28d9");bag.style.marginRight="8px";w.prepend(bag)}}
+  const sellers=H("div",null);
+  inn.replaceChildren(head,H("div",{style:"display:flex;gap:6px;overflow-x:auto;padding:6px 2px 10px;scrollbar-width:none"},top("cam",msL("Hivarotra","Vendre","Sell"),shForm,true),top("user",msL("Ny vokatro","Mes articles","My items"),()=>shList(!mine),false),top("chat",msL("Hafatra","Messages","Messages"),()=>msOpen(),false)),
+    search,mine?null:shBar(),mine?null:shH(msL("Natolotra ho anao","Recommandés pour vous","Recommended for you"),()=>{shF={cat:"",min:"",max:"",place:"",fav:""};shList(false)}),list,sellers,H("div",{style:"height:90px"}),shNav());
   load();
 }
 function shForm(){
