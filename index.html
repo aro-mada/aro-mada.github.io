@@ -1526,11 +1526,25 @@ function calcIt(){
   const r=o==="+"?a+b:o==="−"?a-b:o==="×"?a*b:(b?a/b:0);
   $("cres").textContent=Number(r).toLocaleString("fr-FR",{maximumFractionDigits:2});
 }
+const WHEEL_LBL=["+1","+2","+3","+5","+10","+20","👑1j","✖"];
+const WHEEL_COL=["#6366f1","#ec4899","#14b8a6","#f59e0b","#8b5cf6","#22c55e","#0ea5e9","#64748b"];
+function wheelSVG(){
+  const C=120,R=112,N=WHEEL_LBL.length,SEG=360/N;
+  const pt=(a,r)=>[C+r*Math.sin(a*Math.PI/180),C-r*Math.cos(a*Math.PI/180)];
+  let s="";
+  for(let i=0;i<N;i++){
+    const mid=i*SEG+SEG/2,[x1,y1]=pt(mid-SEG/2,R),[x2,y2]=pt(mid+SEG/2,R);
+    s+=`<path d="M${C} ${C} L${x1.toFixed(2)} ${y1.toFixed(2)} A${R} ${R} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z" fill="${WHEEL_COL[i]}" stroke="#fff" stroke-width="2"/>`;
+    const [tx,ty]=pt(mid,R*0.66),rot=(mid>90&&mid<270)?mid+90:mid-90;
+    s+=`<text x="${tx.toFixed(2)}" y="${ty.toFixed(2)}" fill="#fff" font-size="18" font-weight="800" text-anchor="middle" dominant-baseline="middle" transform="rotate(${rot.toFixed(1)} ${tx.toFixed(2)} ${ty.toFixed(2)})">${WHEEL_LBL[i]}</text>`;
+  }
+  return `<svg id="wheel" viewBox="0 0 240 240" width="240" height="240" style="transition:transform 4s cubic-bezier(.15,.7,.1,1);transform-origin:50% 50%;filter:drop-shadow(0 10px 24px rgba(37,99,235,.35));max-width:100%;height:auto"><circle cx="120" cy="120" r="118" fill="#1e3a8a"/>${s}<circle cx="120" cy="120" r="20" fill="#fff"/><circle cx="120" cy="120" r="8" fill="#1e3a8a"/></svg>`;
+}
 function spinCard(){
   return `<div class="card"><h3>${t("spinTitle")}</h3>
     <div class="mu">${t("pointsNow")}: <b>${ME.points||0}</b> · ${t("lottery")}: <b>${Math.floor((ME.points||0)/20)}</b></div>
     <div class="mu">${t("pointsTxt")}</div>
-    <div style="text-align:center;margin:8px 0"><div style="font-size:22px">▼</div><div id="wheel" style="position:relative;width:220px;height:220px;margin:auto;border-radius:50%;border:6px solid #1d4ed8;background:conic-gradient(#2563eb 0deg 36deg,#b45309 36deg 72deg,#15803d 72deg 108deg,#dc2626 108deg 144deg,#7c3aed 144deg 180deg,#0f766e 180deg 216deg,#c2410c 216deg 252deg,#be185d 252deg 288deg,#4338ca 288deg 324deg,#475569 324deg 360deg);transition:transform 4s cubic-bezier(.15,.7,.1,1)">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<b style="position:absolute;left:0;top:0;width:100%;height:100%;text-align:center;color:#fff;font-size:18px;line-height:52px;transform:rotate(${n*36-18}deg)">+${n}</b>`).join("")}</div></div>
+    <div style="text-align:center;margin:8px 0"><div style="font-size:22px">▼</div>${wheelSVG()}</div>
     <button id="spinb" ${spinReady()?"":"disabled"} onclick="spin()">${spinReady()?t("spinBtn"):t("spinWait")(fmtWait((ME.last_spin||0)+DAY-Date.now()))}</button></div>`;
 }
 async function spin(){
@@ -1539,13 +1553,20 @@ async function spin(){
     const j=await api("/api/spin",{method:"POST"});
     ME.points=j.points;ME.last_spin=Date.now();
     const w=document.getElementById("wheel");
-    if(w){w.style.transform="rotate("+(2160-(j.gain*36-18))+"deg)";await new Promise(r=>setTimeout(r,4200))}
-    alert("🎉 "+t("spinGot")(j.gain));
+    if(w){const SEG=360/WHEEL_LBL.length,center=j.idx*SEG+SEG/2;w.style.transform="rotate("+(1800-center)+"deg)";await new Promise(r=>setTimeout(r,4200))}
+    if(j.prem){try{ME=await api("/api/me")}catch(e){}}
+    alert(spinMsg(j));
     render();
   }catch(e){
     if(e.code==="spin_wait"){ME.last_spin=Date.now()-DAY+(e.wait||0);render();return}
     alert(errMsg(e));
   }
+}
+function spinMsg(j){
+  const L=LANG==="fr"||LANG==="en"?LANG:"mg";
+  if(j.prem)return {mg:"👑 Nahazo andro Premium 1!",fr:"👑 1 jour Premium gagné !",en:"👑 1 day of Premium won!"}[L];
+  if(!j.gain)return {mg:"Tsy nahazo fihetsehana androany. Miverena rahampitso.",fr:"Rien cette fois. Revenez demain.",en:"Nothing this time. Come back tomorrow."}[L];
+  return t("spinGot")(j.gain);
 }
 
 // Réseaux sociaux : collez l'adresse (https://…) de chaque page ; une icône vide reste grisée
@@ -2068,7 +2089,9 @@ function notifView(){
 }
 
 let GM=null;
-function gNew(){const e=["🐟","🌴","🦎","🍍","🥭","🐢","🌺","🦋"];const a=e.concat(e).map((v,i)=>({v,s:0,i}));for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}GM={c:a,o:[],m:0,lock:false};render()}
+function gNew(){const e=["🐟","🌴","🦎","🍍","🥭","🐢","🌺","🦋"];const a=e.concat(e).map((v,i)=>({v,s:0,i}));for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  GM={c:a,o:[],m:0,lock:true};const g=GM;a.forEach(c=>{c.s=1});render();
+  setTimeout(()=>{if(GM!==g)return;g.c.forEach(c=>{if(c.s===1)c.s=0});g.lock=false;render()},3000)}
 function gFlip(i){if(!GM||GM.lock)return;const c=GM.c[i];if(c.s)return;c.s=1;GM.o.push(i);
   if(GM.o.length===2){GM.m++;const[a,b]=GM.o;if(GM.c[a].v===GM.c[b].v){GM.c[a].s=2;GM.c[b].s=2;GM.o=[]}else{GM.lock=true;render();setTimeout(()=>{GM.c[a].s=0;GM.c[b].s=0;GM.o=[];GM.lock=false;render()},700);return}}
   render()}
@@ -2445,10 +2468,91 @@ function dailyCard(){
 const _gFlip0=gFlip;
 gFlip=function(i){
   _gFlip0(i);
-  if(GM&&!GM.lock&&!GM.done&&GM.c.every(c=>c.s===2)){GM.done=true;dyWin(GM.m)}
+  if(GM&&!GM.lock&&!GM.done&&GM.c.every(c=>c.s===2)){GM.done=true;dyWin(GM.m);gReport("mem",Math.min(10,Math.max(2,10-Math.floor(GM.m/3))))}
 };
 const _gameCard0=gameCard;
 gameCard=()=>dailyCard()+_gameCard0();
+
+/* ---- Lalao maro: mémoire, quiz, pendu, devinette ---- */
+let GSEL="mem",GQ=null,GP=null,GG=null;
+const GAMES=[["mem",{mg:"Fitadidiana",fr:"Mémoire",en:"Memory"}],["quiz",{mg:"Quiz",fr:"Quiz",en:"Quiz"}],["pendu",{mg:"Pendu",fr:"Pendu",en:"Hangman"}],["guess",{mg:"Devinette",fr:"Devinette",en:"Guess"}]];
+const gLoc=o=>o[LANG]||o.mg;
+const GQ_BANK=[
+ ["Quelle est la capitale de Madagascar ?",["Toamasina","Antananarivo","Toliara","Mahajanga"],1],
+ ["Quel est le plus grand océan du monde ?",["Atlantique","Indien","Arctique","Pacifique"],3],
+ ["Quelle est la plus grande île du monde ?",["Madagascar","Bornéo","Groenland","Nouvelle-Guinée"],2],
+ ["Qui a écrit « Les Misérables » ?",["Émile Zola","Victor Hugo","Balzac","Molière"],1],
+ ["Quelle planète est la plus proche du Soleil ?",["Vénus","Mars","Mercure","Terre"],2],
+ ["Quel est le symbole chimique de l’or ?",["Ag","Au","Or","Gd"],1],
+ ["Combien vaut la somme des angles d’un triangle ?",["90°","180°","270°","360°"],1],
+ ["En quelle année la Déclaration universelle des droits de l’homme a-t-elle été adoptée ?",["1945","1948","1958","1963"],1],
+ ["Que signifie « pacta sunt servanda » ?",["Les contrats doivent être respectés","Les accords sont nuls","La loi est rétroactive","Le juge est indépendant"],0],
+ ["Que signifie « lex specialis » ?",["La loi générale prime","La loi spéciale déroge à la loi générale","La loi est abrogée","La loi est écrite"],1],
+ ["Quel principe dit « nul ne peut être puni sans loi préalable » ?",["Principe de légalité","Principe de publicité","Principe d’égalité","Principe de proportionnalité"],0],
+ ["Le droit administratif régit principalement…",["les relations entre particuliers","les relations entre l’administration et les administrés","les relations internationales","les contrats de travail"],1]
+];
+const GP_WORDS=["DROIT","JUSTICE","CONTRAT","LOI","JUGE","PREUVE","CODE","ETAT","PEINE","DELIT","AVOCAT","TRIBUNAL","CONSTITUTION","MADAGASCAR","ANTANANARIVO"];
+function gMenu(){return `<div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap">${GAMES.map(([k,n])=>`<button class="${GSEL===k?"":"o"}" style="width:auto;flex:1;min-width:100px;margin:0" onclick="gPick('${k}')">${gLoc(n)}</button>`).join("")}</div></div>`}
+window.gPick=k=>{GSEL=k;if(k==="quiz"&&!GQ)gqNew();if(k==="pendu"&&!GP)gpNew();if(k==="guess"&&!GG)ggNew();render()};
+async function gReport(game,pts){
+  try{const j=await api("/api/game",{method:"POST",body:JSON.stringify({game,pts})});
+    if(j&&!j.error){ME.points=j.points;render();if(j.gain)alert("+"+j.gain+" points")}
+  }catch(e){}
+}
+/* Quiz */
+function gqNew(){const pool=GQ_BANK.slice().sort(()=>Math.random()-.5).slice(0,5);
+  GQ={qs:pool.map(([q,o,c])=>{const ord=o.map((_,k)=>k).sort(()=>Math.random()-.5);return {q,o:ord.map(k=>o[k]),c:ord.indexOf(c)}}),i:0,sc:0,sel:null,done:false,rep:false}}
+function gQuizCard(){
+  if(!GQ)gqNew();const s=GQ;
+  if(s.done){
+    if(!s.rep){s.rep=true;gReport("quiz",Math.min(10,s.sc*2))}
+    return `<div class="card"><h3>❓ Quiz</h3><div class="mu">${gLoc({mg:"Vokatra",fr:"Score",en:"Score"})}: <b>${s.sc}/${s.qs.length}</b></div><button onclick="gqNew();render()">${gLoc({mg:"Averina",fr:"Rejouer",en:"Play again"})}</button></div>`;
+  }
+  const q=s.qs[s.i];
+  const opts=q.o.map((o,k)=>{let st="";if(s.sel!==null){if(k===q.c)st="background:#dcfce7;border:2px solid #16a34a;color:#111";else if(k===s.sel)st="background:#fee2e2;border:2px solid #dc2626;color:#111"}return `<button class="o" style="${st};margin:6px 0" ${s.sel!==null?"disabled":""} onclick="gqAns(${k})">${esc(o)}</button>`}).join("");
+  const last=s.i+1>=s.qs.length;
+  return `<div class="card"><h3>❓ Quiz</h3><div class="mu">${s.i+1}/${s.qs.length} · ${gLoc({mg:"Vokatra",fr:"Score",en:"Score"})}: ${s.sc}</div>
+    <div style="font-size:18px;font-weight:700;margin:12px 0">${esc(q.q)}</div>${opts}
+    ${s.sel!==null?`<button onclick="gqNext()">${last?gLoc({mg:"Vita",fr:"Terminer",en:"Finish"}):gLoc({mg:"Manaraka",fr:"Suivant",en:"Next"})}</button>`:""}</div>`;
+}
+window.gqAns=k=>{const s=GQ;if(!s||s.sel!==null)return;s.sel=k;if(k===s.qs[s.i].c)s.sc++;render()};
+window.gqNext=()=>{const s=GQ;if(!s)return;if(s.i+1<s.qs.length){s.i++;s.sel=null}else s.done=true;render()};
+/* Pendu */
+function gpNew(){GP={w:GP_WORDS[Math.floor(Math.random()*GP_WORDS.length)],g:[],err:0,done:false,rep:false,won:false}}
+function gPenduCard(){
+  if(!GP)gpNew();const s=GP;
+  const word=[...s.w].map(ch=>s.g.includes(ch)?ch:"_").join(" ");
+  const hearts="❤️".repeat(6-s.err)+"🖤".repeat(s.err);
+  const keys=[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(ch=>`<button class="o" style="width:auto;margin:3px;padding:8px 10px;min-width:40px" ${s.g.includes(ch)||s.done?"disabled":""} onclick="gpGuess('${ch}')">${ch}</button>`).join("");
+  return `<div class="card"><h3>🔤 ${gLoc({mg:"Pendu",fr:"Pendu",en:"Hangman"})}</h3>
+    <div style="font-size:24px;font-weight:800;letter-spacing:4px;margin:10px 0">${word}</div><div>${hearts}</div>
+    ${s.done?`<div class="card warn"><b>${s.won?gLoc({mg:"Nandresy!",fr:"Gagné !",en:"You won!"}):gLoc({mg:"Resy! Ny teny: ",fr:"Perdu ! Le mot : ",en:"Lost! The word: "})+s.w}</b></div><button onclick="gpNew();render()">${gLoc({mg:"Averina",fr:"Rejouer",en:"Play again"})}</button>`:""}
+    <div style="text-align:center;margin-top:10px">${keys}</div></div>`;
+}
+window.gpGuess=ch=>{const s=GP;if(!s||s.done||s.g.includes(ch))return;s.g.push(ch);if(!s.w.includes(ch))s.err++;
+  s.won=[...s.w].every(c=>s.g.includes(c))&&s.err<6;
+  s.done=s.won||s.err>=6;
+  if(s.won&&!s.rep){s.rep=true;gReport("pendu",4)}
+  render()};
+/* Devinette */
+function ggNew(){GG={t:1+Math.floor(Math.random()*100),h:[],done:false,won:false,rep:false}}
+function gGuessCard(){
+  if(!GG)ggNew();const s=GG;
+  const L=o=>gLoc(o);
+  return `<div class="card"><h3>🎯 ${L({mg:"Devinette",fr:"Devinette",en:"Guess"})}</h3>
+    <div class="mu">${L({mg:"Eritreo ny isa 1 ka hatramin'ny 100 (andrana 7)",fr:"Devine le nombre entre 1 et 100 (7 essais)",en:"Guess the number from 1 to 100 (7 tries)"})}: <b>${7-s.h.length}</b></div>
+    ${s.done
+      ?`<div class="card warn"><b>${s.won?L({mg:"Nandresy!",fr:"Bravo !",en:"Well done!"}):L({mg:"Resy! Ny isa: ",fr:"Perdu ! Le nombre : ",en:"Lost! The number: "})+s.t}</b></div><button onclick="ggNew();render()">${L({mg:"Averina",fr:"Rejouer",en:"Play again"})}</button>`
+      :`<div style="display:flex;gap:8px;margin-top:10px"><input id="ggIn" type="number" min="1" max="100" inputmode="numeric" style="flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid #bbb;font-size:16px"><button style="width:auto;margin:0" onclick="ggTry()">OK</button></div>`}
+    <div class="mu" style="margin-top:10px">${s.h.map(x=>`${x.v} ${x.arrow}`).join("<br>")}</div></div>`;
+}
+window.ggTry=()=>{const s=GG;if(!s||s.done)return;const el=document.getElementById("ggIn");const v=Math.floor(Number(el&&el.value));if(!(v>=1&&v<=100))return;
+  if(v===s.t){s.won=true;s.done=true;if(!s.rep){s.rep=true;gReport("guess",Math.max(1,8-(s.h.length+1)))}}
+  else{s.h.push({v,arrow:v<s.t?"⬆️":"⬇️"});if(s.h.length>=7)s.done=true}
+  render()};
+const _gameCardMem=gameCard;
+gameCard=()=>gMenu()+({mem:_gameCardMem,quiz:gQuizCard,pendu:gPenduCard,guess:gGuessCard}[GSEL]||_gameCardMem)();
+
 
 /* --- "Inona vaovao" : fanampiana --- */
 NEWS.mg.push("Torolàlana mitondra eo amin'ny Fandraisana","Fanamby isan'andro misy isa sy medaly");
@@ -3499,7 +3603,7 @@ async function msProfile(user){
   const found=msList.find(x=>x.user===u.user&&x.status==="ok");
   const msgB=H("button",{style:BP+";flex:1;border-radius:999px",on:{click:()=>{if(found)msOpenConv(found);else msSetErr(msL("Aza mbola namana ianao.","Vous n'êtes pas encore amis.","You are not friends yet."))}}},"💬 "+msL("Hafatra","Message","Message"));
   const row=(l,v)=>H("div",{style:"display:flex;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--ln)"},H("span",{cls:"mu"},l),H("b",{style:"text-align:right;word-break:break-word"},v));
-  const about=[u.job?row(msL("Asa","Métier","Job"),u.job):null,u.place?row(msL("Toerana","Lieu","Place"),u.place):null].filter(Boolean);
+  const about=[u.email?row(msL("E-mail","E-mail","Email"),u.email):null,u.job?row(msL("Asa","Métier","Job"),u.job):null,u.place?row(msL("Toerana","Lieu","Place"),u.place):null].filter(Boolean);
   const wall=H("div",null),stats=H("div",null),hls=H("div",null);
   const cover=H("div",{style:"position:relative;height:150px;border-radius:18px;background:linear-gradient(135deg,#2563eb,#7b3ff2);background-size:cover;background-position:center"});
   const tab=(l,pics)=>{const t=H("button",{style:"width:auto;margin:0;border:0;border-radius:999px;box-shadow:none;padding:9px 18px;font-weight:800;background:none;color:inherit",on:{click:()=>{tabs.querySelectorAll("button").forEach(x=>{x.style.background="none";x.style.color="inherit"});t.style.background="#dbe4ff";t.style.color="#1d4ed8";pfPage(u,()=>msProfile(user),pics,wall)}}},l);return t};
@@ -3830,7 +3934,7 @@ async function msMod(tab,arg){
       await page();put(purge(msL("Fafao ity resaka manontolo ity","Supprimer toute cette discussion","Delete this whole chat"),"conv",arg,()=>msMod("convs")),box);
     }else if(tab==="acts"){
       const msSeen=(el,type,x)=>{if(x.seen)return;x.seen=true;el.style.opacity=".6";el.style.borderLeft="4px solid #16a34a";el.style.paddingLeft="8px";el.append(H("div",{cls:"mu"},"✅ "+msL("efa jerena","Vu","Seen")));msCall({mod:"seen",type,ids:[x.id]}).catch(()=>{})};
-      const type=arg||"msg",sel=new Set(),boxes=[],list=H("div",null);let lastId=0;
+      const type=arg||"story",sel=new Set(),boxes=[],list=H("div",null);let lastId=0,topId=0;
       const types=[["msg",msL("Hafatra","Messages","Messages")],["gmsg","Groupes"],["post","Publications"],["story","Story"],["good","Tsena"],["pcom",msL("Hevitra profil","Commentaires profil","Profile comments")],["gcom",msL("Hevitra Tsena","Commentaires Tsena","Shop comments")]];
       const del=H("button",{style:BS+";flex:1;color:#dc2626"});
       const sync=()=>{del.textContent="🗑️ "+msL("Fafao ny voafidy","Supprimer la sélection","Delete selected")+" ("+sel.size+")";del.disabled=!sel.size};
@@ -3838,14 +3942,20 @@ async function msMod(tab,arg){
       del.addEventListener("click",async()=>{if(!sel.size||!confirm(msL("Fafana tanteraka ve? Tsy azo averina.","Supprimer définitivement ?","Delete permanently?")+" ("+sel.size+")"))return;
         del.disabled=true;const ids=[...sel];try{for(let k=0;k<ids.length;k+=40)await msCall({mod:"bulk",type,ids:ids.slice(k,k+40)})}catch(e){alert(msErr(e))}msMod("acts",type)});
       const more=H("button",{style:BS+";width:100%;margin-top:10px"},msL("Ireo taloha","Plus anciens","Older"));
-      const page=async()=>{const j=await load("mod=acts&type="+type+(lastId?"&before="+lastId:""));
-        j.items.forEach(x=>{lastId=x.id;const cb=H("input",{type:"checkbox",value:String(x.id),style:"width:22px;height:22px;flex:none;margin:0",on:{change:e=>{e.target.checked?sel.add(x.id):sel.delete(x.id);sync()}}});boxes.push(cb);
-          list.append(card(null,H("div",{style:"display:flex;gap:12px;align-items:flex-start"},cb,face(x.name,"linear-gradient(135deg,#6d28d9,#4338ca)",x.user),H("div",{style:"min-width:0;flex:1"+(x.seen?";opacity:.6;border-left:4px solid #16a34a;padding-left:8px":""),on:{click:e=>msSeen(e.currentTarget,type,x)}},H("b",null,x.name),x.seen?H("div",{cls:"mu"},"✅ "+msL("efa jerena","Vu","Seen")):null,x.gone?H("div",null,pill("#fee2e2","#b91c1c","🗑️ "+msL("Nofafan'ny tompony","Supprimé par son auteur","Deleted by its author"))):null,H("div",{style:"white-space:pre-wrap"},x.text),
+      const mk=x=>{const cb=H("input",{type:"checkbox",value:String(x.id),style:"width:22px;height:22px;flex:none;margin:0",on:{change:e=>{e.target.checked?sel.add(x.id):sel.delete(x.id);sync()}}});boxes.push(cb);
+        return card(null,H("div",{style:"display:flex;gap:12px;align-items:flex-start"},cb,face(x.name,"linear-gradient(135deg,#6d28d9,#4338ca)",x.user),H("div",{style:"min-width:0;flex:1"+(x.seen?";opacity:.6;border-left:4px solid #16a34a;padding-left:8px":""),on:{click:e=>msSeen(e.currentTarget,type,x)}},H("b",null,x.name),pill("#e0e7ff","#3730a3",(types.find(z=>z[0]===type)||[])[1]||type),x.seen?H("div",{cls:"mu"},"✅ "+msL("efa jerena","Vu","Seen")):null,x.gone?H("div",null,pill("#fee2e2","#b91c1c","🗑️ "+msL("Nofafan'ny tompony","Supprimé par son auteur","Deleted by its author"))):null,H("div",{style:"white-space:pre-wrap"},x.text),
             x.pic?H("button",{style:BS,on:{click:async e=>{const bt=e.currentTarget;try{x.seen=true;msCall({mod:"seen",type,ids:[x.id]}).catch(()=>{});const r=await load("mod=apic&type="+type+"&id="+x.id);bt.replaceWith(H("img",{src:r.data,alt:"sary",style:"max-width:100%;border-radius:12px"}))}catch(er){alert(msErr(er))}}}},msL("Hijery sary","Voir la photo","View photo")):null,
-            H("div",{cls:"mu",style:"font-size:13px"},when(x.created))))))});
+            H("div",{cls:"mu",style:"font-size:13px"},when(x.created)))))};
+      const page=async()=>{const j=await load("mod=acts&type="+type+(lastId?"&before="+lastId:""));
+        j.items.forEach(x=>{lastId=x.id;topId=Math.max(topId,x.id);list.append(mk(x))});
         more.style.display=j.items.length===40?"":"none";if(!lastId)list.append(none);msPaint(list)};
+      // Hafatra vaovao: mijery isaky ny 8 segondra ary asiana eo ambony ireo vaovao ihany (tsy mamerina ny lisitra rehetra)
+      const fresh=async()=>{const j=await load("mod=acts&poll=1&type="+type);
+        const news=j.items.filter(x=>x.id>topId).sort((a,b)=>a.id-b.id);if(!news.length)return;
+        none.remove();news.forEach(x=>{topId=Math.max(topId,x.id);list.prepend(mk(x))});msPaint(list)};
       more.addEventListener("click",()=>page().catch(e=>alert(msErr(e))));
       sync();await page();
+      if(type==="msg"){const tm=setInterval(()=>{if(seq!==msModSeq||!document.getElementById("ms-ov")){clearInterval(tm);return}fresh().catch(()=>{})},8000)}
       put(H("div",{style:"display:flex;gap:6px;overflow-x:auto;margin-top:10px"},...types.map(([k,l])=>H("button",{style:BS+";flex:none"+(k===type?";border:2px solid #2563eb":""),on:{click:()=>msMod("acts",k)}},l))),
         H("div",{style:"display:flex;gap:8px;margin-top:10px"},all,del),list,more);
     }else if(tab==="baiko"){
@@ -4241,13 +4351,13 @@ run();
 /* ARO : Ovaina ny mombamomba efa feno — anarana/daty/laharana tsy ovaina; "Moi uniquement" ho an'ny saha miafina */
 (function(){
 const PE={
-mg:{h:"Ovaina ny mombamomba",sex:"Lahy sa vavy",m:"Lahy",f:"Vavy",bp:"Toerana nahaterahana",pl:"Toerana misy anao izao",job:"Asa",un:"Solon'anarana",ln:"Anarana",fn:"Fanampin'anarana",birth:"Daty nahaterahana",phone:"Laharana finday",lock:"Tsy azo ovaina (administrateur ihany no afaka)",priv:"Fiarovana (Moi uniquement)",fixed:"Miseho foana: anarana, fanampin'anarana, sexe",pub:"Hita rehetra",me:"Izaho ihany",save:"Tehirizina",close:"Hiala",ok:"Voatahiry",err:"Nisy olana. Andramo indray.",bad_username:"Solon'anarana tsy mety (litera, isa, _ . ; 3-20 tarehy)",bad_input:"Tsy mety ny vaovao",username_taken:"Efa misy io solon'anarana io"},
-fr:{h:"Modifier le profil",sex:"Sexe",m:"Homme",f:"Femme",bp:"Lieu de naissance",pl:"Lieu de résidence actuel",job:"Métier",un:"Nom d’utilisateur",ln:"Nom",fn:"Prénom",birth:"Date de naissance",phone:"Numéro de téléphone",lock:"Non modifiable (réservé à l’administrateur)",priv:"Confidentialité (Moi uniquement)",fixed:"Toujours public : nom, prénom, sexe",pub:"Visible par tous",me:"Moi uniquement",save:"Enregistrer",close:"Fermer",ok:"Enregistré",err:"Échec. Réessayez.",bad_username:"Nom d’utilisateur invalide (lettres, chiffres, _ . ; 3-20)",bad_input:"Valeur invalide",username_taken:"Ce nom d’utilisateur est déjà pris"},
-en:{h:"Edit profile",sex:"Sex",m:"Male",f:"Female",bp:"Place of birth",pl:"Where you live now",job:"Job",un:"Username",ln:"Last name",fn:"First name",birth:"Date of birth",phone:"Phone number",lock:"Locked (admin only)",priv:"Privacy (Only me)",fixed:"Always public: name, first name, sex",pub:"Visible to all",me:"Only me",save:"Save",close:"Close",ok:"Saved",err:"Failed. Try again.",bad_username:"Invalid username (letters, digits, _ . ; 3-20)",bad_input:"Invalid value",username_taken:"Username already taken"}};
+mg:{h:"Ovaina ny mombamomba",sex:"Lahy sa vavy",m:"Lahy",f:"Vavy",bp:"Toerana nahaterahana",pl:"Toerana misy anao izao",job:"Asa",un:"Solon'anarana",ln:"Anarana",fn:"Fanampin'anarana",birth:"Daty nahaterahana",phone:"Laharana finday",lock:"Tsy azo ovaina (administrateur ihany no afaka)",priv:"Fiarovana (Moi uniquement)",fixed:"Miseho foana: anarana, fanampin'anarana, sexe",pub:"Hita rehetra",frd:"Namana ihany",mail:"E-mail",me:"Izaho ihany",save:"Tehirizina",close:"Hiala",ok:"Voatahiry",err:"Nisy olana. Andramo indray.",bad_username:"Solon'anarana tsy mety (litera, isa, _ . ; 3-20 tarehy)",bad_input:"Tsy mety ny vaovao",username_taken:"Efa misy io solon'anarana io"},
+fr:{h:"Modifier le profil",sex:"Sexe",m:"Homme",f:"Femme",bp:"Lieu de naissance",pl:"Lieu de résidence actuel",job:"Métier",un:"Nom d’utilisateur",ln:"Nom",fn:"Prénom",birth:"Date de naissance",phone:"Numéro de téléphone",lock:"Non modifiable (réservé à l’administrateur)",priv:"Confidentialité (Moi uniquement)",fixed:"Toujours public : nom, prénom, sexe",pub:"Visible par tous",frd:"Amis seulement",mail:"E-mail",me:"Moi uniquement",save:"Enregistrer",close:"Fermer",ok:"Enregistré",err:"Échec. Réessayez.",bad_username:"Nom d’utilisateur invalide (lettres, chiffres, _ . ; 3-20)",bad_input:"Valeur invalide",username_taken:"Ce nom d’utilisateur est déjà pris"},
+en:{h:"Edit profile",sex:"Sex",m:"Male",f:"Female",bp:"Place of birth",pl:"Where you live now",job:"Job",un:"Username",ln:"Last name",fn:"First name",birth:"Date of birth",phone:"Phone number",lock:"Locked (admin only)",priv:"Privacy (Only me)",fixed:"Always public: name, first name, sex",pub:"Visible to all",frd:"Friends only",mail:"Email",me:"Only me",save:"Save",close:"Close",ok:"Saved",err:"Failed. Try again.",bad_username:"Invalid username (letters, digits, _ . ; 3-20)",bad_input:"Invalid value",username_taken:"Username already taken"}};
 const T=()=>PE[LANG]||PE.mg;
 const ST="width:100%;box-sizing:border-box;padding:12px;margin:4px 0 10px;border:1px solid #bbb;border-radius:10px;font-size:16px;background:#fff;color:#111";
 const BT="width:100%;padding:13px;margin-top:8px;border:0;border-radius:10px;font-size:16px;";
-const PRIV=["birth","birth_place","place","job","phone"];
+const PRIV=["birth","birth_place","place","job","phone","email"];
 const close=()=>{const o=document.getElementById("pe");if(o)o.remove()};
 async function open(){
   close();
@@ -4259,13 +4369,13 @@ async function open(){
   o.style.cssText="position:fixed;inset:0;z-index:9000;overflow:auto;background:#f4f7fb;color:#111;padding:20px";
   const ro=(l,v,note)=>`<label>${l}<input value="${esc(v||"")}" disabled style="${ST};background:#eef1f6"></label><div style="font-size:12px;color:#64748b;margin:-6px 0 8px">${note||""}</div>`;
   const inp=(id,l,v,a)=>`<label>${l}<input id="pe_${id}" value="${esc(v||"")}" style="${ST}" ${a||""}></label>`;
-  const pr=(k,l)=>`<label>${l}<select id="pe_p_${k}" style="${ST}"><option value="public" ${p.privacy[k]!=="me"?"selected":""}>${s.pub}</option><option value="me" ${p.privacy[k]==="me"?"selected":""}>${s.me}</option></select></label>`;
+  const pr=(k,l)=>{const cur=p.privacy[k]||"public";return `<label>${l}<select id="pe_p_${k}" style="${ST}"><option value="public" ${cur==="public"?"selected":""}>${s.pub}</option><option value="friends" ${cur==="friends"?"selected":""}>${s.frd}</option><option value="me" ${cur==="me"?"selected":""}>${s.me}</option></select></label>`};
   o.innerHTML=`<div style="max-width:420px;margin:auto"><h2>${s.h}</h2>
-    ${ro(s.ln,p.last_name,s.lock)}${ro(s.fn,p.first_name,s.lock)}${ro(s.birth,p.birth,s.lock)}${ro(s.phone,p.phone,s.lock)}
+    ${ro(s.ln,p.last_name,s.lock)}${ro(s.fn,p.first_name,s.lock)}${ro(s.birth,p.birth,s.lock)}${ro(s.phone,p.phone,s.lock)}${ro(s.mail,p.email,s.lock)}
     <label>${s.sex}<select id="pe_sex" style="${ST}"><option value="M" ${p.sex==="M"?"selected":""}>${s.m}</option><option value="F" ${p.sex==="F"?"selected":""}>${s.f}</option></select></label>
     ${inp("birth_place",s.bp,p.birth_place)}${inp("place",s.pl,p.place)}${inp("job",s.job,p.job)}${inp("username",s.un,p.username,'autocapitalize="off"')}
     <h3 style="margin-top:18px">${s.priv}</h3><p style="font-size:13px">${s.fixed}</p>
-    ${pr("birth",s.birth)}${pr("birth_place",s.bp)}${pr("place",s.pl)}${pr("job",s.job)}${pr("phone",s.phone)}
+    ${pr("birth",s.birth)}${pr("birth_place",s.bp)}${pr("place",s.pl)}${pr("job",s.job)}${pr("phone",s.phone)}${pr("email",s.mail)}
     <p id="pe_msg" style="color:#c00"></p>
     <button id="pe_ok" style="${BT}background:#1A73E8;color:#fff">${s.save}</button>
     <button id="pe_out" style="${BT}background:transparent;color:#1A73E8">${s.close}</button></div>`;
