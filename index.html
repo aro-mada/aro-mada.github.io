@@ -2196,6 +2196,7 @@ function profile(){
     <span class="pill ${on?"gold":""}">${on?"★ ":""}${esc(pl)}</span></div>
   ${ME.admin&&!ME.email?`<div class="card warn">${t("emailWarn")}</div>`:""}
   <div class="card mlist">
+    ${row("user",(LANG==="fr"?"Modifier le profil":LANG==="en"?"Edit profile":"Ovaina ny mombamomba"),chev,"pfEditOpen()")}
     ${row("lock",t("sec_pw"),chev,"subTo('pw')")}
     ${row("shield",t("privacy_row"),chev,"location.href='confidentialite.html'")}
     ${row("globe",t("lang_app"),langSel("pl","setLangProfile(this.value)"))}
@@ -3828,6 +3829,7 @@ async function msMod(tab,arg){
         box.prepend(...[more,...j.msgs.map(row)].filter(Boolean))};
       await page();put(purge(msL("Fafao ity resaka manontolo ity","Supprimer toute cette discussion","Delete this whole chat"),"conv",arg,()=>msMod("convs")),box);
     }else if(tab==="acts"){
+      const msSeen=(el,type,x)=>{if(x.seen)return;x.seen=true;el.style.opacity=".6";el.style.borderLeft="4px solid #16a34a";el.style.paddingLeft="8px";el.append(H("div",{cls:"mu"},"✅ "+msL("efa jerena","Vu","Seen")));msCall({mod:"seen",type,ids:[x.id]}).catch(()=>{})};
       const type=arg||"msg",sel=new Set(),boxes=[],list=H("div",null);let lastId=0;
       const types=[["msg",msL("Hafatra","Messages","Messages")],["gmsg","Groupes"],["post","Publications"],["story","Story"],["good","Tsena"],["pcom",msL("Hevitra profil","Commentaires profil","Profile comments")],["gcom",msL("Hevitra Tsena","Commentaires Tsena","Shop comments")]];
       const del=H("button",{style:BS+";flex:1;color:#dc2626"});
@@ -3838,8 +3840,8 @@ async function msMod(tab,arg){
       const more=H("button",{style:BS+";width:100%;margin-top:10px"},msL("Ireo taloha","Plus anciens","Older"));
       const page=async()=>{const j=await load("mod=acts&type="+type+(lastId?"&before="+lastId:""));
         j.items.forEach(x=>{lastId=x.id;const cb=H("input",{type:"checkbox",value:String(x.id),style:"width:22px;height:22px;flex:none;margin:0",on:{change:e=>{e.target.checked?sel.add(x.id):sel.delete(x.id);sync()}}});boxes.push(cb);
-          list.append(card(null,H("div",{style:"display:flex;gap:12px;align-items:flex-start"},cb,face(x.name,"linear-gradient(135deg,#6d28d9,#4338ca)",x.user),H("div",{style:"min-width:0;flex:1"},H("b",null,x.name),x.gone?H("div",null,pill("#fee2e2","#b91c1c","🗑️ "+msL("Nofafan'ny tompony","Supprimé par son auteur","Deleted by its author"))):null,H("div",{style:"white-space:pre-wrap"},x.text),
-            x.pic?H("button",{style:BS,on:{click:async e=>{const bt=e.currentTarget;try{const r=await load("mod=apic&type="+type+"&id="+x.id);bt.replaceWith(H("img",{src:r.data,alt:"sary",style:"max-width:100%;border-radius:12px"}))}catch(er){alert(msErr(er))}}}},msL("Hijery sary","Voir la photo","View photo")):null,
+          list.append(card(null,H("div",{style:"display:flex;gap:12px;align-items:flex-start"},cb,face(x.name,"linear-gradient(135deg,#6d28d9,#4338ca)",x.user),H("div",{style:"min-width:0;flex:1"+(x.seen?";opacity:.6;border-left:4px solid #16a34a;padding-left:8px":""),on:{click:e=>msSeen(e.currentTarget,type,x)}},H("b",null,x.name),x.seen?H("div",{cls:"mu"},"✅ "+msL("efa jerena","Vu","Seen")):null,x.gone?H("div",null,pill("#fee2e2","#b91c1c","🗑️ "+msL("Nofafan'ny tompony","Supprimé par son auteur","Deleted by its author"))):null,H("div",{style:"white-space:pre-wrap"},x.text),
+            x.pic?H("button",{style:BS,on:{click:async e=>{const bt=e.currentTarget;try{x.seen=true;msCall({mod:"seen",type,ids:[x.id]}).catch(()=>{});const r=await load("mod=apic&type="+type+"&id="+x.id);bt.replaceWith(H("img",{src:r.data,alt:"sary",style:"max-width:100%;border-radius:12px"}))}catch(er){alert(msErr(er))}}}},msL("Hijery sary","Voir la photo","View photo")):null,
             H("div",{cls:"mu",style:"font-size:13px"},when(x.created))))))});
         more.style.display=j.items.length===40?"":"none";if(!lastId)list.append(none);msPaint(list)};
       more.addEventListener("click",()=>page().catch(e=>alert(msErr(e))));
@@ -4235,7 +4237,56 @@ const run=()=>{wait=false;icons(document.body);hub()};
 new MutationObserver(()=>{if(!wait){wait=true;requestAnimationFrame(run)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 run();
 })();</script>
-<script>window.addEventListener("load",function(){setTimeout(function(){var s=document.getElementById("splash");if(s){s.style.opacity="0";setTimeout(function(){s.remove()},800)}},8400)});</script></body></html>
+<script>window.addEventListener("load",function(){setTimeout(function(){var s=document.getElementById("splash");if(s){s.style.opacity="0";setTimeout(function(){s.remove()},800)}},8400)});</script><script>
+/* ARO : Ovaina ny mombamomba efa feno — anarana/daty/laharana tsy ovaina; "Moi uniquement" ho an'ny saha miafina */
+(function(){
+const PE={
+mg:{h:"Ovaina ny mombamomba",sex:"Lahy sa vavy",m:"Lahy",f:"Vavy",bp:"Toerana nahaterahana",pl:"Toerana misy anao izao",job:"Asa",un:"Solon'anarana",ln:"Anarana",fn:"Fanampin'anarana",birth:"Daty nahaterahana",phone:"Laharana finday",lock:"Tsy azo ovaina (administrateur ihany no afaka)",priv:"Fiarovana (Moi uniquement)",fixed:"Miseho foana: anarana, fanampin'anarana, sexe",pub:"Hita rehetra",me:"Izaho ihany",save:"Tehirizina",close:"Hiala",ok:"Voatahiry",err:"Nisy olana. Andramo indray.",bad_username:"Solon'anarana tsy mety (litera, isa, _ . ; 3-20 tarehy)",bad_input:"Tsy mety ny vaovao",username_taken:"Efa misy io solon'anarana io"},
+fr:{h:"Modifier le profil",sex:"Sexe",m:"Homme",f:"Femme",bp:"Lieu de naissance",pl:"Lieu de résidence actuel",job:"Métier",un:"Nom d’utilisateur",ln:"Nom",fn:"Prénom",birth:"Date de naissance",phone:"Numéro de téléphone",lock:"Non modifiable (réservé à l’administrateur)",priv:"Confidentialité (Moi uniquement)",fixed:"Toujours public : nom, prénom, sexe",pub:"Visible par tous",me:"Moi uniquement",save:"Enregistrer",close:"Fermer",ok:"Enregistré",err:"Échec. Réessayez.",bad_username:"Nom d’utilisateur invalide (lettres, chiffres, _ . ; 3-20)",bad_input:"Valeur invalide",username_taken:"Ce nom d’utilisateur est déjà pris"},
+en:{h:"Edit profile",sex:"Sex",m:"Male",f:"Female",bp:"Place of birth",pl:"Where you live now",job:"Job",un:"Username",ln:"Last name",fn:"First name",birth:"Date of birth",phone:"Phone number",lock:"Locked (admin only)",priv:"Privacy (Only me)",fixed:"Always public: name, first name, sex",pub:"Visible to all",me:"Only me",save:"Save",close:"Close",ok:"Saved",err:"Failed. Try again.",bad_username:"Invalid username (letters, digits, _ . ; 3-20)",bad_input:"Invalid value",username_taken:"Username already taken"}};
+const T=()=>PE[LANG]||PE.mg;
+const ST="width:100%;box-sizing:border-box;padding:12px;margin:4px 0 10px;border:1px solid #bbb;border-radius:10px;font-size:16px;background:#fff;color:#111";
+const BT="width:100%;padding:13px;margin-top:8px;border:0;border-radius:10px;font-size:16px;";
+const PRIV=["birth","birth_place","place","job","phone"];
+const close=()=>{const o=document.getElementById("pe");if(o)o.remove()};
+async function open(){
+  close();
+  const s=T();
+  let j;try{j=await api("/api/profile")}catch(e){return alert(s.err)}
+  const p=j&&j.profile;
+  if(!p||!p.last_name)return alert(s.err);
+  const o=document.createElement("div");o.id="pe";
+  o.style.cssText="position:fixed;inset:0;z-index:9000;overflow:auto;background:#f4f7fb;color:#111;padding:20px";
+  const ro=(l,v,note)=>`<label>${l}<input value="${esc(v||"")}" disabled style="${ST};background:#eef1f6"></label><div style="font-size:12px;color:#64748b;margin:-6px 0 8px">${note||""}</div>`;
+  const inp=(id,l,v,a)=>`<label>${l}<input id="pe_${id}" value="${esc(v||"")}" style="${ST}" ${a||""}></label>`;
+  const pr=(k,l)=>`<label>${l}<select id="pe_p_${k}" style="${ST}"><option value="public" ${p.privacy[k]!=="me"?"selected":""}>${s.pub}</option><option value="me" ${p.privacy[k]==="me"?"selected":""}>${s.me}</option></select></label>`;
+  o.innerHTML=`<div style="max-width:420px;margin:auto"><h2>${s.h}</h2>
+    ${ro(s.ln,p.last_name,s.lock)}${ro(s.fn,p.first_name,s.lock)}${ro(s.birth,p.birth,s.lock)}${ro(s.phone,p.phone,s.lock)}
+    <label>${s.sex}<select id="pe_sex" style="${ST}"><option value="M" ${p.sex==="M"?"selected":""}>${s.m}</option><option value="F" ${p.sex==="F"?"selected":""}>${s.f}</option></select></label>
+    ${inp("birth_place",s.bp,p.birth_place)}${inp("place",s.pl,p.place)}${inp("job",s.job,p.job)}${inp("username",s.un,p.username,'autocapitalize="off"')}
+    <h3 style="margin-top:18px">${s.priv}</h3><p style="font-size:13px">${s.fixed}</p>
+    ${pr("birth",s.birth)}${pr("birth_place",s.bp)}${pr("place",s.pl)}${pr("job",s.job)}${pr("phone",s.phone)}
+    <p id="pe_msg" style="color:#c00"></p>
+    <button id="pe_ok" style="${BT}background:#1A73E8;color:#fff">${s.save}</button>
+    <button id="pe_out" style="${BT}background:transparent;color:#1A73E8">${s.close}</button></div>`;
+  document.body.appendChild(o);
+  const g=id=>document.getElementById("pe_"+id);
+  g("out").onclick=close;
+  g("ok").onclick=async()=>{
+    const b={sex:g("sex").value,birth_place:g("birth_place").value,place:g("place").value,job:g("job").value,username:g("username").value,privacy:{}};
+    PRIV.forEach(k=>{b.privacy[k]=document.getElementById("pe_p_"+k).value});
+    g("ok").disabled=true;
+    try{
+      const r=await api("/api/profile",{method:"POST",body:JSON.stringify(b)});
+      if(r&&r.error){g("msg").textContent=s[r.error]||s.err;g("ok").disabled=false}
+      else{close();alert(s.ok)}
+    }catch(e){g("msg").textContent=s.err;g("ok").disabled=false}
+  };
+}
+window.pfEditOpen=open;
+})();
+</script>
+</body></html>
 <!-- ARO : Fifandraisana (Facebook sy WhatsApp) -->
 <div id="aro-fifandraisana" style="text-align:center; padding:16px 12px; margin-top:16px;">
   <p style="margin:0 0 10px 0; font-size:15px;" id="aro-ct">Mifandraisa aminay</p>
