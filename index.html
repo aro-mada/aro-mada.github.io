@@ -3531,12 +3531,12 @@ function msGrpRow(g){
       H("div",{cls:"mu",style:"font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"},(g.last||msL("Mbola tsy misy hafatra","Aucun message","No messages yet"))+" · "+g.n+" "+msL("mpikambana","membres","members"))));
 }
 async function grpOpen(id){
-  msView="group";grpCur=id;msCur=null;
+  msView="group";grpCur=id;msCur=null;msReply=null;
   const inn=document.getElementById("ms-in");if(!inn)return;inn.className="ms-chat";
   const back=()=>{grpCur=null;msView="list";msTab="groups";msRenderList();msGrpLoad(true)};
   const log=H("div",{id:"ms-log"},H("p",{cls:"mu"},ms().loading));
   const tx=H("textarea",{id:"ms-tx",rows:"1",maxlength:"2000",placeholder:msL("Hafatra…","Écrire un message…","Write a message…"),on:{input:e=>{const bar=document.getElementById("ms-bar");if(bar)bar.classList.toggle("typing",!!e.target.value.trim())}}});
-  const send=async()=>{const t=tx.value.trim();if(!t)return;tx.value="";try{await msCall({grp:"send",id,text:t});await grpLoad()}catch(e){tx.value=t;msSetErr(msErr(e))}};
+  const send=async()=>{const t=tx.value.trim();if(!t)return;const rq=msReply;const reply=rq&&rq.id;msReply=null;msQuote();tx.value="";try{await msCall({grp:"send",id,text:t,reply});await grpLoad()}catch(e){tx.value=t;msReply=rq;msQuote();msSetErr(msErr(e))}};
   msFill(inn,H("div",{id:"grp-head",style:"display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #ddd"},H("button",{style:"width:auto;margin:0;border:0;background:none;box-shadow:none;color:inherit;font-size:28px",on:{click:back}},"‹")),
     H("div",{id:"grp-sub",cls:"mu",style:"padding:0 4px 8px;font-size:13px"}),
     log,H("p",{id:"ms-msg",style:"color:#f87171;font-size:14px;min-height:18px;margin:6px 0"}),
@@ -3560,13 +3560,38 @@ async function grpLoad(){
   log.dataset.ok="1";
   // Hafatra vondrona: mitovy amin'ny resaka 1-to-1 (ms-b / ms-row / ms-time, sary tsy azo alaina amin'ny clic-droit)
   const gpPic=d=>{const i=H("img",{alt:"📷",draggable:"false",style:"display:block;max-width:200px;width:100%;border-radius:10px;pointer-events:none;-webkit-touch-callout:none;user-select:none"});i.addEventListener("contextmenu",e=>e.preventDefault());i.src=d;return i};
-  const isPicMsg=m=>/^data:image\//.test(m.text);
+  const isPicMsg=m=>!m.gone&&/^data:image\//.test(m.text);
   const gpSave=(d,id)=>{const a=document.createElement("a");a.href=d;a.download="ARO-sary-"+id+".jpg";document.body.appendChild(a);a.click();a.remove()};
-  const gpDo=async m=>{msShut();try{await msCall({grp:"delmsg",id:grpCur,msg:m.id});await grpLoad()}catch(e){msSetErr(msErr(e))}};
-  const gpDel=m=>{if(!m.mine)return;msShut();msSheet(H("p",{cls:"mu",style:"margin:8px 12px"},msL("Fafana ity hafatra ity?","Supprimer ce message ?","Delete this message?")),msRow("🗑️",msL("Fafao","Supprimer","Delete"),()=>gpDo(m)),msRow("✖",msL("Tsia","Annuler","Cancel"),()=>msShut()))};
+  const gpAct=async(m,body)=>{msShut();try{await msCall({grp:"mact",id:grpCur,msg:m.id,...body});await grpLoad()}catch(e){msSetErr(msErr(e))}};
+  const gpReply=m=>{msShut();msReply={id:m.id,text:isPicMsg(m)?"📷":m.text};msQuote();document.getElementById("ms-tx")?.focus()};
+  const gpEdit=m=>{msShut();const n=prompt(msL("Ovay ny hafatra","Modifier le message","Edit message"),m.text);if(n&&n.trim()&&n!==m.text)gpAct(m,{action:"edit",text:n.trim()})};
+  const gpDelMenu=m=>{msShut();msSheet(
+    msRow("🗑️",msL("Fafao ho ahy","Supprimer pour moi","Delete for me"),()=>gpAct(m,{action:"delme"})),
+    m.mine&&!m.gone?msRow("🗑️",msL("Fafao ho an'ny rehetra","Supprimer pour tout le monde","Delete for everyone"),()=>gpAct(m,{action:"delall"})):null)};
+  const gpForward=m=>{msShut();
+    const payload=isPicMsg(m)?{photo:m.text}:{text:m.text};
+    const go=async b=>{msShut();try{await msCall(b);alert(msL("Voaray.","Envoyé.","Sent."))}catch(e){msSetErr(msErr(e))}};
+    const rows=[
+      ...(msList||[]).filter(x=>x.status==="ok"&&!x.blocked).map(x=>msRow("👤",msName(x),()=>go({id:x.id,...payload}))),
+      ...(msGrpCache||[]).filter(g=>g.id!==grpCur).map(g=>msRow("👥",g.name,()=>go({grp:"send",id:g.id,...payload})))];
+    msSheet(H("b",null,msL("Alefaso any amin'ny hafa","Transférer","Forward")),
+      H("div",{style:"max-height:50vh;overflow-y:auto;margin-top:8px"},...(rows.length?rows:[H("p",{cls:"mu"},msL("Tsy misy olona na vondrona.","Aucun contact ni groupe.","No contacts or groups."))])))};
   const gpMenu=m=>{if(!grpCur||document.getElementById("ms-sheet"))return;if(navigator.vibrate)navigator.vibrate(30);
-    msSheet(isPicMsg(m)?msRow("⬇️",msL("Alaina","Télécharger","Download"),()=>{msShut();gpSave(m.text,m.id)}):msRow("📋",msL("Adikao","Copier","Copy"),async()=>{msShut();try{await navigator.clipboard.writeText(m.text)}catch(e){prompt("",m.text)}}),
-      m.mine?msRow("🗑️",msL("Fafao","Supprimer","Delete"),()=>gpDel(m)):null)};
+    const del=msRow("🗑️",msL("Fafao","Supprimer","Delete"),()=>gpDelMenu(m));
+    if(m.gone)return msSheet(del);
+    const act=(ic,l,fn)=>H("button",{on:{click:fn}},H("b",null,ic),H("span",null,l));
+    msSheet(
+      H("div",{cls:"ms-emo"},RX7.map(e=>H("button",{on:{click:b=>pickEmo(b.currentTarget,()=>gpAct(m,{action:"react",emoji:e}))}},rxEmo(e))),
+        H("button",{on:{click:()=>{const e=prompt("Emoji");if(e&&e.trim())gpAct(m,{action:"react",emoji:e.trim()})}}},"＋")),
+      H("div",{cls:"ms-bar"},
+        act("↩",msL("Valio","Répondre","Reply"),()=>gpReply(m)),
+        isPicMsg(m)?act("⬇️",msL("Alaina","Télécharger","Download"),()=>{msShut();gpSave(m.text,m.id)}):act("📋",msL("Adikao","Copier","Copy"),async()=>{msShut();try{await navigator.clipboard.writeText(m.text)}catch(e){prompt("",m.text)}}),
+        act("🗑️",msL("Fafao","Supprimer","Delete"),()=>gpDelMenu(m)),
+        act("☰",msL("Hafa","Plus","More"),()=>{msShut();msSheet(
+          isPicMsg(m)?null:msRow("Ꮖ",msL("Safidio ny soratra","Sélectionner du texte","Select text"),()=>{msShut();msSheet(H("p",{cls:"ms-b sel"},m.text))}),
+          msRow("↪",msL("Alefaso any amin'ny hafa","Transférer","Forward"),()=>gpForward(m)),
+          m.mine&&!isPicMsg(m)?msRow("✏️",msL("Ovay","Modifier","Edit"),()=>gpEdit(m)):null)})));
+  };
   const gpHold=(el,m)=>{let t=null,x=0,y=0;const stop=()=>clearTimeout(t);
     el.style.webkitTouchCallout="none";el.style.userSelect="none";
     el.addEventListener("pointerdown",e=>{x=e.clientX;y=e.clientY;stop();t=setTimeout(()=>gpMenu(m),500)});
@@ -3574,13 +3599,18 @@ async function grpLoad(){
     ["pointerup","pointercancel","pointerleave"].forEach(n=>el.addEventListener(n,stop));
     el.addEventListener("contextmenu",e=>{e.preventDefault();stop();gpMenu(m)});
     return el};
-  const bubble=(m,i,arr)=>{const d=new Date(m.created),loc=LANG==="en"?"en-GB":"fr-FR",isPic=/^data:image\//.test(m.text);
-    const b=H("div",{cls:"ms-b "+(m.mine?"me":"you")},isPic?gpPic(m.text):H("div",{style:"white-space:pre-wrap;word-break:break-word"},...msTxt(m.text)));
-    const sep=!i||m.created-arr[i-1].created>900000?H("div",{cls:"ms-time"},(d.toDateString()===new Date().toDateString()?"":d.toLocaleDateString(loc,{day:"numeric",month:"short"})+" · ")+d.toLocaleTimeString(loc,{hour:"2-digit",minute:"2-digit"})):null;
+  const bubble=(m,i,arr)=>{const d=new Date(m.created),loc=LANG==="en"?"en-GB":"fr-FR",isPic=isPicMsg(m);
+    const big=!m.gone&&!m.reply&&!isPic&&/^(\p{Extended_Pictographic}|\u200d|\ufe0f){1,8}$/u.test(m.text);
+    const b=H("div",{cls:"ms-b "+(m.mine?"me":"you")+(big?" big":"")+(m.gone?" gone":"")},m.reply?H("em",null,m.reply):null,
+      ...(m.gone?[msL("Voafafa ity hafatra ity","Message supprimé","Message deleted")]:isPic?[gpPic(m.text)]:msTxt(m.text)),
+      m.edited?H("small",null,msL("novaina","modifié","edited")):null);
     gpHold(b,m);
-    if(m.mine)return [sep,b];
+    const rx=m.reacts?H("div",{cls:"ms-rx",style:m.mine?"align-self:flex-end":"align-self:flex-start;margin-left:36px"},...msTxt(m.reacts)):null;
+    const sep=!i||m.created-arr[i-1].created>900000?H("div",{cls:"ms-time"},(d.toDateString()===new Date().toDateString()?"":d.toLocaleDateString(loc,{day:"numeric",month:"short"})+" · ")+d.toLocaleTimeString(loc,{hour:"2-digit",minute:"2-digit"})):null;
+    const wrap=x=>[sep,x,rx].filter(Boolean);
+    if(m.mine)return wrap(b);
     const last=!arr[i+1]||arr[i+1].mine;
-    return [sep,H("div",{cls:"ms-row"},H("span",{cls:"ms-mini"+(last?"":" none")},(m.name||"?").replace("@","").charAt(0).toUpperCase()),b)];
+    return wrap(H("div",{cls:"ms-row"},H("span",{cls:"ms-mini"+(last?"":" none")},(m.name||"?").replace("@","").charAt(0).toUpperCase()),b));
   };
    const hd=document.getElementById("grp-head");if(sub)sub.textContent="";
    if(hd&&j.group)hd.replaceChildren(hd.firstChild,grpFace(j.group,44),H("b",{style:"flex:1;min-width:0;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"},j.group.name),
