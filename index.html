@@ -2446,9 +2446,21 @@ function dyBadges(s){
   if(s.pts>=100)b.push("dyB4");
   return b;
 }
+const DY_ORDER=["mem","quiz","pendu","guess"];
+function dayGame(){const d=Math.floor(Date.parse(todayStr()+"T00:00:00Z")/86400000);return DY_ORDER[((d%4)+4)%4]}
+function dayGameName(){const k=dayGame();return gLoc((GAMES.find(x=>x[0]===k)||GAMES[0])[1])}
+function dyCredit(game,pts){
+  if(game!==dayGame())return;
+  const s=dyState(),today=todayStr();
+  if(s.last===today)return;
+  const gain=Math.max(5,pts*4);
+  s.streak=(s.last===todayStr(1))?s.streak+1:1;
+  s.last=today;s.pts+=gain;s.n+=1;s.today=gain;
+  lsSet("aro_daily"+uk(),s);
+}
 function dyWin(moves){
   const s=dyState(),today=todayStr();
-  if(s.last===today)return;               /* iray isan'andro ihany no mahazo isa */
+  if(s.last===today||dayGame()!=="mem")return;               /* iray isan'andro ihany no mahazo isa */
   const pts=Math.max(5,40-(moves-8)*2);
   s.streak=(s.last===todayStr(1))?s.streak+1:1;
   s.last=today;s.pts+=pts;s.n+=1;s.today=pts;
@@ -2459,8 +2471,8 @@ function dyWin(moves){
 function dailyCard(){
   const s=dyState(),done=s.last===todayStr();
   const bd=dyBadges(s);
-  return `<div class="card"><h3>🎯 ${t("dyTitle")}</h3>
-    <div class="mu">${done?t("dyDone")(s.today||0):t("dyTodo")}</div>
+  return `<div class="card"><h3>🎯 ${t("dyTitle")} · ${dayGameName()}</h3>
+    <div class="mu">${done?t("dyDone")(s.today||0):(LANG==="en"?"Not done yet today. Win a "+dayGameName()+" game to earn points.":LANG==="mg"?"Tsy mbola vita anio. Mahazo lalao "+dayGameName()+" mba hahazoana points.":"Pas encore fait aujourd'hui. Gagnez une partie de "+dayGameName()+" pour obtenir des points.")}</div>
     <div class="mu" style="margin-top:6px">⭐ ${t("dyPts")}: <b>${s.pts}</b> · 🔥 ${t("dyStreak")}: <b>${s.streak}</b>${s.best?` · 🏁 ${t("dyBest")}: <b>${s.best}</b>`:""}</div>
     ${bd.length?`<div style="margin-top:8px">${bd.map(k=>`<span class="pill gold" style="margin:2px 4px 2px 0">${t(k)}</span>`).join("")}</div>`:""}
     <div class="mu" style="margin-top:8px">${t("dyRule")}</div></div>`;
@@ -2495,6 +2507,7 @@ const GP_WORDS=["DROIT","JUSTICE","CONTRAT","LOI","JUGE","PREUVE","CODE","ETAT",
 function gMenu(){return `<div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap">${GAMES.map(([k,n])=>`<button class="${GSEL===k?"":"o"}" style="width:auto;flex:1;min-width:100px;margin:0" onclick="gPick('${k}')">${gLoc(n)}</button>`).join("")}</div></div>`}
 window.gPick=k=>{GSEL=k;if(k==="quiz"&&!GQ)gqNew();if(k==="pendu"&&!GP)gpNew();if(k==="guess"&&!GG)ggNew();render()};
 async function gReport(game,pts){
+  dyCredit(game,pts);
   try{const j=await api("/api/game",{method:"POST",body:JSON.stringify({game,pts})});
     if(j&&!j.error){ME.points=j.points;render();if(j.gain)alert("+"+j.gain+" points")}
   }catch(e){}
@@ -2980,7 +2993,8 @@ async function shOrders(all,box){
 const msPics={};
 let msFail=0;
 function msPic(id){
-  const i=H("img",{alt:"📷",style:"display:block;max-width:200px;width:100%;border-radius:10px"});
+  const i=H("img",{alt:"📷",draggable:"false",style:"display:block;max-width:200px;width:100%;border-radius:10px;pointer-events:none;-webkit-touch-callout:none;user-select:none"});
+  i.addEventListener("contextmenu",e=>e.preventDefault());
   const no=()=>i.replaceWith(H("span",null,"📷 "+msL("Sary tsy hita","Photo indisponible","Photo unavailable")));
   if(msPics[id])i.src=msPics[id];else api("/api/chat?pic="+id).then(j=>{if(j.data){i.onerror=no;i.src=msPics[id]=j.data}else no()}).catch(no);
   return i;
@@ -3974,6 +3988,7 @@ async function msReport(){
 let msReply=null;
 function msHold(el,m){
   let t=null,x=0,y=0;const stop=()=>clearTimeout(t);
+  el.style.webkitTouchCallout="none";el.style.webkitUserSelect="none";el.style.userSelect="none";
   el.addEventListener("pointerdown",e=>{x=e.clientX;y=e.clientY;stop();t=setTimeout(()=>msMenu(m),500)});
   el.addEventListener("pointermove",e=>{if(Math.abs(e.clientX-x)>10||Math.abs(e.clientY-y)>10)stop()});
   ["pointerup","pointercancel","pointerleave"].forEach(n=>el.addEventListener(n,stop));
@@ -4241,7 +4256,7 @@ function fxBar(o){
     const set=async e=>{try{await o.react(e);draw()}catch(x){alert(msErr(x))}};
     let timer=0,long=false;
     const like=H("button",{cls:my?"on":""},my?H("span",null,my+" "+(m?m[1]:"")):"👍 J'aime");
-    const pick=()=>{el.querySelector(".fx-pick")?.remove();el.appendChild(H("div",{cls:"fx-pick"},...FX.map(([e,l])=>H("button",{"aria-label":l,on:{click:b=>pickEmo(b.currentTarget,()=>{el.querySelector(".fx-pick")?.remove();set(my===e?"":e)})}},rxEmo(e)))))};
+    const pick=()=>{el.querySelector(".fx-pick")?.remove();like.after(H("div",{cls:"fx-pick"},...FX.map(([e,l])=>H("button",{"aria-label":l,on:{click:b=>pickEmo(b.currentTarget,()=>{el.querySelector(".fx-pick")?.remove();set(my===e?"":e)})}},rxEmo(e)))))};
     like.addEventListener("pointerdown",()=>{long=false;timer=setTimeout(()=>{long=true;pick()},400)});
     ["pointerup","pointerleave","pointercancel"].forEach(n=>like.addEventListener(n,()=>clearTimeout(timer)));
     like.addEventListener("contextmenu",e=>e.preventDefault());
@@ -4475,6 +4490,8 @@ body.aro-nav #ms-btn,body.aro-nav #sh-btn{display:none!important}
 #ms-ov .cm-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#fff;border-radius:18px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:8px}
 #ms-ov .cm-pick button{display:flex;flex-direction:column;align-items:center;width:auto;margin:0;padding:4px;border:0;background:none;font-size:30px;color:#111827}
 #ms-ov .cm-pick button>span:last-child{font-size:11px}
+#ms-ov .ms-b{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#ms-ov .ms-b.sel{-webkit-user-select:text;user-select:text}
 #ms-ov .fx{position:relative;margin-top:8px}
 #ms-ov .fx button{width:auto;margin:0;box-shadow:none;border:0;cursor:pointer;color:inherit;user-select:none;-webkit-touch-callout:none}
 #ms-ov .fx-sum{display:flex;align-items:center;background:none;padding:4px 0;font-size:18px}
