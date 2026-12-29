@@ -4349,7 +4349,7 @@ const run=()=>{wait=false;icons(document.body);hub()};
 new MutationObserver(()=>{if(!wait){wait=true;requestAnimationFrame(run)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 run();
 })();</script>
-<script>(function(){var s=document.getElementById("splash");if(!s)return;var seen=false,done=false;try{seen=!!localStorage.getItem("aro_splash");localStorage.setItem("aro_splash","1")}catch(e){}function hide(){if(done)return;done=true;s.style.opacity="0";setTimeout(function(){s.remove()},300)}s.addEventListener("click",hide);setTimeout(hide,seen?1200:4000)})();</script><script>
+<script>window.addEventListener("load",function(){var s=document.getElementById("splash");if(!s)return;var done=false;function hide(){if(done)return;done=true;s.style.opacity="0";setTimeout(function(){s.remove()},800)}s.addEventListener("click",hide);setTimeout(hide,8400)});</script><script>
 /* ARO : Ovaina ny mombamomba efa feno — anarana/daty/laharana tsy ovaina; "Moi uniquement" ho an'ny saha miafina */
 (function(){
 const PE={
