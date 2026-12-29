@@ -4002,12 +4002,29 @@ function msMenu(m){
       H("button",{on:{click:()=>{const e=prompt("Emoji");if(e&&e.trim())msDo({action:"react",msg:m.id,emoji:e.trim()})}}},"＋")),
     H("div",{cls:"ms-bar"},
       act("↩",msL("Valio","Répondre","Reply"),()=>{msShut();msReply=m;msQuote();document.getElementById("ms-tx")?.focus()}),
-      act("📋",msL("Adikao","Copier","Copy"),async()=>{msShut();try{await navigator.clipboard.writeText(m.text)}catch(e){prompt("",m.text)}}),
+      m.pic?act("⬇️",msL("Alaina","Télécharger","Download"),()=>msDownload(m)):act("📋",msL("Adikao","Copier","Copy"),async()=>{msShut();try{await navigator.clipboard.writeText(m.text)}catch(e){prompt("",m.text)}}),
       act("🗑️",msL("Fafao","Supprimer","Delete"),()=>msDelMenu(m)),
       act("☰",msL("Hafa","Plus","More"),()=>{msShut();msSheet(
-        msRow("Ꮖ",msL("Safidio ny soratra","Sélectionner du texte","Select text"),()=>{msShut();msSheet(H("p",{cls:"ms-b sel"},m.text))}),
+        m.pic?null:msRow("Ꮖ",msL("Safidio ny soratra","Sélectionner du texte","Select text"),()=>{msShut();msSheet(H("p",{cls:"ms-b sel"},m.text))}),
         msRow("↪",msL("Alefaso any amin'ny hafa","Transférer","Forward"),()=>msForward(m)),
-        m.mine?msRow("✏️",msL("Ovay","Modifier","Edit"),()=>{const n=prompt(msL("Ovay ny hafatra","Modifier le message","Edit message"),m.text);if(n&&n.trim()&&n!==m.text)msDo({action:"edit",msg:m.id,text:n.trim()})}):null)})));
+        m.mine&&m.pic?msRow("🖼️",msL("Ovaina ny sary","Modifier la photo","Change photo"),()=>msPicEdit(m)):m.mine?msRow("✏️",msL("Ovay","Modifier","Edit"),()=>{const n=prompt(msL("Ovay ny hafatra","Modifier le message","Edit message"),m.text);if(n&&n.trim()&&n!==m.text)msDo({action:"edit",msg:m.id,text:n.trim()})}):null)})));
+}
+async function msDownload(m){
+  msShut();
+  try{
+    let d=msPics[m.id];
+    if(!d){const j=await api("/api/chat?pic="+m.id);d=j.data;if(!d)throw new Error("no");msPics[m.id]=d}
+    const a=document.createElement("a");a.href=d;a.download="ARO-sary-"+m.id+".jpg";
+    document.body.appendChild(a);a.click();a.remove();
+  }catch(e){alert(msL("Tsy azo ny sary.","Photo indisponible.","Photo unavailable."))}
+}
+function msPicEdit(m){
+  msShut();
+  const f=document.createElement("input");f.type="file";f.accept="image/*";f.style.display="none";
+  f.addEventListener("change",async()=>{const file=f.files[0];f.remove();if(!file)return;
+    try{const d=await shPhoto(file,true);await msDo({action:"editpic",msg:m.id,photo:d});delete msPics[m.id]}
+    catch(e){alert(msErr(e))}});
+  document.body.appendChild(f);f.click();
 }
 function msDelMenu(m){
   msShut();
