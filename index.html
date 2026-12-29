@@ -3547,13 +3547,20 @@ async function grpLoad(){
   const down=!log.dataset.ok||log.scrollHeight-log.scrollTop-log.clientHeight<80;
   const sub=document.getElementById("grp-sub");if(sub)sub.textContent=(j.members||[]).map(m=>m.name||("@"+m.user)).join(", ");
   log.dataset.ok="1";
-  const bubble=m=>H("div",{style:"width:fit-content;max-width:78%;margin:4px 0;padding:11px 16px;border-radius:22px;"+(m.mine?"margin-left:auto;background:#2563eb;color:#fff":"background:#e5e7eb;color:#0f172a"),
-     on:{click:async()=>{if(!m.mine||!confirm(msL("Fafana ity hafatra ity?","Supprimer ce message ?","Delete this message?")))return;try{await msCall({grp:"delmsg",id:grpCur,msg:m.id});await grpLoad()}catch(e){msSetErr(msErr(e))}}}},
-     m.mine?null:H("div",{style:"font-size:12px;font-weight:700;opacity:.8"},m.name||""),m.text.startsWith("data:image/jpeg;base64,")?H("img",{src:m.text,alt:"",style:"display:block;max-width:100%;border-radius:14px"}):H("div",{style:"white-space:pre-wrap;word-break:break-word"},...msTxt(m.text)));
+  // Hafatra vondrona: mitovy amin'ny resaka 1-to-1 (ms-b / ms-row / ms-time, sary tsy azo alaina amin'ny clic-droit)
+  const gpPic=d=>{const i=H("img",{alt:"📷",draggable:"false",style:"display:block;max-width:200px;width:100%;border-radius:10px;pointer-events:none;-webkit-touch-callout:none;user-select:none"});i.addEventListener("contextmenu",e=>e.preventDefault());i.src=d;return i};
+  const gpDel=async m=>{if(!m.mine||!confirm(msL("Fafana ity hafatra ity?","Supprimer ce message ?","Delete this message?")))return;try{await msCall({grp:"delmsg",id:grpCur,msg:m.id});await grpLoad()}catch(e){msSetErr(msErr(e))}};
+  const bubble=(m,i,arr)=>{const d=new Date(m.created),loc=LANG==="en"?"en-GB":"fr-FR",isPic=m.text.startsWith("data:image/jpeg;base64,");
+    const b=H("div",{cls:"ms-b "+(m.mine?"me":"you"),on:{click:()=>gpDel(m)}},isPic?gpPic(m.text):H("div",{style:"white-space:pre-wrap;word-break:break-word"},...msTxt(m.text)));
+    const sep=!i||m.created-arr[i-1].created>900000?H("div",{cls:"ms-time"},(d.toDateString()===new Date().toDateString()?"":d.toLocaleDateString(loc,{day:"numeric",month:"short"})+" · ")+d.toLocaleTimeString(loc,{hour:"2-digit",minute:"2-digit"})):null;
+    if(m.mine)return [sep,b];
+    const last=!arr[i+1]||arr[i+1].mine;
+    return [sep,H("div",{cls:"ms-row"},H("span",{cls:"ms-mini"+(last?"":" none")},(m.name||"?").replace("@","").charAt(0).toUpperCase()),b)];
+  };
    const hd=document.getElementById("grp-head");if(sub)sub.textContent="";
    if(hd&&j.group)hd.replaceChildren(hd.firstChild,grpFace(j.group,44),H("b",{style:"flex:1;min-width:0;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"},j.group.name),
      H("button",{style:"width:auto;margin:0;border:0;background:none;box-shadow:none;color:inherit;font-size:24px","aria-label":"Menu",on:{click:()=>grpSettings(j)}},"⚙️"));
-   log.replaceChildren(...(j.msgs.length?j.msgs.map(bubble):[H("p",{cls:"mu",style:"text-align:center;margin-top:20px"},msL("Mbola tsy misy hafatra.","Aucun message.","No messages yet."))]));
+   log.replaceChildren(...(j.msgs.length?j.msgs.flatMap(bubble).filter(Boolean):[H("p",{cls:"mu",style:"text-align:center;margin-top:20px"},msL("Mbola tsy misy hafatra.","Aucun message.","No messages yet."))]));
   if(down)log.scrollTop=log.scrollHeight;
 }
 
