@@ -2827,7 +2827,7 @@ const MS={
 mg:{title:"Hafatra",friends:"Namana",reqs:"Fangatahana",newc:"Hitady na ampio namana",un:"@username",addF:"➕ Ampio ho namana",sendMsgReq:"✉️ Alefa hafatra (fangatahana)",hint:"Ampio ho namana ny olona, na alefa hafatra voalohany. Raha mbola tsy namana, ny hafatra dia miseho ao amin'ny « Fangatahana » ihany.",msgPh:"Soraty ny hafatra…",send:"Alefa",back:"Hiverina",close:"Hikatona",accept:"Ekena",decline:"Lavina",block:"Sakanana",unblock:"Esorina ny sakana",reqIn:"Fangatahana vaovao avy aminy. Ekena na lavina aloha vao mamaly.",reqOut:"Miandry ny valiny avy aminy. Hafatra iray ihany no azo alefa mandra-pamalian'ny olona.",reqOutNoMsg:"Efa nangataka ianao. Afaka mandefa hafatra iray voalohany.",blocked:"Voasakana ity resaka ity.",blockedByMe:"Ianao no nanakana ity olona ity.",pendingTag:"Fangatahana",empty:"Tsy misy namana mbola. Ampio ny olona ao amin'ny « Hitady ».",noMsg:"Mbola tsy misy hafatra.",loading:"Mampiditra…",confirmBlock:"Hosakanana ity olona ity? Tsy hahazo hafatra avy aminao izy, ary tsy hahazo avy aminy ianao.",confirmReject:"Lavina ity fangatahana ity? Tsy hiseho intsony ny resaka, ary tsy afaka manangataka indray ilay olona.",
  errs:{need_profile:"Fenoy aloha ny mombamomba anao.",not_found:"Tsy hita io @username io.",too_fast:"Mandehana miadana kely, andramo indray.",unavailable:"Tsy azo alefa io olona io.",accept_first:"Ekena aloha ny fangatahana vao mamaly.",wait:"Miandry ny valiny aloha: hafatra iray ihany no azo alefa mandra-pamalian'ny olona.",bad_input:"Soraty ny hafatra.",network:"Tsy misy fifandraisana."},err:"Tsy nety. Andramo indray."},
 fr:{title:"Messages",friends:"Amis",reqs:"Demandes",newc:"Chercher ou ajouter un ami",un:"@nom d’utilisateur",addF:"➕ Ajouter d’ami",sendMsgReq:"✉️ Envoyer un message (demande)",hint:"Ajoutez un ami, ou envoyez un premier message. Tant que la personne n’est pas amie, votre message apparaît seulement dans « Demandes ».",msgPh:"Écrivez un message…",send:"Envoyer",back:"Retour",close:"Fermer",accept:"Accepter",decline:"Refuser",block:"Bloquer",unblock:"Débloquer",reqIn:"Demande reçue. Acceptez ou refusez avant de répondre.",reqOut:"En attente de sa réponse. Un seul message est possible.",reqOutNoMsg:"Demande envoyée. Vous pouvez écrire un premier message.",blocked:"Conversation bloquée.",blockedByMe:"Vous avez bloqué cette personne.",pendingTag:"Demande",empty:"Pas encore d’amis. Cherchez quelqu’un dans « Chercher ».",noMsg:"Aucun message pour l’instant.",loading:"Chargement…",confirmBlock:"Bloquer cette personne ? Elle ne pourra plus vous écrire, et vous ne pourrez plus lui écrire.",confirmReject:"Refuser cette demande ? Elle disparaît, et la personne ne pourra plus vous en envoyer.",
- errs:{need_profile:"Complétez d’abord votre profil.",not_found:"@nom introuvable.",too_fast:"Trop de demandes ou de messages, réessayez plus tard.",unavailable:"Envoi impossible vers cette personne.",accept_first:"Acceptez d’abord la demande pour répondre.",wait:"Attendez sa réponse : un seul message est possible tant qu’elle n’a pas répondu.",bad_input:"Écrivez un message.",network:"Pas de connexion."},err:"Échec. Réessayez."},
+ errs:{need_profile:"Complétez d’abord votre profil.",not_found:"@nom introuvable.",too_fast:"Trop de demandes ou de messages, réessayez plus tard.",unavailable:"Envoi impossible vers cette personne.",accept_first:"Acceptez d’abord la demande pour répondre.",wait:"Attendez sa réponse : un seul message est possible tant qu’elle n’a pas répondu.",bad_input:"Écrivez un message.",rate_needed:"Cette devise n’est pas encore activée.",network:"Pas de connexion."},err:"Échec. Réessayez."},
 en:{title:"Messages",friends:"Friends",reqs:"Requests",newc:"Find or add a friend",un:"@username",addF:"➕ Add friend",sendMsgReq:"✉️ Send a message (request)",hint:"Add a friend, or send a first message. Until the person is your friend, your message only appears under “Requests”.",msgPh:"Write a message…",send:"Send",back:"Back",close:"Close",accept:"Accept",decline:"Decline",block:"Block",unblock:"Unblock",reqIn:"Request received. Accept or decline before replying.",reqOut:"Waiting for their reply. Only one message is allowed.",reqOutNoMsg:"Request sent. You can write a first message.",blocked:"This conversation is blocked.",blockedByMe:"You blocked this person.",pendingTag:"Request",empty:"No friends yet. Find someone under “Find”.",noMsg:"No messages yet.",loading:"Loading…",confirmBlock:"Block this person? They will no longer be able to message you, and you will no longer be able to message them.",confirmReject:"Decline this request? It will disappear and they will not be able to send you another one.",
  errs:{need_profile:"Complete your profile first.",not_found:"@username not found.",too_fast:"Too many requests or messages, try again later.",unavailable:"Cannot send to this person.",accept_first:"Accept the request first to reply.",wait:"Wait for their reply: only one message is allowed until they answer.",bad_input:"Write a message.",network:"No connection."},err:"Failed. Try again."}
 };
@@ -2992,7 +2992,7 @@ new MutationObserver(()=>{
   tx.before(H("button",{id:"ms-pic",type:"button","aria-label":"Sary",style:"flex:none;width:auto;padding:8px 10px;margin:0",on:{click:()=>{if(!localStorage.getItem("picNote")){if(!confirm("Ny sary alefanao dia azon'ny mpanara-maso jerena raha ilaina (tatitra, fiarovana). Manaiky ve ianao?"))return;localStorage.setItem("picNote","1")}file.click()}}},"🖼"),file);
   const pb=document.getElementById("ms-pic");pb.textContent="";pb.appendChild(msIcon('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',"#2563eb"));
   const tool=(l,d,fn)=>H("button",{type:"button",cls:"ms-tool","aria-label":l,on:{click:fn}},msIcon(d,"#475569"));
-  const cam=H("input",{type:"file",accept:"image/*",capture:"environment",style:"display:none",on:{change:file.onchange||(async e=>{const f=e.target.files[0];e.target.value="";if(!f||!msCur)return;try{await msCall({id:msCur.id,photo:await shPhoto(f)});msLoadConv(msCur.id)}catch(x){msSetErr(msErr(x))}})}});
+  const cam=H("input",{type:"file",accept:"image/*",capture:"environment",style:"display:none",on:{change:file.onchange||(async e=>{const f=e.target.files[0];e.target.value="";if(!f||!msCur)return;try{await msCall({id:msCur.id,photo:await shPhoto(f,88000)});msLoadConv(msCur.id)}catch(x){msSetErr(msErr(x))}})}});
   const pill=H("div",{id:"ms-pill"});tx.before(H("button",{type:"button",id:"ms-plus","aria-label":"Emoji",on:{click:msEmoji}},"+"),pill,cam);
   pill.append(tx,tool("Camera",'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',()=>cam.click()),tool("Photo",'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',()=>pb.click()));
   tx.placeholder=msL("Manorata…","Message…","Message…");
@@ -3167,7 +3167,7 @@ function msHead(title,back,label){const s=ms();
       title.startsWith("@")?H("span",{cls:"ms-av","data-u":title.slice(1),on:{click:()=>msProfile(title.slice(1))}},(label||title).replace("@","").charAt(0).toUpperCase()):null,
       H("div",{style:"min-width:0"},H("h2",{style:"margin:0;font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"},label||title),
         title.startsWith("@")&&msCur&&msCur.seen?H("div",{cls:"mu",style:"font-size:13px"},msIsOn(msCur)?"🟢 "+msL("Mavitrika izao","En ligne · Actif maintenant","Online"):msAgo(msCur.seen)):null)),
-    title.startsWith("@")?H("button",{cls:"ms-ic","aria-label":"Menu",on:{click:msSettings}},"⚙️"):H("button",{cls:"ms-ic",style:"background:none;border:0;color:var(--mu);font-size:22px;cursor:pointer;padding:4px 8px","aria-label":s.close,on:{click:()=>msClose()}},"✕"));
+    title.startsWith("@")?H("button",{cls:"ms-ic","aria-label":"Menu",on:{click:msSettings}},"⋮"):H("button",{cls:"ms-ic",style:"background:none;border:0;color:var(--mu);font-size:22px;cursor:pointer;padding:4px 8px","aria-label":s.close,on:{click:()=>msClose()}},"✕"));
 }
 
 function msOpen(){
@@ -3268,7 +3268,7 @@ function msStoryPic(id){
   if(msThumbs[id])return Promise.resolve(msThumbs[id]);
   return api("/api/chat?story=pic&id="+id).then(j=>{if(!j||!j.data)throw j;return msThumbs[id]=j.data});
 }
-function rxEmo(e){const k={"😂":"laugh","❤️":"beat","👍":"rock","😆":"laugh","🤗":"hug","😮":"wow","😢":"sad","😡":"angry","😠":"angry"}[e];return H("span",{cls:"rx "+(k?"rx-"+k:"")},e)}
+function rxEmo(e){const k={"😂":"laugh","❤️":"beat","👍":"rock","😆":"laugh","🤗":"hug","😮":"wow","😢":"sad","😡":"angry","😠":"angry"}[e];return H("span",{cls:"rx "+(k?"rx-"+k:"")},e==="🤗"?"🥰":e)}
 function msTxt(t){return String(t||"").split(/(\p{Extended_Pictographic}\p{Emoji_Modifier}?\ufe0f?(?:\u200d\p{Extended_Pictographic}\p{Emoji_Modifier}?\ufe0f?)*)/u).map((x,i)=>{if(!(i%2))return x;const s=rxEmo(x);if(s.className.trim()==="rx")s.className="rx rx-beat";return s})}
 function msStoryView(g){
   const old=document.getElementById("st-ov");if(old)old.remove();
@@ -3281,7 +3281,7 @@ function msStoryView(g){
   const wait=E("div","position:absolute;font-size:15px;opacity:.7");
   const when=E("div","font-size:13px;opacity:.75");
   const stop=()=>{ready=false;ov.remove();if(msView==="list")msRenderList()};
-  const next=()=>{const gs=msStoryGroups(),k=gs.findIndex(x=>x.key===g.key),n=gs[k+1];if(n&&!g.mine)msStoryView(n);else stop()};
+  const next=()=>{const gs=msStoryGroups(),k=gs.findIndex(x=>x.key===g.key),n=gs[k+1];if(n)msStoryView(n);else stop()};
   const step=d=>{const n=i+d;if(n>=g.items.length)return next();if(n<0){const gs=msStoryGroups(),p=gs[gs.findIndex(x=>x.key===g.key)-1];if(p)return msStoryView(p)}i=Math.max(0,n);show()};
   const show=()=>{const it=g.items[i];ready=false;t=0;img.removeAttribute("src");wait.textContent=msL("Mampiditra…","Chargement…","Loading…");
     bars.forEach((b,k)=>b.style.width=k<i?"100%":"0%");
@@ -3301,7 +3301,7 @@ function msStoryView(g){
   const arrow=(txt,side,d)=>btn(txt,"position:absolute;top:50%;"+side+":8px;font-size:28px",()=>step(d));
   const body=E("div","flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;user-select:none;touch-action:none",img,wait,arrow("‹","left",-1),arrow("›","right",1));
   body.addEventListener("pointerdown",e=>{hold=true;downAt=Date.now();downX=e.clientX});
-  body.addEventListener("pointerup",e=>{hold=false;if(e.target.closest("button"))return;const dx=e.clientX-downX;if(Math.abs(dx)>50)return step(dx>0?-1:1);if(Date.now()-downAt>300)return;step(e.clientX<ov.clientWidth/3?-1:1)});
+  body.addEventListener("pointerup",e=>{hold=false;if(e.target.closest("button"))return;const dx=e.clientX-downX;if(Math.abs(dx)>50)return step(dx>0?1:-1);if(Date.now()-downAt>300)return;step(e.clientX<ov.clientWidth/3?-1:1)});
   body.addEventListener("pointercancel",()=>{hold=false});
   body.addEventListener("contextmenu",e=>e.preventDefault());
   let foot=null,views=[];
@@ -3340,9 +3340,58 @@ async function msGrpLoad(force){
   try{const j=await api("/api/chat?grp=list");if(j.error)throw j;msGrpCache=j.groups||[];msGrpAt=Date.now();
     if(msView==="list"&&msTab==="groups"&&document.getElementById("ms-ov"))msRenderList()}catch(e){}
 }
+function grpFace(g,n){
+  return H("span",{style:`width:${n}px;height:${n}px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:20px;background:${g.pic?`url(${g.pic}) center/cover`:"linear-gradient(135deg,#00b2ff,#7b3ff2)"}`},g.pic?"":String(g.name||"?").charAt(0).toUpperCase());
+}
+const PC_BG=["","#c400ff","#e2003b","#111111","linear-gradient(45deg,#f0004c,#2a2fbf)","linear-gradient(45deg,#ffcc33,#b31fb3)"];
+function pcBody(t){
+  const m=/^\[\[bg:(\d)\]\]/.exec(t||""),x=String(t||"").slice(m?m[0].length:0),bg=m&&PC_BG[m[1]];
+  return H("div",{style:"white-space:pre-wrap;margin-top:8px"+(bg?`;background:${bg};color:#fff;font-weight:800;font-size:22px;text-align:center;padding:48px 14px;border-radius:14px`:"")},x);
+}
+function pcExtra(){
+  let bg=0;const tags=new Set();
+  const place=H("input",{style:IN,maxlength:"60",placeholder:msL("📍 Toerana","📍 Ajouter un lieu","📍 Add a place")});
+  const sw=PC_BG.map((c,i)=>H("button",{type:"button",style:`width:38px;height:38px;flex:none;margin:0;padding:0;border:2px solid #cbd5e1;border-radius:10px;background:${c||"#fff"}!important`,on:{click:()=>{bg=i;sw.forEach((b,k)=>b.style.outline=k===i?"3px solid #2563eb":"")}}}));
+  const fr=msList.filter(x=>x.status==="ok"&&x.user).map(x=>H("button",{type:"button",style:"width:auto;margin:0;padding:6px 10px;font-size:13px",on:{click:e=>{const b=e.currentTarget,on=!tags.has(x.user);if(on&&tags.size>=5)return;on?tags.add(x.user):tags.delete(x.user);b.textContent=(on?"✓ ":"@")+x.user}}},"@"+x.user));
+  const mood=H("select",{style:IN},...["","😊 Faly","😍 Tia","🎉 Mankalaza","💪 Vonona","😢 Malahelo","🍽️ Misakafo","✈️ Mandeha"].map(v=>H("option",{value:v},v||msL("😊 Toe-po / Hetsika","😊 Humeur / Activité","😊 Feeling / Activity"))));
+  const el=H("div",null,H("div",{style:"display:flex;gap:8px;overflow-x:auto;padding:6px 2px"},...sw),mood,place,
+    H("div",{cls:"mu"},msL("Tononina (5 farany be)","Identifier (5 max)","Tag (up to 5)")),H("div",{style:"display:flex;flex-wrap:wrap;gap:6px;margin:6px 0"},...fr));
+  return {el,
+    text:t=>(bg&&t.trim()?`[[bg:${bg}]]`:"")+t.trim()+(mood.value?"\n"+mood.value:"")+(place.value.trim()?"\n📍 "+place.value.trim():"")+(tags.size?"\n👥 "+[...tags].map(u=>"@"+u).join(" "):""),
+    notify:async()=>{for(const u of tags){try{await msCall({to:u,text:msL("📣 Notononiko ao amin'ny publication-ko ianao.","📣 Je vous ai identifié dans ma publication.","📣 I tagged you in my post.")})}catch(e){}}}};
+}
+async function newsCheck(){
+  try{
+    const after=Number(localStorage.getItem("aro_news"))||Date.now()-86400000;
+    const j=await api("/api/chat?grp=news&after="+after);
+    if(!j||!j.news||!j.news.length||document.getElementById("aro-news"))return;
+    localStorage.setItem("aro_news",String(j.news[0].created));
+    const bar=H("button",{id:"aro-news",style:"position:fixed;left:12px;right:12px;top:12px;width:auto;z-index:9200;padding:14px;border:0;border-radius:14px;background:#0f172a!important;color:#fff!important",on:{click:()=>{bar.remove();
+      const box=H("div",{style:"position:fixed;inset:0;z-index:9200;overflow:auto;background:#fff;color:#0f172a;padding:16px"});
+      box.append(H("button",{style:"width:auto",on:{click:()=>box.remove()}},"✕"),...j.news.map(p=>H("div",{cls:"card",style:"margin-top:12px;padding:12px"},H("b",null,p.name||""),pcBody(p.text))));
+      document.body.appendChild(box)}}},"🔔 "+(j.news[0].name||"")+" "+msL("namoaka publication vaovao","a publié","posted")+(j.news.length>1?" (+"+(j.news.length-1)+")":""));
+    document.body.appendChild(bar);setTimeout(()=>bar.remove(),8000);
+  }catch(e){}
+}
+setTimeout(newsCheck,11000);setInterval(()=>{if(!document.hidden)newsCheck()},60000);
+async function grpPosts(id){
+  let j;try{j=await api("/api/chat?grp=posts&id="+id);if(j.error)throw j}catch(e){alert(msErr(e));return}
+  let photo="";const pc=pcExtra(),tx=H("textarea",{style:IN,rows:"2",maxlength:"800",placeholder:msL("Inona no vaovao?","Quoi de neuf ?","What's new?")});
+  const file=H("input",{type:"file",accept:"image/*",style:IN,on:{change:async e=>{try{photo=e.target.files[0]?await shPhoto(e.target.files[0],88000):""}catch(x){photo=""}}}});
+  const box=H("div",{style:"position:fixed;inset:0;z-index:9050;overflow:auto;background:#fff;color:#0f172a;padding:16px"});
+  const again=()=>{box.remove();grpPosts(id)};
+  box.append(H("button",{style:"width:auto",on:{click:()=>box.remove()}},"‹ "+ms().back),tx,file,pc.el,
+    H("button",{style:BP+";width:100%",on:{click:async e=>{const b=e.currentTarget;b.disabled=true;try{await msCall({grp:"post",id,text:pc.text(tx.value),photo});await pc.notify();again()}catch(x){b.disabled=false;alert(msErr(x))}}}},msL("Havoaka","Publier","Post")),
+    ...j.posts.map(p=>H("div",{cls:"card",style:"margin-top:12px;padding:12px"},H("b",null,p.name),pcBody(p.text),p.photo?H("img",{src:p.photo,alt:"",style:"width:100%;border-radius:12px;margin-top:8px"}):null,
+      p.coms?H("div",{style:"white-space:pre-wrap;margin-top:8px;font-size:14px"},p.coms):null,
+      H("button",{style:"width:auto;margin-top:8px",on:{click:async()=>{await msCall({grp:"like",id,post:p.id});again()}}},"👍 "+(p.likes||0)),
+      H("button",{style:"width:auto;margin:8px 0 0 8px",on:{click:async()=>{const t=prompt(msL("Commentaire","Votre commentaire","Your comment"));if(!t)return;try{await msCall({grp:"comment",id,post:p.id,text:t});again()}catch(x){alert(msErr(x))}}}},msL("Haneho hevitra","Commenter","Comment")),
+      p.del?H("button",{style:"width:auto;margin-top:8px",on:{click:async()=>{if(!confirm(msL("Fafana?","Supprimer ?","Delete?")))return;await msCall({grp:"delpost",id,post:p.id});again()}}},msL("Fafao","Supprimer","Delete")):null)));
+  document.body.appendChild(box);
+}
 function msGrpRow(g){
   return H("div",{cls:"card",style:"cursor:pointer;display:flex;align-items:center;gap:14px;padding:14px 16px;margin:0 0 10px;border-radius:20px",on:{click:()=>grpOpen(g.id)}},
-    H("span",{style:"width:60px;height:60px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:22px;background:linear-gradient(135deg,#f59e0b,#ef4444)"},String(g.name||"?").charAt(0).toUpperCase()),
+    grpFace(g,60),
     H("div",{style:"min-width:0;flex:1"},H("b",{style:"font-size:17px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"},g.name),
       H("div",{cls:"mu",style:"font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"},(g.last||msL("Mbola tsy misy hafatra","Aucun message","No messages yet"))+" · "+g.n+" "+msL("mpikambana","membres","members"))));
 }
@@ -3367,10 +3416,14 @@ async function grpLoad(){
   const down=!log.dataset.ok||log.scrollHeight-log.scrollTop-log.clientHeight<80;
   const sub=document.getElementById("grp-sub");if(sub)sub.textContent=(j.members||[]).map(m=>m.name||("@"+m.user)).join(", ");
   log.dataset.ok="1";
-  const bubble=m=>H("div",{style:"max-width:78%;margin:6px 0;padding:9px 12px;border-radius:16px;"+(m.mine?"margin-left:auto;background:#2563eb;color:#fff":"background:#e5e7eb;color:#0f172a")},
-    m.mine?null:H("div",{style:"font-size:12px;font-weight:700;opacity:.8"},m.name||""),H("div",{style:"white-space:pre-wrap;word-break:break-word"},...msTxt(m.text)),
-    m.mine?H("button",{style:"display:block;margin:4px 0 0 auto;width:auto;padding:0 4px;background:none;border:0;box-shadow:none;color:#fff;cursor:pointer",on:{click:async()=>{if(!confirm(msL("Fafana?","Supprimer ?","Delete?")))return;try{await msCall({grp:"delmsg",id:grpCur,msg:m.id});await grpLoad()}catch(e){msSetErr(msErr(e))}}}},"🗑️"):null);
-  log.replaceChildren(...(j.msgs.length?j.msgs.map(bubble):[H("p",{cls:"mu",style:"text-align:center;margin-top:20px"},msL("Mbola tsy misy hafatra.","Aucun message.","No messages yet."))]));
+  const bubble=m=>H("div",{style:"width:fit-content;max-width:78%;margin:4px 0;padding:11px 16px;border-radius:22px;"+(m.mine?"margin-left:auto;background:#2563eb;color:#fff":"background:#e5e7eb;color:#0f172a"),
+     on:{click:async()=>{if(!m.mine||!confirm(msL("Fafana ity hafatra ity?","Supprimer ce message ?","Delete this message?")))return;try{await msCall({grp:"delmsg",id:grpCur,msg:m.id});await grpLoad()}catch(e){msSetErr(msErr(e))}}}},
+     m.mine?null:H("div",{style:"font-size:12px;font-weight:700;opacity:.8"},m.name||""),H("div",{style:"white-space:pre-wrap;word-break:break-word"},...msTxt(m.text)));
+   if(sub&&j.group){const pick=H("input",{type:"file",accept:"image/*",style:"display:none",on:{change:async e=>{const f=e.target.files[0];if(!f)return;try{await msCall({grp:"photo",id:grpCur,photo:await shPhoto(f,88000)});await grpLoad()}catch(x){msSetErr(msErr(x))}}}});
+     sub.prepend(H("div",{style:"display:flex;gap:8px;align-items:center;margin-bottom:6px"},grpFace(j.group,52),pick,
+       H("button",{style:"width:auto;margin:0;padding:8px 12px",on:{click:()=>pick.click()}},msL("Sary","Photo","Photo")),
+       H("button",{style:"width:auto;margin:0;padding:8px 12px",on:{click:()=>grpPosts(grpCur)}},msL("Publication","Publications","Posts"))))}
+   log.replaceChildren(...(j.msgs.length?j.msgs.map(bubble):[H("p",{cls:"mu",style:"text-align:center;margin-top:20px"},msL("Mbola tsy misy hafatra.","Aucun message.","No messages yet."))]));
   if(down)log.scrollTop=log.scrollHeight;
 }
 
@@ -3634,7 +3687,7 @@ async function pfTop(u,cover,stats,hls,again){
   draw();
   const top=(j.hl||[]).map(id=>(j.posts||[]).find(p=>p.id===id)).filter(Boolean);
   if(top.length)hls.replaceChildren(H("b",{style:"display:block;margin-top:14px"},"⭐ "+msL("Nasongadina","À la une","Highlights")),
-    H("div",{style:"display:flex;gap:8px;overflow-x:auto;padding:8px 0"},...top.map(p=>H("button",{style:"width:92px;height:130px;flex:none;margin:0;padding:0;border:0;border-radius:14px;overflow:hidden;box-shadow:none;background:#dbe4ff;color:#0f172a;font-size:12px",on:{click:()=>msSheet(p.pic?pfImg(p.id,"width:100%;border-radius:14px"):null,H("p",{style:"white-space:pre-wrap"},p.text||""))}},p.pic?pfImg(p.id,"width:100%;height:100%;object-fit:cover"):(p.text||"").slice(0,40)))));
+    H("div",{style:"display:flex;gap:8px;overflow-x:auto;padding:8px 0"},...top.map(p=>H("button",{style:"width:92px;height:130px;flex:none;margin:0;padding:0;border:0;border-radius:14px;overflow:hidden;box-shadow:none;background:#dbe4ff;color:#0f172a;font-size:12px",on:{click:()=>msSheet(p.pic?pfImg(p.id,"width:100%;border-radius:14px"):null,pcBody(p.text))}},p.pic?pfImg(p.id,"width:100%;height:100%;object-fit:cover"):(p.text||"").replace(/^\[\[bg:\d\]\]/,"").slice(0,40)))));
 }
 function pfImg(id,style){const i=H("img",{alt:"",style});api("/api/chat?pf=pic&id="+id).then(j=>{if(j.data)i.src=j.data}).catch(()=>{});return i}
 function pfMenu(u,again){
@@ -3661,14 +3714,14 @@ async function pfPage(u,back,pics,target){
     let photo="";
     const tx=H("textarea",{rows:"3",maxlength:"1000",placeholder:msL("Inona no vaovao?","Quoi de neuf ?","What's new?"),style:IN});
     const file=H("input",{type:"file",accept:"image/*",style:IN,on:{change:async e=>{try{photo=e.target.files[0]?await shPhoto(e.target.files[0]):""}catch(x){photo="";alert(msL("Tsy azo io sary io.","Image refusée.","Image not accepted."))}}}});
-    const send=H("button",{style:BP+";width:100%",on:{click:async()=>{send.disabled=true;try{await msCall({pf:"post",text:tx.value,photo});again()}catch(e){send.disabled=false;alert(msErr(e))}}}},msL("Havoaka","Publier","Post"));
+    const pc=pcExtra();const send=H("div",null,pc.el,H("button",{style:BP+";width:100%",on:{click:async e=>{const b=e.currentTarget;b.disabled=true;try{await msCall({pf:"post",text:pc.text(tx.value),photo});await pc.notify();again()}catch(x){b.disabled=false;alert(msErr(x))}}}},msL("Havoaka","Publier","Post")));
     form=H("div",{style:"margin-top:10px"},tx,file,send);
   }
   const list=pics
     ?H("div",{style:"display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:12px"},...j.posts.filter(p=>p.pic).map(p=>pfImg(p.id,"width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px")))
     :H("div",null,...j.posts.map(p=>H("div",{cls:"card",style:"margin-top:12px;border-radius:20px;padding:14px;word-break:break-word"},
       H("b",null,u.name||"@"+u.user),H("div",{cls:"mu",style:"font-size:13px"},new Date(p.created).toLocaleString("fr-FR")),
-      p.text?H("div",{style:"white-space:pre-wrap;margin-top:8px"},p.text):"",
+      p.text?pcBody(p.text):"",
       p.pic?pfImg(p.id,"width:100%;border-radius:14px;margin-top:10px"):"",
       (()=>{const em=()=>(p.re||"").split(" ").filter(Boolean);let base=[...em(),...Array(Math.max(0,p.likes||0)).fill("❤️")],my=p.my||(p.liked?"❤️":"");
         return fxBar({re:()=>base.join(" "),my:()=>my,nc:()=>(p.comments||[]).length,
@@ -3977,13 +4030,13 @@ async function msMod(tab,arg){
 const shAr=n=>Number(n).toLocaleString("fr-FR")+" Ar";
 let shSeq=0;const shCache={};
 function shopOpen(){msOpen();msView="shop";shList(false)}
-function shPhoto(file){
+function shPhoto(file,lim){
   return new Promise((ok,no)=>{const img=new Image(),url=URL.createObjectURL(file);
-    img.onload=()=>{URL.revokeObjectURL(url);let max=1440,q=.82,d="";
-      for(let i=0;i<8;i++){const r=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement("canvas");
+    img.onload=()=>{URL.revokeObjectURL(url);let max=lim?900:1440,q=.82,d="";
+      for(let i=0;i<12;i++){const r=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement("canvas");
         cv.width=Math.round(img.width*r);cv.height=Math.round(img.height*r);
         const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.drawImage(img,0,0,cv.width,cv.height);
-        d=cv.toDataURL("image/jpeg",q);if(d.length<=300000)return ok(d);max=Math.round(max*.85);q=Math.max(.45,q-.07)}
+        d=cv.toDataURL("image/jpeg",q);if(d.length<=(lim||300000))return ok(d);max=Math.round(max*.85);q=Math.max(.45,q-.05)}
       no(new Error("big"))};
     img.onerror=no;img.src=url});
 }
@@ -4223,7 +4276,8 @@ function shFormBody(){
   let photo="";
   const field=(ph,extra)=>H("input",{style:IN,placeholder:ph,...extra});
   const title=field(msL("Anaran'ny vokatra","Nom de l’article","Item name"),{maxlength:"80"});
-  const price=field(msL("Vidiny (Ar)","Prix (Ar)","Price (Ar)"),{inputmode:"numeric"});
+  const price=field(msL("Vidiny","Prix","Price"),{inputmode:"decimal"});
+  const cur=H("select",{style:IN,"aria-label":msL("Vola","Devise","Currency")},...[["Ar","Ariary (Ar)"],["EUR","Euro (€)"],["USD","Dollar ($)"]].map(([v,l])=>H("option",{value:v},l)));
   const place=field(msL("Toerana","Lieu","Place"),{maxlength:"60"});
   const stock=field(msL("Isa misy (tahiry)","Quantité en stock","Stock"),{inputmode:"numeric",maxlength:"6"});
   let cat="other";const csel=shSel(cat,v=>cat=v);
@@ -4231,14 +4285,14 @@ function shFormBody(){
   const prev=H("img",{style:"width:100%;max-height:200px;object-fit:contain;display:none"});
   const msg=H("p",{id:"ms-msg",style:"color:#dc2626;min-height:18px"});
   const file=H("input",{type:"file",accept:"image/*",style:IN,on:{change:async e=>{photo="";prev.style.display="none";const f=e.target.files[0];if(!f)return;
-    try{photo=await shPhoto(f);prev.src=photo;prev.style.display="block";msSetErr("")}catch(x){msSetErr(msL("Tsy azo io sary io.","Photo illisible.","Cannot read this photo."))}}}});
+    try{photo=await shPhoto(f,88000);prev.src=photo;prev.style.display="block";msSetErr("")}catch(x){msSetErr(msL("Tsy azo io sary io.","Photo illisible.","Cannot read this photo."))}}}});
   const send=H("button",{style:BP+";width:100%",on:{click:async()=>{
-    const p=Number(price.value.replace(/\D/g,""));
+    const p=cur.value==="Ar"?Number(price.value.replace(/\D/g,"")):Number(price.value.replace(/\s/g,"").replace(",","."));
     if(!title.value.trim()||!place.value.trim()||!p){msSetErr(msL("Fenoy ny anarana, vidiny ary toerana.","Remplissez le nom, le prix et le lieu.","Fill in name, price and place."));return}
     send.disabled=true;
-    try{await msCall({shop:"add",cat,title:title.value,price:p,place:place.value,descr:descr.value,photo,stock:Number(stock.value.replace(/\D/g,""))||1});shList(true)}
+    try{await msCall({shop:"add",cat,title:title.value,price:p,cur:cur.value,place:place.value,descr:descr.value,photo,stock:Number(stock.value.replace(/\D/g,""))||1});shList(true)}
     catch(e){if(e&&e.error==="mode_needed"){shModeAsk(shForm);return}if(e&&(e.error==="fee_due"||e.code==="fee_due"))alert("Aloavy aloha ny 1% (Ny fanafarako).");msSetErr(msErr(e));send.disabled=false}}}},msL("Avoaka","Publier","Publish"));
-  msFill(inn,msHead(msL("Hivarotra","Vendre","Sell"),()=>shList(false)),file,prev,title,price,stock,csel,place,descr,msg,send);
+  msFill(inn,msHead(msL("Hivarotra","Vendre","Sell"),()=>shList(false)),file,prev,title,price,cur,stock,csel,place,descr,msg,send);
 }
 
 async function msAccept(){if(await msAct("accept")&&msCur)msLoadConv(msCur.id)}
