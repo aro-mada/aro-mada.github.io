@@ -3348,7 +3348,7 @@ function msStoryView(g,at){
   if(g.mine){
     vb.style.width="auto";vb.style.flex="1";
     foot=E("div","display:flex;align-items:center;gap:10px;padding:8px 12px 14px",vb,
-      btn("＋ "+msL("Vaovao","Ajouter une story","Add story"),"flex:none;width:auto;margin:0;border-radius:999px",()=>{stop();msStoryAdd()}));
+      btn("＋ "+msL("Vaovao","Ajouter une story","Add story"),"flex:none;width:auto;height:auto;padding:10px 16px;font-size:15px;white-space:nowrap;margin:0;border-radius:999px",()=>{stop();msStoryAdd()}));
   }
   if(!g.mine&&g.user){
     const inp=H("input",{placeholder:msL("Mandefa hafatra…","Envoyez un message…","Send a message…"),maxlength:"500",style:"flex:1;min-width:0;margin:0;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:11px 16px",on:{focus:()=>{typing=true},blur:()=>{typing=false}}});
@@ -3560,10 +3560,24 @@ async function grpLoad(){
   log.dataset.ok="1";
   // Hafatra vondrona: mitovy amin'ny resaka 1-to-1 (ms-b / ms-row / ms-time, sary tsy azo alaina amin'ny clic-droit)
   const gpPic=d=>{const i=H("img",{alt:"📷",draggable:"false",style:"display:block;max-width:200px;width:100%;border-radius:10px;pointer-events:none;-webkit-touch-callout:none;user-select:none"});i.addEventListener("contextmenu",e=>e.preventDefault());i.src=d;return i};
-  const gpDel=async m=>{if(!m.mine||!confirm(msL("Fafana ity hafatra ity?","Supprimer ce message ?","Delete this message?")))return;try{await msCall({grp:"delmsg",id:grpCur,msg:m.id});await grpLoad()}catch(e){msSetErr(msErr(e))}};
+  const isPicMsg=m=>/^data:image\//.test(m.text);
+  const gpSave=(d,id)=>{const a=document.createElement("a");a.href=d;a.download="ARO-sary-"+id+".jpg";document.body.appendChild(a);a.click();a.remove()};
+  const gpDo=async m=>{msShut();try{await msCall({grp:"delmsg",id:grpCur,msg:m.id});await grpLoad()}catch(e){msSetErr(msErr(e))}};
+  const gpDel=m=>{if(!m.mine)return;msShut();msSheet(H("p",{cls:"mu",style:"margin:8px 12px"},msL("Fafana ity hafatra ity?","Supprimer ce message ?","Delete this message?")),msRow("🗑️",msL("Fafao","Supprimer","Delete"),()=>gpDo(m)),msRow("✖",msL("Tsia","Annuler","Cancel"),()=>msShut()))};
+  const gpMenu=m=>{if(!grpCur||document.getElementById("ms-sheet"))return;if(navigator.vibrate)navigator.vibrate(30);
+    msSheet(isPicMsg(m)?msRow("⬇️",msL("Alaina","Télécharger","Download"),()=>{msShut();gpSave(m.text,m.id)}):msRow("📋",msL("Adikao","Copier","Copy"),async()=>{msShut();try{await navigator.clipboard.writeText(m.text)}catch(e){prompt("",m.text)}}),
+      m.mine?msRow("🗑️",msL("Fafao","Supprimer","Delete"),()=>gpDel(m)):null)};
+  const gpHold=(el,m)=>{let t=null,x=0,y=0;const stop=()=>clearTimeout(t);
+    el.style.webkitTouchCallout="none";el.style.userSelect="none";
+    el.addEventListener("pointerdown",e=>{x=e.clientX;y=e.clientY;stop();t=setTimeout(()=>gpMenu(m),500)});
+    el.addEventListener("pointermove",e=>{if(Math.abs(e.clientX-x)>10||Math.abs(e.clientY-y)>10)stop()});
+    ["pointerup","pointercancel","pointerleave"].forEach(n=>el.addEventListener(n,stop));
+    el.addEventListener("contextmenu",e=>{e.preventDefault();stop();gpMenu(m)});
+    return el};
   const bubble=(m,i,arr)=>{const d=new Date(m.created),loc=LANG==="en"?"en-GB":"fr-FR",isPic=/^data:image\//.test(m.text);
-    const b=H("div",{cls:"ms-b "+(m.mine?"me":"you"),on:{click:()=>gpDel(m)}},isPic?gpPic(m.text):H("div",{style:"white-space:pre-wrap;word-break:break-word"},...msTxt(m.text)));
+    const b=H("div",{cls:"ms-b "+(m.mine?"me":"you")},isPic?gpPic(m.text):H("div",{style:"white-space:pre-wrap;word-break:break-word"},...msTxt(m.text)));
     const sep=!i||m.created-arr[i-1].created>900000?H("div",{cls:"ms-time"},(d.toDateString()===new Date().toDateString()?"":d.toLocaleDateString(loc,{day:"numeric",month:"short"})+" · ")+d.toLocaleTimeString(loc,{hour:"2-digit",minute:"2-digit"})):null;
+    gpHold(b,m);
     if(m.mine)return [sep,b];
     const last=!arr[i+1]||arr[i+1].mine;
     return [sep,H("div",{cls:"ms-row"},H("span",{cls:"ms-mini"+(last?"":" none")},(m.name||"?").replace("@","").charAt(0).toUpperCase()),b)];
