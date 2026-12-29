@@ -3278,10 +3278,10 @@ function msStoryBarEl(){
       H("span",{"data-u":u||"",style:"position:absolute;top:8px;left:8px;width:36px;height:36px;border-radius:50%;border:3px solid #2563eb;background:#2563eb;background-position:center;display:flex;align-items:center;justify-content:center;font-weight:800"},plus?"+":String(label||"?").charAt(0).toUpperCase()),
       H("span",{style:"position:absolute;left:0;right:0;bottom:0;padding:18px 6px 8px;font-size:12px;font-weight:700;background:linear-gradient(transparent,rgba(0,0,0,.75));white-space:nowrap;overflow:hidden;text-overflow:ellipsis"},label));
   };
-  const own=card(mineG?msL("Ny story-nao","Votre story","Your story"):msL("Story vaovao","Créer une story","Create story"),mineG,()=>mineG?msStoryView(mineG):msStoryAdd(),!mineG);
+  const own=card(msL("Ny story-nao","Votre story","Your story"),mineG||null,()=>mineG?msStoryView(mineG):msStoryAdd(),false);
   const others=gs.filter(g=>!g.mine).map(g=>card(g.name||g.user,g,()=>msStoryView(g),false));
-  const add=mineG?card(msL("Ampio","Ajouter","Add"),null,()=>msStoryAdd(),true):null;
-  const tray=H("div",{style:"display:flex;gap:6px;overflow-x:auto;padding:12px 10px;background:#fff;color:#0f172a;border-radius:20px;margin-top:12px;box-shadow:0 2px 10px rgba(20,40,90,.08);scrollbar-width:none"},...(add?[add,own]:[own]),...others);
+  const add=card(msL("Ampio","Ajouter","Add"),null,()=>msStoryAdd(),true);
+  const tray=H("div",{style:"display:flex;gap:6px;overflow-x:auto;padding:12px 10px;background:#fff;color:#0f172a;border-radius:20px;margin-top:12px;box-shadow:0 2px 10px rgba(20,40,90,.08);scrollbar-width:none"},add,own,...others);
   const on=msList.filter(x=>x.status==="ok"&&!x.blocked&&msIsOn(x));
   const line=on.length?H("div",{style:"margin-top:10px"},H("b",null,msL("Namana en ligne","Amis en ligne","Friends online")+" ("+on.length+")"),
     H("div",{style:"display:flex;gap:10px;overflow-x:auto;padding:8px 2px;scrollbar-width:none"},...on.map(x=>H("button",{style:"width:68px;flex:none;margin:0;padding:0;border:0;background:none;box-shadow:none;color:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px",on:{click:()=>msOpenConv(x)}},
