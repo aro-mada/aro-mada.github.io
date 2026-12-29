@@ -3956,7 +3956,9 @@ async function msMod(tab,arg){
       more.addEventListener("click",()=>page().catch(e=>alert(msErr(e))));
       sync();await page();
       if(type==="msg"){const tm=setInterval(()=>{if(seq!==msModSeq||!document.getElementById("ms-ov")){clearInterval(tm);return}fresh().catch(()=>{})},8000)}
-      put(H("div",{style:"display:flex;gap:6px;overflow-x:auto;margin-top:10px"},...types.map(([k,l])=>H("button",{style:BS+";flex:none"+(k===type?";border:2px solid #2563eb":""),on:{click:()=>msMod("acts",k)}},l))),
+      // Sokajy: hita daholo ny bokotra, manga ilay voafidy
+      put(H("div",{style:"display:flex;flex-wrap:wrap;gap:6px;margin-top:10px"},...types.map(([k,l])=>H("button",{style:BS+";flex:0 0 auto;width:auto!important;margin:0;padding:8px 12px;font-size:14px"+(k===type?";background:#2563eb!important;color:#fff!important;border-color:#2563eb!important":""),"aria-pressed":String(k===type),on:{click:()=>msMod("acts",k)}},l))),
+        H("div",{style:"font-weight:800;font-size:17px;margin-top:12px"},msL("Aseho: ","Affichage : ","Showing: ")+(types.find(z=>z[0]===type)||[])[1]),
         H("div",{style:"display:flex;gap:8px;margin-top:10px"},all,del),list,more);
     }else if(tab==="baiko"){
       const bx=H("div",null);put(purge(msL("Fafao ny nafarina nofoanana na nolavina","Purger les commandes annulées ou refusées","Purge cancelled or refused orders"),"orders",0,()=>msMod("baiko")),bx);
