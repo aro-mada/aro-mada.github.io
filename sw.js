@@ -1,5 +1,15 @@
-const V="aro-1.1.2.0",F=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon-maskable-512.png"];
-self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>self.skipWaiting()))});
+// ARO: aseho avy hatrany ny dika voatahiry, dia havaozina any aoriana
+const V="aro-1.1.2.0-r2",F=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon-maskable-512.png"];
+self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET"||new URL(r.url).origin!==location.origin)return;
-e.respondWith(fetch(r).then(x=>{const y=x.clone();caches.open(V).then(c=>c.put(r,y));return x}).catch(()=>caches.match(r).then(m=>m||caches.match("./index.html"))))});
+self.addEventListener("fetch",e=>{
+  const r=e.request,u=new URL(r.url);
+  if(r.method!=="GET"||u.origin!==location.origin||r.headers.has("range"))return;
+  const page=r.mode==="navigate";
+  const net=fetch(r.url,{cache:"no-cache",credentials:"same-origin"}).then(async x=>{
+    if(x.status===200&&!x.redirected){const c=await caches.open(V);await c.put(page?u.origin+u.pathname:r,x.clone())}
+    return x});
+  e.waitUntil(net.catch(()=>{}));
+  e.respondWith(caches.open(V).then(c=>c.match(r,{ignoreSearch:page})).then(m=>m||net.catch(async()=>{
+    const f=page&&await caches.match("./index.html");return f||Response.error()})));
+});
