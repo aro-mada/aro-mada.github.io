@@ -3268,6 +3268,8 @@ function msStoryPic(id){
   if(msThumbs[id])return Promise.resolve(msThumbs[id]);
   return api("/api/chat?story=pic&id="+id).then(j=>{if(!j||!j.data)throw j;return msThumbs[id]=j.data});
 }
+const RX7=["👍","❤️","🤗","😆","😮","😢","😡"];
+const pickEmo=(b,fn)=>{b.classList.add("rx-pop");setTimeout(fn,180)};
 function rxEmo(e){const k={"😂":"laugh","❤️":"beat","👍":"rock","😆":"laugh","🤗":"hug","😮":"wow","😢":"sad","😡":"angry","😠":"angry"}[e];return H("span",{cls:"rx "+(k?"rx-"+k:"")},e==="🤗"?"🥰":e)}
 function msTxt(t){return String(t||"").split(/(\p{Extended_Pictographic}\p{Emoji_Modifier}?\ufe0f?(?:\u200d\p{Extended_Pictographic}\p{Emoji_Modifier}?\ufe0f?)*)/u).map((x,i)=>{if(!(i%2))return x;const s=rxEmo(x);if(s.className.trim()==="rx")s.className="rx rx-beat";return s})}
 function msStoryView(g,at){
@@ -3297,14 +3299,14 @@ function msStoryView(g,at){
     E("div","display:flex;align-items:center;gap:10px;margin-top:10px",
       H("span",{"data-u":g.user||"",style:"width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;background:linear-gradient(135deg,#00b2ff,#7b3ff2);background-position:center"},String(name||"?").charAt(0).toUpperCase()),
       E("div","flex:1;min-width:0",E("b","display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis",name),when),
-      g.mine?btn("⋮","",del):null,btn("✕","",stop)));
+      g.mine?btn("＋","",()=>{stop();msStoryAdd()}):null,g.mine?btn("⋮","",del):null,btn("✕","",stop)));
   const arrow=(txt,side,d)=>btn(txt,"position:absolute;top:50%;"+side+":8px;font-size:28px",()=>step(d));
   const body=E("div","flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;user-select:none;touch-action:none",img,wait,arrow("‹","left",-1),arrow("›","right",1));
   body.addEventListener("pointerdown",e=>{hold=true;downAt=Date.now();downX=e.clientX});
   body.addEventListener("pointerup",e=>{hold=false;if(e.target.closest("button"))return;const dx=e.clientX-downX;if(Math.abs(dx)>30)return;if(Date.now()-downAt>300)return;step(e.clientX<ov.clientWidth/3?-1:1)});
   body.addEventListener("pointercancel",()=>{hold=false});
   let sx=0;ov.addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});
-  ov.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-sx;hold=false;if(Math.abs(dx)>40&&!e.target.closest("input,.rx-b"))step(dx<0?-1:1)});
+  ov.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-sx;hold=false;if(Math.abs(dx)>40&&!e.target.closest("input,.rx-b"))step(dx<0?1:-1)});
   body.addEventListener("contextmenu",e=>e.preventDefault());
   let foot=null,views=[];
   const vb=H("button",{style:"background:none;border:0;box-shadow:none;color:#fff;font-weight:700;margin:0;padding:12px;width:100%;text-align:left",on:{click:()=>{
@@ -3329,6 +3331,17 @@ function msShrink(file,max,q){
   return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
     const k=Math.min(1,max/Math.max(im.width,im.height));const cv=document.createElement("canvas");cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);
     cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL("image/jpeg",q))};im.src=r.result};r.readAsDataURL(file)});
+}
+function pfShare(p,u){
+  const text=(u.name||"@"+u.user)+" · "+(p.text||"")+"\nhttps://aro-mada.github.io";
+  const go=async fn=>{try{await fn();msShut();alert(msL("Voaray.","Envoyé.","Sent."))}catch(e){alert(msErr(e))}};
+  const rows=[];
+  (msList||[]).filter(x=>x.status==="ok"&&!x.blocked).forEach(x=>rows.push(msRow("👤",msName(x),()=>go(()=>msCall({to:x.user,text:"📢 "+text})))));
+  (msGrpCache||[]).forEach(g=>rows.push(msRow("👥",g.name,()=>go(()=>msCall({grp:"send",id:g.id,text:"📢 "+text})))));
+  msSheet(
+    H("b",null,msL("Zarao amin'ny app","Partager dans l'app","Share in app")),
+    H("div",{style:"max-height:50vh;overflow-y:auto;margin-top:8px"},...(rows.length?rows:[H("p",{cls:"mu"},msL("Tsy misy olona na vondrona.","Aucun contact ni groupe.","No contacts or groups."))])),
+    msRow("↗",msL("Zarao any ivelany","Partager à l'extérieur","Share outside"),()=>{msShut();if(navigator.share)navigator.share({text}).catch(()=>{});else navigator.clipboard?.writeText(text).then(()=>alert(msL("Voadika.","Copié.","Copied.")))}));
 }
 function msStoryAdd(){
   const inp=H("input",{type:"file",accept:"image/*",style:"display:none",on:{change:async e=>{const f=e.target.files&&e.target.files[0];inp.remove();if(!f)return;
@@ -3815,7 +3828,7 @@ async function pfPage(u,back,pics,target){
       (()=>{const em=()=>(p.re||"").split(" ").filter(Boolean);let base=[...em(),...Array(Math.max(0,p.likes||0)).fill("❤️")],my=p.my||(p.liked?"❤️":"");
         return fxBar({re:()=>base.join(" "),my:()=>my,nc:()=>(p.comments||[]).length,
           react:async e=>{await msCall({pf:"preact",id:p.id,emoji:e});const i=base.indexOf(my);if(my&&i>=0)base.splice(i,1);if(e)base.push(e);my=e},
-          who:()=>msCall({pf:"reactors",id:p.id}),comment:()=>cmSheet(async()=>{const r=await api("/api/chat?pf="+encodeURIComponent(u.user));if(r.error)throw r;const x=(r.posts||[]).find(y=>y.id===p.id);return x?x.comments||[]:[]},(t,parent)=>msCall({pf:"comment",id:p.id,text:t,parent}),cid=>msCall({pf:"uncomment",id:cid}),(cid,emoji)=>msCall({pf:"creact",cid,emoji}))})})(),
+          who:()=>msCall({pf:"reactors",id:p.id}),comment:()=>cmSheet(async()=>{const r=await api("/api/chat?pf="+encodeURIComponent(u.user));if(r.error)throw r;const x=(r.posts||[]).find(y=>y.id===p.id);return x?x.comments||[]:[]},(t,parent)=>msCall({pf:"comment",id:p.id,text:t,parent}),cid=>msCall({pf:"uncomment",id:cid}),(cid,emoji)=>msCall({pf:"creact",cid,emoji})),share:()=>pfShare(p,u)})})(),
       j.mine?H("button",{style:BS+";margin-top:10px",on:{click:async()=>{try{await msCall({pf:"hl",id:p.id});alert((j.hl||[]).includes(p.id)?msL("Nesorina","Retiré de la une","Removed"):msL("Nasongadina","Ajouté à la une","Added to highlights"));again()}catch(e){alert(msErr(e))}}}},(j.hl||[]).includes(p.id)?"★ "+msL("Esory","Retirer de la une","Unfeature"):"⭐ "+msL("Asongadina","Mettre à la une","Feature")):"",
       j.canDel?H("button",{style:BS+";margin-top:10px",on:{click:async()=>{if(!confirm(msL("Fafana?","Supprimer ?","Delete?")))return;try{await msCall({pf:"del",id:p.id});again()}catch(e){alert(msErr(e))}}}},"🗑️ "+msL("Fafao","Supprimer","Delete")):"")));
   msFill(inn,target?null:head(),form,list,j.posts.some(p=>!pics||p.pic)?null:H("p",{cls:"mu",style:"text-align:center;margin-top:16px"},msL("Mbola tsy misy.","Rien pour le moment.","Nothing yet.")));
@@ -3967,7 +3980,7 @@ function msMenu(m){
   if(m.gone)return msSheet(del);
   const act=(ic,l,fn)=>H("button",{on:{click:fn}},H("b",null,ic),H("span",null,l));
   msSheet(
-    H("div",{cls:"ms-emo"},["❤️","😆","😮","😢","😠","👍"].map(e=>H("button",{on:{click:()=>msDo({action:"react",msg:m.id,emoji:e})}},rxEmo(e))),
+    H("div",{cls:"ms-emo"},RX7.map(e=>H("button",{on:{click:b=>pickEmo(b.currentTarget,()=>msDo({action:"react",msg:m.id,emoji:e}))}},rxEmo(e))),
       H("button",{on:{click:()=>{const e=prompt("Emoji");if(e&&e.trim())msDo({action:"react",msg:m.id,emoji:e.trim()})}}},"＋")),
     H("div",{cls:"ms-bar"},
       act("↩",msL("Valio","Répondre","Reply"),()=>{msShut();msReply=m;msQuote();document.getElementById("ms-tx")?.focus()}),
@@ -4193,7 +4206,7 @@ function fxBar(o){
     const set=async e=>{try{await o.react(e);draw()}catch(x){alert(msErr(x))}};
     let timer=0,long=false;
     const like=H("button",{cls:my?"on":""},my?H("span",null,my+" "+(m?m[1]:"")):"👍 J'aime");
-    const pick=()=>{el.querySelector(".fx-pick")?.remove();el.appendChild(H("div",{cls:"fx-pick"},...FX.map(([e,l])=>H("button",{"aria-label":l,on:{click:()=>set(my===e?"":e)}},rxEmo(e)))))};
+    const pick=()=>{el.querySelector(".fx-pick")?.remove();el.appendChild(H("div",{cls:"fx-pick"},...FX.map(([e,l])=>H("button",{"aria-label":l,on:{click:b=>pickEmo(b.currentTarget,()=>{el.querySelector(".fx-pick")?.remove();set(my===e?"":e)})}},rxEmo(e)))))};
     like.addEventListener("pointerdown",()=>{long=false;timer=setTimeout(()=>{long=true;pick()},400)});
     ["pointerup","pointerleave","pointercancel"].forEach(n=>like.addEventListener(n,()=>clearTimeout(timer)));
     like.addEventListener("contextmenu",e=>e.preventDefault());
@@ -4433,7 +4446,7 @@ body.aro-nav #ms-btn,body.aro-nav #sh-btn{display:none!important}
 #ms-ov .fx-acts{display:flex;gap:6px}
 #ms-ov .fx-acts button{flex:1;border-radius:999px;background:rgba(100,116,139,.14);padding:10px 4px;font-weight:700;font-size:14px}
 #ms-ov .fx-acts button.on{color:#2563eb}
-#ms-ov .fx-pick{position:absolute;bottom:48px;left:0;right:0;display:flex;justify-content:space-between;background:#fff;border-radius:999px;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:3}
+#ms-ov .fx-pick{position:absolute;bottom:calc(100% + 6px);animation:fxIn .22s ease-out;left:0;right:0;display:flex;justify-content:space-between;background:#fff;border-radius:999px;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:3}
 #ms-ov .fx-pick button{background:none;padding:0;font-size:30px}
 .st-th img{border-radius:0!important}
 .rx{display:inline-block;animation:1.2s ease-in-out infinite}
@@ -4447,6 +4460,9 @@ body.aro-nav #ms-btn,body.aro-nav #sh-btn{display:none!important}
 #st-ov .rx-b{width:46px;height:46px;flex:none;margin:0;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.14);box-shadow:none;font-size:28px;cursor:pointer}
 #st-ov .ph{background-size:cover!important;font-size:0!important}
 .rx-fly{position:absolute;left:50%;top:65%;font-size:90px;pointer-events:none;animation:rxfly 1.3s ease-out forwards}
+@keyframes rxPop{50%{transform:scale(1.45)}100%{transform:scale(1.15)}}
+.rx-pop{animation:rxPop .18s ease-out}
+@keyframes fxIn{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
 @keyframes rxfly{0%{transform:translate(-50%,0) scale(.3)}30%{transform:translate(-50%,-40px) scale(1.2)}100%{transform:translate(-50%,-55vh) scale(.6);opacity:0}}
 </style>
 <script>(function(){
