@@ -2515,7 +2515,7 @@ const GQ_BANK=[
  ["Le droit administratif régit principalement…",["les relations entre particuliers","les relations entre l’administration et les administrés","les relations internationales","les contrats de travail"],1]
 ];
 const GP_WORDS=["DROIT","JUSTICE","CONTRAT","LOI","JUGE","PREUVE","CODE","ETAT","PEINE","DELIT","AVOCAT","TRIBUNAL","CONSTITUTION","MADAGASCAR","ANTANANARIVO"];
-function gMenu(){return `<div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap">${GAMES.map(([k,n])=>`<button class="${GSEL===k?"":"o"}" style="width:auto;flex:1;min-width:100px;margin:0" onclick="gPick('${k}')">${gLoc(n)}</button>`).join("")}</div></div>`}
+function gMenu(){return `<div class="card"><button style="margin:0 0 10px" onclick="aroJeux()">🎮 ARO Jeux (22)</button><div style="display:flex;gap:8px;flex-wrap:wrap">${GAMES.map(([k,n])=>`<button class="${GSEL===k?"":"o"}" style="width:auto;flex:1;min-width:100px;margin:0" onclick="gPick('${k}')">${gLoc(n)}</button>`).join("")}</div></div>`}
 window.gPick=k=>{GSEL=k;if(k==="quiz"&&!GQ)gqNew();if(k==="pendu"&&!GP)gpNew();if(k==="guess"&&!GG)ggNew();render()};
 async function gReport(game,pts){
   dyCredit(game,pts);
@@ -2524,7 +2524,7 @@ async function gReport(game,pts){
   }catch(e){}
 }
 /* Quiz */
-function gqNew(){const pool=GQ_BANK.slice().sort(()=>Math.random()-.5).slice(0,5);
+function gqNew(){const pool=window.aroBank?aroBank(10,GQ_BANK).map(([q,r,...w])=>[q,[r,...w],0]):GQ_BANK.slice().sort(()=>Math.random()-.5).slice(0,5);
   GQ={qs:pool.map(([q,o,c])=>{const ord=o.map((_,k)=>k).sort(()=>Math.random()-.5);return {q,o:ord.map(k=>o[k]),c:ord.indexOf(c)}}),i:0,sc:0,sel:null,done:false,rep:false}}
 function gQuizCard(){
   if(!GQ)gqNew();const s=GQ;

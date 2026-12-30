@@ -205,7 +205,7 @@ function echecs(){
   const g=grid(8,...els);g.style.gap="0";show(g,m);draw();
 }
 const MORE=[
- ["🧠 Quiz Mixed",()=>ask([...QZ,...DV.slice(0,1),...GEO.slice(0,2)],MORE[0][1])],
+ ["🧠 Quiz Mixed",()=>ask(window.aroBank(10),MORE[0][1])],
  ["❓ Ankamantatra|Devinettes|Riddles",()=>ask(DV,MORE[1][1])],
  ["📈 Quiz progressif",()=>ask(PR,MORE[2][1],false)],
  ["🏳️ Firenena|Devine le pays|Guess the country",()=>ask(fromPairs(PAYS),MORE[3][1])],
@@ -216,6 +216,28 @@ const MORE=[
  ["🔢 Sudoku",sudoku],["🔎 Teny miafina|Mots cachés|Word search",caches],["🔀 Teny mifangaro|Mots mélangés|Scramble",melange],
  ["➡️ Filaharana|Suite logique|Sequences",suite],["🧩 Casse-tête|Casse-tête|Brain teaser",casse],["🌀 Labyrinthe|Labyrinthe|Maze",laby],
  ["🚦 Séquence|Répète la séquence|Repeat the sequence",simon],["👀 Fahasamihafana|Les différences|Spot the difference",diff],["♟️ Échecs|Échecs|Chess",echecs]];
+/* Banque de quiz : ~300 questions, sans répétition jusqu'à épuisement */
+const PY="🇲🇬,Madagascar,Antananarivo;🇫🇷,France,Paris;🇯🇵,Japon,Tokyo;🇰🇪,Kenya,Nairobi;🇨🇦,Canada,Ottawa;🇦🇺,Australie,Canberra;🇧🇷,Brésil,Brasilia;🇪🇬,Égypte,Le Caire;🇮🇹,Italie,Rome;🇪🇸,Espagne,Madrid;🇵🇹,Portugal,Lisbonne;🇩🇪,Allemagne,Berlin;🇬🇧,Royaume-Uni,Londres;🇮🇪,Irlande,Dublin;🇧🇪,Belgique,Bruxelles;🇳🇱,Pays-Bas,Amsterdam;🇨🇭,Suisse,Berne;🇦🇹,Autriche,Vienne;🇬🇷,Grèce,Athènes;🇳🇴,Norvège,Oslo;🇸🇪,Suède,Stockholm;🇫🇮,Finlande,Helsinki;🇩🇰,Danemark,Copenhague;🇮🇸,Islande,Reykjavik;🇵🇱,Pologne,Varsovie;🇭🇺,Hongrie,Budapest;🇷🇴,Roumanie,Bucarest;🇧🇬,Bulgarie,Sofia;🇭🇷,Croatie,Zagreb;🇷🇸,Serbie,Belgrade;🇺🇦,Ukraine,Kyiv;🇷🇺,Russie,Moscou;🇹🇷,Turquie,Ankara;🇨🇳,Chine,Pékin;🇮🇳,Inde,New Delhi;🇰🇷,Corée du Sud,Séoul;🇹🇭,Thaïlande,Bangkok;🇻🇳,Vietnam,Hanoï;🇵🇭,Philippines,Manille;🇵🇰,Pakistan,Islamabad;🇧🇩,Bangladesh,Dacca;🇳🇵,Népal,Katmandou;🇮🇷,Iran,Téhéran;🇮🇶,Irak,Bagdad;🇸🇦,Arabie saoudite,Riyad;🇯🇴,Jordanie,Amman;🇱🇧,Liban,Beyrouth;🇶🇦,Qatar,Doha;🇲🇦,Maroc,Rabat;🇩🇿,Algérie,Alger;🇹🇳,Tunisie,Tunis;🇸🇳,Sénégal,Dakar;🇲🇱,Mali,Bamako;🇳🇪,Niger,Niamey;🇬🇭,Ghana,Accra;🇳🇬,Nigeria,Abuja;🇨🇲,Cameroun,Yaoundé;🇨🇩,RD Congo,Kinshasa;🇦🇴,Angola,Luanda;🇿🇲,Zambie,Lusaka;🇿🇼,Zimbabwe,Harare;🇲🇿,Mozambique,Maputo;🇪🇹,Éthiopie,Addis-Abeba;🇺🇬,Ouganda,Kampala;🇷🇼,Rwanda,Kigali;🇲🇺,Maurice,Port-Louis;🇰🇲,Comores,Moroni;🇸🇨,Seychelles,Victoria;🇲🇽,Mexique,Mexico;🇨🇺,Cuba,La Havane;🇦🇷,Argentine,Buenos Aires;🇨🇱,Chili,Santiago;🇵🇪,Pérou,Lima;🇨🇴,Colombie,Bogota;🇻🇪,Venezuela,Caracas;🇺🇾,Uruguay,Montevideo".split(";").map(x=>x.split(","));
+const EL="H,Hydrogène;He,Hélium;Li,Lithium;C,Carbone;N,Azote;O,Oxygène;F,Fluor;Ne,Néon;Na,Sodium;Mg,Magnésium;Al,Aluminium;Si,Silicium;P,Phosphore;S,Soufre;Cl,Chlore;Ar,Argon;K,Potassium;Ca,Calcium;Fe,Fer;Cu,Cuivre;Zn,Zinc;Ag,Argent;Sn,Étain;I,Iode;Pt,Platine;Au,Or;Hg,Mercure;Pb,Plomb;U,Uranium;Ni,Nickel".split(";").map(x=>x.split(","));
+window.aroBank=(n,extra=[])=>{
+  const all=[];
+  const add=(id,q,P,i,k)=>all.push([id,q,P[i][k],...mix(P.filter((_,j)=>j!==i)).slice(0,3).map(p=>p[k])]);
+  PY.forEach(([f,c,v],i)=>{
+    add("c"+i,T("Renivohitr'i ","Capitale : ","Capital of ")+c+" ?",PY,i,2);
+    add("p"+i,v+T(" : renivohitry ny firenena inona?"," est la capitale de quel pays ?"," is the capital of which country?"),PY,i,1);
+    add("f"+i,f+T(" Firenena inona?"," Quel pays ?"," Which country?"),PY,i,1)});
+  EL.forEach(([s,e],i)=>{
+    add("s"+i,T("Marika simika: ","Symbole chimique : ","Chemical symbol: ")+e+" ?",EL,i,0);
+    add("e"+i,T("Singa inona ny ","Quel élément a le symbole ","Which element is ")+s+" ?",EL,i,1)});
+  [...QZ,...GEO.slice(5)].forEach(([q,r,...w],i)=>all.push(["q"+i,L(q),L(r),...w.map(L)]));
+  extra.forEach(([q,o,c])=>all.push(["x"+q,q,o[c],...o.filter((_,j)=>j!==c)]));
+  let seen=[];try{seen=JSON.parse(localStorage.getItem("aro_qseen"))||[]}catch(e){}
+  const done=new Set(seen);let pool=all.filter(a=>!done.has(a[0]));
+  if(pool.length<n){seen=[];pool=all}
+  const pick=mix([...pool]).slice(0,n);
+  try{localStorage.setItem("aro_qseen",JSON.stringify([...seen,...pick.map(a=>a[0])]))}catch(e){}
+  return pick.map(a=>a.slice(1));
+};
 function menu(){
   show(title("🎮 ARO Jeux"),
     uiBtn("🧮 "+T("Kajy an-tsaina","Calcul mental","Mental math"),calcul),
