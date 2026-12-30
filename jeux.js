@@ -1,5 +1,16 @@
 /* ARO Jeux — 22 jeux (entraînement, sans points) */
 (function(){
+/* Fitaovana manokana: ireo ao amin'ny index.html dia mihidy ao anaty (function(){...}) ka tsy hita avy eto */
+const H=(tag,p,...kids)=>{const e=document.createElement(tag);
+  if(p)for(const k in p){const v=p[k];
+    if(k==="on")for(const ev in v)e.addEventListener(ev,v[ev]);
+    else if(k==="cls")e.className=v;
+    else if(v!=null)e.setAttribute(k,v);}
+  e.append(...kids.flat().filter(c=>c!=null&&c!==false));
+  return e};
+const msL=(mg,fr,en)=>{const l=typeof LANG==="string"?LANG:"mg";return l==="fr"?fr:l==="en"?en:mg};
+const uiBtn=(t,fn)=>H("button",{style:"width:100%;margin:8px 0 0;padding:13px;text-align:left;border:0;border-radius:14px;box-shadow:none;background:#e9ebf2!important;color:#0f172a!important",on:{click:fn}},t);
+const uiPage=()=>H("div",{cls:"ui-page",style:"position:fixed;inset:0;z-index:9060;overflow:auto;background:#fff;color:#0f172a;padding:16px"});
 const T=(mg,fr,en)=>msL(mg,fr,en);
 const rnd=n=>Math.floor(Math.random()*n);
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -7,8 +18,8 @@ const BT="width:auto;margin:0;padding:14px 8px;border:0;border-radius:14px;box-s
 const btn=(t,fn)=>H("button",{style:BT,on:{click:fn}},t);
 const grid=(n,...k)=>H("div",{style:"display:grid;grid-template-columns:repeat("+n+",1fr);gap:8px;margin-top:12px"},...k);
 const title=t=>H("div",{style:"font-size:22px;font-weight:800;text-align:center;margin:18px 0"},t);
-let box,body;
-const show=(...k)=>body.replaceChildren(...k);
+let box,body,atMenu=true;
+const show=(...k)=>{atMenu=false;body.replaceChildren(...k)};
 const again=fn=>H("div",null,grid(2,btn("🔁 "+T("Avereno","Rejouer","Play again"),fn),btn("🎮 "+T("Lalao","Jeux","Games"),menu)));
 
 function calcul(){
@@ -133,7 +144,9 @@ function melange(){
 }
 function caches(){
   const W=T("VARY BOKY TANY RANO","LUNE CHAT PAIN ROUE","MOON BOOK FISH TREE").split(" "),N=8,g=Array(N*N).fill("");
-  W.forEach((w,i)=>{const v=rnd(2),p=rnd(N-w.length+1),line=i*2;[...w].forEach((c,j)=>g[v?(p+j)*N+line:line*N+p+j]=c)});
+  W.forEach((w,i)=>{const line=i*2;let ids;
+    do{const v=rnd(2),p=rnd(N-w.length+1);ids=[...w].map((c,j)=>v?(p+j)*N+line:line*N+p+j)}while(ids.some((k,j)=>g[k]&&g[k]!==w[j]));
+    ids.forEach((k,j)=>g[k]=w[j])});
   const horiz=g.map(c=>c);let first=null,found=new Set();const m=msg();m.textContent=W.join(" · ");
   const els=horiz.map((c,i)=>btn(c||"ABEIKLMNORSTV"[rnd(13)],()=>{
     if(first===null){first=i;els[i].style.outline="3px solid #2563eb";return}
@@ -150,10 +163,10 @@ function sudoku(){
   const lvl=(n,holes)=>uiBtn(n,()=>{
     const p=()=>mix([0,1,2]).flatMap(b=>mix([0,1,2]).map(i=>b*3+i)),R=p(),C=p(),D=mix([1,2,3,4,5,6,7,8,9]);
     const v=R.flatMap(r=>C.map(c=>D[(r*3+(r/3|0)+c)%9])),free=new Set(mix([...Array(81).keys()]).slice(0,holes));
-    free.forEach(i=>v[i]=0);let sel=-1;const m=msg();
+    free.forEach(i=>v[i]=0);let sel=-1,won=false;const m=msg();
     const els=v.map((x,i)=>{const e=btn(x||"",()=>{if(!free.has(i))return;if(sel>=0)els[sel].style.outline="";sel=i;e.style.outline="3px solid #2563eb"});e.style.cssText+=";padding:0;height:36px;border-radius:4px;"+((i%9)%3===2?"margin-right:3px;":"")+((i/9|0)%3===2?"margin-bottom:3px;":"")+(free.has(i)?"color:#2563eb!important":"");return e});
     const bad=()=>v.some((x,i)=>x&&v.some((y,j)=>i!==j&&x===y&&(i%9===j%9||(i/9|0)===(j/9|0)||((i/27|0)===(j/27|0)&&(i%9/3|0)===(j%9/3|0)))));
-    const put=n=>{if(sel<0)return;v[sel]=n;els[sel].textContent=n||"";m.textContent=bad()?"⚠️":"";if(!bad()&&v.every(Boolean)){m.textContent="🎉";end(sudoku)}};
+    const put=n=>{if(sel<0||won)return;v[sel]=n;els[sel].textContent=n||"";m.textContent=bad()?"⚠️":"";if(!bad()&&v.every(Boolean)){won=true;m.textContent="🎉";end(sudoku)}};
     const g=grid(9,...els);g.style.gap="2px";
     show(g,grid(5,...[1,2,3,4,5,6,7,8,9].map(n=>btn(n,()=>put(n))),btn("⌫",()=>put(0))),m);
   });
@@ -245,11 +258,12 @@ function menu(){
     uiBtn("🔤 Pendu",pendu),
     uiBtn("✅ "+T("Marina sa diso","Vrai ou Faux","True or False"),vraiFaux),
     uiBtn("✊ "+T("Vato-Taratasy-Hety","Pierre-Papier-Ciseaux","Rock-Paper-Scissors"),ppc),
-    ...MORE.map(([n,fn])=>uiBtn(L(n),fn)));
+    ...MORE.map(([n,fn])=>{const i=n.split(" ")[0],l=L(n);return uiBtn(l.startsWith(i)?l:i+" "+l,fn)}));
+  atMenu=true;
 }
 window.aroJeux=()=>{
   body=H("div",{style:"max-width:480px;margin:0 auto"});
-  box=uiPage();box.append(uiBtn("‹ "+T("Hiverina","Retour","Back"),()=>box.remove()),body);
+  box=uiPage();box.append(uiBtn("‹ "+T("Hiverina","Retour","Back"),()=>atMenu?box.remove():menu()),body);
   document.body.appendChild(box);menu();
 };
 })();

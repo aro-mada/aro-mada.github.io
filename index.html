@@ -2529,7 +2529,7 @@ function gqNew(){const pool=window.aroBank?aroBank(10,GQ_BANK).map(([q,r,...w])=
 function gQuizCard(){
   if(!GQ)gqNew();const s=GQ;
   if(s.done){
-    if(!s.rep){s.rep=true;gReport("quiz",Math.min(10,s.sc*2))}
+    if(!s.rep){s.rep=true;gReport("quiz",Math.round(s.sc*10/s.qs.length))}
     return `<div class="card"><h3>❓ Quiz</h3><div class="mu">${gLoc({mg:"Vokatra",fr:"Score",en:"Score"})}: <b>${s.sc}/${s.qs.length}</b></div><button onclick="gqNew();render()">${gLoc({mg:"Averina",fr:"Rejouer",en:"Play again"})}</button></div>`;
   }
   const q=s.qs[s.i];
@@ -3473,7 +3473,7 @@ function aroSection(){
     }catch(e){}
   };
   load();
-  return H("div",{style:"margin-top:18px"},H("h3",null,"ARO Jeux"),uiBtn("🎮 "+msL("Hilalao","Jouer","Play"),()=>aroJeux()),H("h3",null,"Groupe ARO"),list,
+  return H("div",{style:"margin-top:18px"},H("h3",null,"Groupe ARO"),list,
     uiBtn("➕ "+msL("Mamorona groupe","Créer un groupe","Create group"),()=>uiForm("Groupe ARO",[[msL("Anarana","Nom","Name")],[msL("Famaritana","Description","About")]],async([name,about])=>{await msCall({grp:"arocreate",name,about});await load()})));
 }
 async function aroOpen(g,reload){
