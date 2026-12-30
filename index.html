@@ -3272,12 +3272,11 @@ function msStoryBarEl(){
   const gs=msStoryGroups();
   const mineG=gs.find(g=>g.mine);
   const card=(label,g,onc,plus)=>{
-    const bg=H("span",{style:"position:absolute;inset:0;background:linear-gradient(160deg,#00b2ff,#7b3ff2)"});
-    if(g&&g.items.length){const th=H("span",{cls:"st-th",style:"display:block;width:100%;height:100%"});bg.appendChild(th);msThumb(g.items[g.items.length-1].id,th)}
-    const u=g?g.user:"";
-    return H("button",{style:"position:relative;width:104px;height:170px;flex:none;margin:0;padding:0;border:0;border-radius:14px;overflow:hidden;cursor:pointer;color:#fff",on:{click:onc}},bg,
-      H("span",{"data-u":u||"",style:"position:absolute;top:8px;left:8px;width:36px;height:36px;border-radius:50%;border:3px solid #2563eb;background:#2563eb;background-position:center;display:flex;align-items:center;justify-content:center;font-weight:800"},plus?"+":String(label||"?").charAt(0).toUpperCase()),
-      H("span",{style:"position:absolute;left:0;right:0;bottom:0;padding:18px 6px 8px;font-size:12px;font-weight:700;background:linear-gradient(transparent,rgba(0,0,0,.75));white-space:nowrap;overflow:hidden;text-overflow:ellipsis"},label));
+    const hasS=!!(g&&g.items.length);
+    const face=H("span",{style:"display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;position:relative"},plus?"+":String(label||"?").charAt(0).toUpperCase());
+    if(hasS){const th=H("span",{cls:"st-th",style:"display:block;width:100%;height:100%;position:absolute;inset:0"});face.appendChild(th);msThumb(g.items[g.items.length-1].id,th)}
+    const ring=H("span",{style:"display:block;width:68px;height:68px;border-radius:50%;padding:3px;background:"+(hasS?"linear-gradient(45deg,#f09433,#dc2743,#bc1888)":"transparent")},face);
+    return H("button",{style:"width:76px;flex:none;margin:0;padding:0;border:0;background:none;box-shadow:none;color:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;cursor:pointer",on:{click:onc}},ring,H("span",{style:"max-width:76px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"},label));
   };
   const own=card(msL("Ny story-nao","Votre story","Your story"),mineG||null,()=>mineG?msStoryView(mineG):msStoryAdd(),false);
   const others=gs.filter(g=>!g.mine).map(g=>card(g.name||g.user,g,()=>msStoryView(g),false));
@@ -3333,8 +3332,7 @@ function msStoryView(g,at){
   const head=E("div","padding:10px 10px 6px",
     E("div","display:flex;gap:4px;height:3px",...bars.map(b=>E("div","flex:1;background:rgba(255,255,255,.3);border-radius:3px;overflow:hidden",b))),
     E("div","display:flex;align-items:center;gap:10px;margin-top:10px",
-      E("div","flex:none;background:rgba(255,255,255,.16);border-radius:999px;padding:8px 12px;font-size:14px;font-weight:700;white-space:nowrap",g.items.length+" "+msL("storie navoaka","storie publiée"+(g.items.length>1?"s":""),"stor"+(g.items.length>1?"ies":"y")+" posted")),
-      E("div","flex:1;min-width:0",E("b","display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis",name),when),
+            E("div","flex:1;min-width:0",E("b","display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis",name),when),
       g.mine?btn("＋","",()=>{stop();msStoryAdd()}):null,g.mine?btn("⋮","",del):btn("⋮","",()=>{const t=(name||"")+" · ARO https://aro-mada.github.io";if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard?.writeText(t)}),btn("✕","",stop)));
   const arrow=(txt,side,d)=>btn(txt,"position:absolute;top:50%;"+side+":8px;font-size:28px",()=>step(d));
   const body=E("div","flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;user-select:none;touch-action:none",img,wait,arrow("‹","left",-1),arrow("›","right",1));
@@ -4100,14 +4098,13 @@ function msMenu(m){
   msSheet(
     H("div",{cls:"ms-emo"},RX7.map(e=>H("button",{on:{click:b=>pickEmo(b.currentTarget,()=>msDo({action:"react",msg:m.id,emoji:e}))}},rxEmo(e))),
       H("button",{on:{click:()=>{const e=prompt("Emoji");if(e&&e.trim())msDo({action:"react",msg:m.id,emoji:e.trim()})}}},"＋")),
-    H("div",{cls:"ms-bar"},
-      act("↩",msL("Valio","Répondre","Reply"),()=>{msShut();msReply=m;msQuote();document.getElementById("ms-tx")?.focus()}),
-      m.pic?act("⬇️",msL("Alaina","Télécharger","Download"),()=>msDownload(m)):act("📋",msL("Adikao","Copier","Copy"),async()=>{msShut();try{await navigator.clipboard.writeText(m.text)}catch(e){prompt("",m.text)}}),
-      act("🗑️",msL("Fafao","Supprimer","Delete"),()=>msDelMenu(m)),
-      act("☰",msL("Hafa","Plus","More"),()=>{msShut();msSheet(
-        m.pic?null:msRow("Ꮖ",msL("Safidio ny soratra","Sélectionner du texte","Select text"),()=>{msShut();msSheet(H("p",{cls:"ms-b sel"},m.text))}),
-        msRow("↪",msL("Alefaso any amin'ny hafa","Transférer","Forward"),()=>msForward(m)),
-        m.mine&&m.pic?msRow("🖼️",msL("Ovaina ny sary","Modifier la photo","Change photo"),()=>msPicEdit(m)):m.mine?msRow("✏️",msL("Ovay","Modifier","Edit"),()=>{const n=prompt(msL("Ovay ny hafatra","Modifier le message","Edit message"),m.text);if(n&&n.trim()&&n!==m.text)msDo({action:"edit",msg:m.id,text:n.trim()})}):null)})));
+    H("div",{style:"display:flex;flex-direction:column"},
+      msRow("📋",msL("Adikao","Copier","Copy"),async()=>{msShut();try{await navigator.clipboard.writeText(m.text)}catch(e){prompt("",m.text)}}),
+      m.pic?null:msRow("Ꮖ",msL("Safidio ny soratra","Sélectionner du texte","Select text"),()=>{msShut();msSheet(H("p",{cls:"ms-b sel"},m.text))}),
+      msRow("↪",msL("Alefaso any amin'ny hafa","Transférer","Forward"),()=>msForward(m)),
+      msRow("↩",msL("Valio","Répondre","Reply"),()=>{msShut();msReply=m;msQuote();document.getElementById("ms-tx")?.focus()}),
+      m.mine&&m.pic?msRow("🖼️",msL("Ovaina ny sary","Modifier la photo","Change photo"),()=>msPicEdit(m)):m.mine&&!m.pic?msRow("✏️",msL("Ovay","Modifier","Edit"),()=>{const n=prompt(msL("Ovay ny hafatra","Modifier le message","Edit message"),m.text);if(n&&n.trim()&&n!==m.text)msDo({action:"edit",msg:m.id,text:n.trim()})}):null,
+      msRow("🗑️",msL("Fafao ho ahy","Supprimer pour moi","Delete for me"),()=>msDelMenu(m))));
 }
 const avCache={},avQ={};
 function avFill(el,user){
@@ -4165,10 +4162,11 @@ function msForward(m){
 }
 function rqEl(m){
   if(!m.reply&&!m.rstory&&!m.rpic)return null;
-  const who=m.rmine?msL("Valiny ho an'ny tenanao","Réponse à vous-même","Reply to yourself"):msL("Valiny ho an'i "+(m.rname||""),"Réponse à "+(m.rname||""),"Reply to "+(m.rname||""));
-  const box=H("div",{cls:"ms-rqo "+(m.mine?"me":"you")},H("small",{style:"display:block;opacity:.7;font-size:12px"},"↶ "+who));
+  const rn=m.rname||"";
+  const lbl=m.mine?(m.rmine?msL("Valiny ho an'ny tenanao","Vous avez répondu à vous-même","You replied to yourself"):msL("Valiny ho an'i "+rn,"Vous avez répondu à "+rn,"You replied to "+rn)):(m.rmine?msL(rn+" namaly anao",rn+" vous a répondu","'"+rn+" replied to you"):msL(rn+" namaly",rn+" a répondu","'"+rn+" replied"));
+  const box=H("div",{cls:"ms-rqo "+(m.mine?"me":"you")},H("small",{style:"display:block;color:#65676b;font-size:12px"},"↶ "+lbl));
   if(m.rstory||m.rpic){
-    const th=H("div",{style:"width:44px;height:44px;border-radius:8px;overflow:hidden;background:#e5e7eb;margin:4px 0"});
+    const th=H("div",{style:"width:120px;height:160px;border-radius:12px;overflow:hidden;background:#e5e7eb;margin:4px 0"});
     const im=src=>H("img",{src,alt:"",style:"width:100%;height:100%;object-fit:cover"});
     if(m.rstory)msStoryPic(m.rstory).then(d=>th.replaceChildren(im(d))).catch(()=>{});
     else api("/api/chat?pic="+m.rid).then(j=>{if(j&&j.data)th.replaceChildren(im(j.data))}).catch(()=>{});
@@ -4186,7 +4184,7 @@ function msQuote(){
   if(txt.startsWith("data:"))th.append(im(txt));
   else if(r.story)msStoryPic(r.story).then(d=>th.replaceChildren(im(d))).catch(()=>{});
   else if(isPic){if(msPics[r.id])th.append(im(msPics[r.id]));else api("/api/chat?pic="+r.id).then(j=>{if(j&&j.data){msPics[r.id]=j.data;th.replaceChildren(im(j.data))}}).catch(()=>{})}
-  const who=r.mine?msL("Valiny ho an'ny tenanao","Réponse à vous-même","Reply to yourself"):msL("Valiny ho an'i "+(r.name||""),"Réponse à "+(r.name||""),"Reply to "+(r.name||""));
+  const who=r.mine?msL("Valiny ho an'ny tenanao","Répond à vous-même","Reply to yourself"):msL("Valiny ho an'i "+(r.name||""),"Répond à "+(r.name||""),"Reply to "+(r.name||""));
   bar.before(H("div",{id:"ms-q"},...((isPic||!!r.story)?[th]:[]),H("div",{style:"min-width:0;flex:1"},H("small",{style:"display:block;color:#65676b;font-size:12px"},who),H("span",{style:"display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"},isPic?msL("Sary","Photo","Photo"):txt.slice(0,80))),H("button",{on:{click:()=>{msReply=null;msQuote()}}},"✕")));
 }
 msCss.textContent+=`
