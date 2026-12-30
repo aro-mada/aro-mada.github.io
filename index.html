@@ -3790,7 +3790,7 @@ function msView_(src){
   document.body.appendChild(v);
 }
 document.addEventListener("click",e=>{
-  const t=e.target;if(!t.closest||t.closest("#aro-view")||!t.closest("#ms-ov"))return;
+  const t=e.target;if(!t.closest||t.closest("#aro-view")||!t.closest("#ms-ov")||t.closest("button"))return;
   let src="";
   if(t.tagName==="IMG"&&t.width>=80)src=t.src;
   else if(t.offsetWidth>=110&&t.offsetHeight>=110){const m=getComputedStyle(t).backgroundImage.match(/url\("?(data:image[^"\)]+)/);if(m)src=m[1]}
