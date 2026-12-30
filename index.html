@@ -3439,7 +3439,7 @@ async function newsCheck(){
 }
 setTimeout(newsCheck,11000);setInterval(()=>{if(!document.hidden)newsCheck()},60000);
 const uiBtn=(t,fn)=>H("button",{style:"width:100%;margin:8px 0 0;padding:13px;text-align:left;border:0;border-radius:14px;box-shadow:none;background:#e9ebf2!important;color:#0f172a!important",on:{click:fn}},t);
-const uiPage=()=>H("div",{style:"position:fixed;inset:0;z-index:9060;overflow:auto;background:#fff;color:#0f172a;padding:16px"});
+const uiPage=()=>H("div",{cls:"ui-page",style:"position:fixed;inset:0;z-index:9060;overflow:auto;background:#fff;color:#0f172a;padding:16px"});
 function uiPick(fn){const i=H("input",{type:"file",accept:"image/*",style:"display:none",on:{change:async e=>{const f=e.target.files[0];i.remove();if(f)try{await fn(await shPhoto(f,88000))}catch(x){alert(msErr(x))}}}});document.body.appendChild(i);i.click()}
 function uiForm(title,fields,fn){
   const box=uiPage(),ins=fields.map(([ph,v])=>H("input",{style:IN+";margin-top:10px",placeholder:ph,maxlength:"300"}));
@@ -4082,7 +4082,7 @@ function msSheet(...kids){
   const old=document.getElementById("ms-sheet");if(old)old.remove();
   const bg=H("div",{id:"ms-sheet",on:{click:e=>{if(e.target===bg)bg.remove()}}},H("div",null,...kids));
   const host=document.getElementById("ms-ov");
-  if(host)host.appendChild(bg);else{bg.style.zIndex="9500";document.body.appendChild(bg)}
+  if(host&&!document.querySelector(".ui-page"))host.appendChild(bg);else{bg.style.zIndex="9500";document.body.appendChild(bg)}
 }
 const msShut=()=>document.getElementById("ms-sheet")?.remove();
 const msRow=(ic,label,fn)=>H("button",{cls:"ms-item",on:{click:fn}},H("span",null,ic),label);
@@ -4198,7 +4198,7 @@ msCss.textContent+=`
 #ms-ov .ms-rx{display:inline-block;background:#fff;border-radius:999px;padding:0 6px;font-size:14px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 #ms-sheet{position:fixed;inset:0;z-index:2;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}
 #ms-sheet>div{width:100%;max-height:80%;overflow:auto;background:#fff;color:#111827;border-radius:20px 20px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
-#ms-ov #ms-sheet button{box-shadow:none!important}
+#ms-ov #ms-sheet button,body>#ms-sheet button{box-shadow:none!important}
 #ms-ov .ms-emo{display:flex;justify-content:space-between;border-bottom:1px solid #e5e7eb;padding-bottom:8px;margin-bottom:6px}
 #ms-ov .ms-emo button{width:auto!important;margin:0!important;padding:4px!important;background:transparent!important;border:0!important;font-size:28px!important;color:#111827!important}
 #ms-q{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 14px;background:#fff;font-size:13px;color:#475569}
@@ -4628,9 +4628,9 @@ body.aro-nav #ms-btn,body.aro-nav #sh-btn{display:none!important}
 #ms-ov .ms-bar{display:flex}
 #ms-ov .ms-bar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;padding:8px 2px;background:none;border:0;box-shadow:none;color:#111827;font-size:13px}
 #ms-ov .ms-bar b{font-size:22px;color:#2563eb}
-#ms-ov .cm-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#fff;border-radius:18px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:8px}
-#ms-ov .cm-pick button{display:flex;flex-direction:column;align-items:center;width:auto;margin:0;padding:4px;border:0;background:none;font-size:30px;color:#111827}
-#ms-ov .cm-pick button>span:last-child{font-size:11px}
+#ms-ov .cm-pick,body>#ms-sheet .cm-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#fff;border-radius:18px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:8px}
+#ms-ov .cm-pick button,body>#ms-sheet .cm-pick button{display:flex;flex-direction:column;align-items:center;width:auto;margin:0;padding:4px;border:0;background:none;font-size:30px;color:#111827}
+#ms-ov .cm-pick button>span:last-child,body>#ms-sheet .cm-pick button>span:last-child{font-size:11px}
 #ms-ov .ms-b{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #ms-ov .ms-b.sel{-webkit-user-select:text;user-select:text}
 #ms-ov .fx{position:relative;margin-top:8px}
