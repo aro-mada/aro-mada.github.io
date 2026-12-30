@@ -4166,7 +4166,7 @@ function rqEl(m){
   const lbl=m.mine?(m.rmine?msL("Valiny ho an'ny tenanao","Vous avez répondu à vous-même","You replied to yourself"):msL("Valiny ho an'i "+rn,"Vous avez répondu à "+rn,"You replied to "+rn)):(m.rmine?msL(rn+" namaly anao",rn+" vous a répondu","'"+rn+" replied to you"):msL(rn+" namaly",rn+" a répondu","'"+rn+" replied"));
   const box=H("div",{cls:"ms-rqo "+(m.mine?"me":"you")},H("small",{style:"display:block;color:#65676b;font-size:12px"},"↶ "+lbl));
   if(m.rstory||m.rpic){
-    const th=H("div",{style:"width:120px;height:160px;border-radius:12px;overflow:hidden;background:#e5e7eb;margin:4px 0"});
+    const th=H("div",{style:"width:72px;height:96px;border-radius:10px;overflow:hidden;background:#e5e7eb;margin:4px 0"});
     const im=src=>H("img",{src,alt:"",style:"width:100%;height:100%;object-fit:cover"});
     if(m.rstory)msStoryPic(m.rstory).then(d=>th.replaceChildren(im(d))).catch(()=>{});
     else api("/api/chat?pic="+m.rid).then(j=>{if(j&&j.data)th.replaceChildren(im(j.data))}).catch(()=>{});
