@@ -3584,7 +3584,7 @@ async function grpLoad(){
   const isPicMsg=m=>!m.gone&&/^data:image\//.test(m.text);
   const gpSave=(d,id)=>{const a=document.createElement("a");a.href=d;a.download="ARO-sary-"+id+".jpg";document.body.appendChild(a);a.click();a.remove()};
   const gpAct=async(m,body)=>{msShut();try{await msCall({grp:"mact",id:grpCur,msg:m.id,...body});await grpLoad()}catch(e){msSetErr(msErr(e))}};
-  const gpReply=m=>{msShut();msReply={id:m.id,text:isPicMsg(m)?"📷":m.text};msQuote();document.getElementById("ms-tx")?.focus()};
+  const gpReply=m=>{msShut();msReply={id:m.id,text:m.text,name:m.name,mine:m.mine};msQuote();document.getElementById("ms-tx")?.focus()};
   const gpEdit=m=>{msShut();const n=prompt(msL("Ovay ny hafatra","Modifier le message","Edit message"),m.text);if(n&&n.trim()&&n!==m.text)gpAct(m,{action:"edit",text:n.trim()})};
   const gpDelMenu=m=>{msShut();msSheet(
     msRow("🗑️",msL("Fafao ho ahy","Supprimer pour moi","Delete for me"),()=>gpAct(m,{action:"delme"})),
@@ -4168,7 +4168,9 @@ function rqEl(m){
   const rn=m.rname||"";
   const lbl=m.mine?(m.rmine?msL("Namaly ny tenanao ianao","Vous avez répondu à vous-même","You replied to yourself"):msL("Namaly an'i "+rn+" ianao","Vous avez répondu à "+rn,"You replied to "+rn)):(m.rmine?msL(rn+" namaly anao",rn+" vous a répondu",rn+" replied to you"):msL(rn+" namaly",rn+" a répondu",rn+" replied"));
   const txt=String(m.reply||"");let q;
-  if(m.rpic||(m.rstory&&!txt)){
+  if(txt.startsWith("data:image/")){
+    q=H("div",{cls:"ms-sq ms-qp"},H("img",{src:txt,alt:""}));
+  }else if(m.rpic||(m.rstory&&!txt)){
     q=H("div",{cls:"ms-sq ms-qp"});
     const show=d=>q.replaceChildren(H("img",{src:d,alt:""}));
     if(m.rpic)api("/api/chat?pic="+m.rid).then(j=>{if(j&&j.data)show(j.data)}).catch(()=>{});
