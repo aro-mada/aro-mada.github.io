@@ -3383,8 +3383,13 @@ function pfShare(p,u){
     msRow("↗",msL("Zarao any ivelany","Partager à l'extérieur","Share outside"),()=>{msShut();if(navigator.share)navigator.share({text}).catch(()=>{});else navigator.clipboard?.writeText(text).then(()=>alert(msL("Voadika.","Copié.","Copied.")))}));
 }
 function msStoryAdd(){
-  const inp=H("input",{type:"file",accept:"image/*",style:"display:none",on:{change:async e=>{const f=e.target.files&&e.target.files[0];inp.remove();if(!f)return;
-    try{let data=await msShrink(f,1080,0.8);if(data.length>340000)data=await msShrink(f,720,0.72);await msCall({story:"add",data});await msLoadStories()}catch(x){alert(msErr(x))}}}});
+  const inp=H("input",{type:"file",accept:"image/*",multiple:"multiple",style:"display:none",on:{change:async e=>{const fs=Array.from(e.target.files||[]).slice(0,10);inp.remove();if(!fs.length)return;
+    let k=0;
+    for(const f of fs){
+      try{let data=await msShrink(f,1080,0.8);if(data.length>340000)data=await msShrink(f,720,0.72);await msCall({story:"add",data});k++}
+      catch(x){alert(msErr(x));break}
+    }
+    if(k)await msLoadStories()}}});
   document.body.appendChild(inp);inp.click();
 }
 
