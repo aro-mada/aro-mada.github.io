@@ -3190,7 +3190,7 @@ function msHead(title,back,label){const s=ms();
   return H("div",{cls:"ms-head"},
     H("div",{cls:"ms-who"},
       back?H("button",{style:"background:none;border:0;color:var(--bl);font-size:15px;font-weight:700;cursor:pointer",cls:"ms-ic","aria-label":s.back,on:{click:back}},"‹"):null,
-      title.startsWith("@")?H("span",{cls:"ms-av","data-u":title.slice(1),on:{click:()=>msProfile(title.slice(1))}},(label||title).replace("@","").charAt(0).toUpperCase()):null,
+      title.startsWith("@")?H("span",{cls:"ms-av ms-hav","data-u":title.slice(1),on:{click:()=>msProfile(title.slice(1))}}):null,
       H("div",{style:"min-width:0"},H("h2",{style:"margin:0;font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"},label||title),
         title.startsWith("@")&&msCur&&msCur.seen?H("div",{cls:"mu",style:"font-size:13px"},msIsOn(msCur)?"🟢 "+msL("Mavitrika izao","En ligne · Actif maintenant","Online"):msAgo(msCur.seen)):null)),
     title.startsWith("@")?H("div",{cls:"ms-hic"},H("button",{cls:"ms-ic","aria-label":"Appel",on:{click:msCallSoon}},msIcon(PHONE_D,"#050505")),H("button",{cls:"ms-ic","aria-label":"Vidéo",on:{click:msCallSoon}},msIcon(VIDEO_D,"#050505")),H("button",{cls:"ms-ic","aria-label":"Menu",on:{click:msSettings}},"⚙️")):H("button",{cls:"ms-ic",style:"background:none;border:0;color:var(--mu);font-size:22px;cursor:pointer;padding:4px 8px","aria-label":s.close,on:{click:()=>msClose()}},"✕"));
@@ -3355,7 +3355,7 @@ function msStoryView(g,at){
     const inp=H("input",{placeholder:msL("Mandefa hafatra…","Envoyez un message…","Send a message…"),maxlength:"500",style:"flex:1;min-width:0;margin:0;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:11px 16px",on:{focus:()=>{typing=true},blur:()=>{typing=false}}});
     const send=async v=>{const text="Story: "+v;try{try{await msCall({to:g.user,text})}catch(e){if((e&&e.error)!=="wait")throw e;const r=await msCall({to:g.user});await msCall({to:g.user,text})}inp.value="";inp.blur();wait.textContent=msL("Lasa ✓","Envoyé ✓","Sent ✓");setTimeout(()=>{if(ready)wait.textContent=""},1500)}catch(x){alert(msErr(x))}};
     inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&inp.value.trim())send(inp.value.trim())});
-    foot=E("div","display:flex;gap:8px;align-items:center;padding:8px 10px 14px",inp,btn("➤","",()=>{if(inp.value.trim())send(inp.value.trim())}),E("div","display:flex;gap:4px;overflow-x:auto;max-width:48%;flex:none;scrollbar-width:none",...["❤️","👍","😆","🤗","😮","😢","😡"].map(e=>H("button",{cls:"rx-b",style:rxStyle(e),on:{click:()=>{const f=H("span",{cls:"rx-fly"},e);ov.appendChild(f);setTimeout(()=>f.remove(),1300);msCall({story:"seen",id:g.items[i].id,emoji:e}).catch(()=>{});send(e)}}},rxEmo(e)))));
+    foot=E("div","display:flex;gap:8px;align-items:center;padding:8px 10px 14px",inp,btn("➤","",()=>{if(inp.value.trim())send(inp.value.trim())}),E("div","display:flex;gap:4px;overflow-x:auto;max-width:48%;flex:none;scrollbar-width:none",...["❤️","👍","😆","🤗","😮","😢","😡"].map(e=>H("button",{cls:"rx-b",style:rxStyle(e),on:{click:()=>{const f=H("span",{cls:"rx-fly"},e);ov.appendChild(f);setTimeout(()=>f.remove(),1300);msCall({story:"seen",id:g.items[i].id,emoji:e}).catch(()=>{})}}},rxEmo(e)))));
   }
   ov.append(head,body,...(foot?[foot]:[]));
   document.body.appendChild(ov);msPaint(ov);
@@ -4102,12 +4102,12 @@ const avCache={},avQ={};
 function avFill(el,user){
   if(!el||!user||el.dataset.av)return;
   el.dataset.av="1";
-  const put=e=>{e.textContent="";e.style.setProperty("background-image","url("+avCache[user]+")","important");e.style.setProperty("background-size","cover","important");e.style.setProperty("background-position","center","important")};
+  const put=e=>{const src=avCache[user].charAt(0)==="/"?API+avCache[user]:avCache[user];const im=new Image();im.alt="";im.onload=()=>{if(!e.isConnected)return;e.textContent="";e.style.position="relative";e.style.overflow="hidden";const pic=document.createElement("img");pic.src=src;pic.alt="";pic.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;pointer-events:none";e.appendChild(pic)};im.src=src};
   if(avCache[user]){put(el);return}
   if(avCache[user]==="")return;
   if(avQ[user]){avQ[user].push(el);return}
   avQ[user]=[el];
-  api("/api/chat?photo="+encodeURIComponent(user)).then(j=>{const u=(j&&j.photo)||"";avCache[user]=u;const l=avQ[user]||[];delete avQ[user];if(u)l.forEach(put)}).catch(()=>{avCache[user]="";delete avQ[user]});
+  api("/api/chat?photo="+encodeURIComponent(user)).then(j=>{const u=(j&&j.photo)||"";avCache[user]=u;const l=avQ[user]||[];delete avQ[user];if(u)l.forEach(put)}).catch(()=>{const l=avQ[user]||[];delete avQ[user];l.forEach(e=>{const n=+(e.dataset.avr||0);if(n<6&&e.isConnected){e.dataset.avr=n+1;setTimeout(()=>{delete e.dataset.av;avFill(e,user)},3000*(n+1))}})});
 }
 new MutationObserver(()=>document.querySelectorAll("[data-u]:not([data-av])").forEach(e=>avFill(e,e.dataset.u))).observe(document.body,{childList:true,subtree:true});
 function msViewer(m,src,name){
@@ -4732,6 +4732,7 @@ html body #ms-ov .ms-chat .ms-head{background:#fff!important;border:0!important;
 html body #ms-ov .ms-chat .ms-who{gap:10px!important;flex:1;min-width:0;display:flex;align-items:center}
 html body #ms-ov .ms-chat .ms-who>button:first-child{font-size:34px!important;line-height:1!important;color:#050505!important;padding:0 2px 4px 0!important;background:none!important;border:0!important;box-shadow:none!important;width:auto!important;margin:0!important;flex:none}
 html body #ms-ov .ms-chat .ms-av{width:42px!important;height:42px!important;font-size:17px!important;flex:none;background:linear-gradient(135deg,#f472b6,#a78bfa)!important;color:#fff!important}
+html body #ms-ov .ms-chat .ms-hav{background:#e5e7eb!important;color:transparent!important;font-size:0!important}
 html body #ms-ov .ms-chat .ms-head h2{font-size:17px!important;font-weight:700!important;line-height:1.2!important;color:#050505!important;margin:0!important}
 html body #ms-ov .ms-chat .ms-head .mu{font-size:12.5px!important;color:#65676b!important;margin-top:1px}
 html body #ms-ov .ms-chat .ms-hic{display:flex;align-items:center;flex:none}
