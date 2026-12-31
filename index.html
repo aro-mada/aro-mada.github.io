@@ -4336,14 +4336,25 @@ const shAr=n=>Number(n).toLocaleString("fr-FR")+" Ar";
 let shSeq=0;const shCache={};
 function shopOpen(){msOpen();msView="shop";shList(false)}
 function shPhoto(file,lim){
-  return new Promise((ok,no)=>{const img=new Image(),url=URL.createObjectURL(file);
-    img.onload=()=>{URL.revokeObjectURL(url);let max=lim?900:1440,q=.82,d="";
-      for(let i=0;i<12;i++){const r=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement("canvas");
-        cv.width=Math.round(img.width*r);cv.height=Math.round(img.height*r);
-        const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.drawImage(img,0,0,cv.width,cv.height);
-        d=cv.toDataURL("image/jpeg",q);if(d.length<=(lim||300000))return ok(d);max=Math.round(max*.85);q=Math.max(.45,q-.05)}
-      no(new Error("big"))};
-    img.onerror=no;img.src=url});
+  return new Promise((ok,no)=>{
+    const img=new Image(),url=URL.createObjectURL(file);
+    img.onload=()=>{
+      URL.revokeObjectURL(url);
+      let max=lim?900:1440,q=.8,cv=null;
+      try{
+        for(let i=0;i<6;i++){
+          const r=Math.min(1,max/Math.max(img.width,img.height));
+          cv=document.createElement("canvas");
+          cv.width=Math.max(1,Math.round(img.width*r));cv.height=Math.max(1,Math.round(img.height*r));
+          const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.drawImage(img,0,0,cv.width,cv.height);
+          for(;q>=.45;q-=.05){const d=cv.toDataURL("image/jpeg",q);if(d.length<=(lim||300000)){cv.width=cv.height=0;return ok(d)}}
+          cv.width=cv.height=0;max=Math.round(max*.8);q=.8;
+        }
+        no(new Error("big"));
+      }catch(e){no(new Error("big"))}
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);no(new Error("bad"))};
+    img.src=url});
 }
 async function shAct(body,mine){
   try{await msCall(body);shList(mine)}catch(e){alert((e&&e.error)==="already"?msL("Efa voatatitra.","Déjà signalé.","Already reported."):msErr(e))}
