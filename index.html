@@ -4858,24 +4858,39 @@ html body #ms-q button,html body #ms-ov #ms-q button{width:auto!important;margin
 <script src="jeux.js"></script>
 <script>
 (function(){
-  async function aroShareIn(){
-    if(!/[?&]share=1/.test(location.search))return;
-    history.replaceState(null,"",location.pathname);
-    try{
-      let blob=null,cache=null;
-      for(const k of await caches.keys()){const c=await caches.open(k);const r=await c.match("share-image");if(r){blob=await r.blob();cache=c;break}}
-      if(!blob)return;
-      await cache.delete("share-image");
-      const photo=await shPhoto(new File([blob],"sary.jpg",{type:blob.type||"image/jpeg"}),88000);
-      await msOpen();
-      const rows=(msList||[]).filter(x=>x.status==="ok"&&!x.blocked).map(x=>msRow("👤",msName(x),async()=>{
-        msShut();
-        try{await msCall({id:x.id,photo});msOpenConv(x)}catch(e){msSetErr(msErr(e))}
-      }));
-      msSheet(...(rows.length?rows:[H("p",{cls:"mu"},ms().empty)]));
-    }catch(e){alert(msErr(e))}
+  let n=0,busy=false;
+  async function find(){
+    for(const k of await caches.keys()){const c=await caches.open(k);const r=await c.match("share-image");if(r)return{c,r}}
+    return null;
   }
-  window.addEventListener("load",()=>setTimeout(aroShareIn,800));
+  const timer=setInterval(async()=>{
+    if(++n>240)return clearInterval(timer);
+    if(busy||!TOK||!ME)return;
+    busy=true;
+    try{
+      const f=await find();
+      if(!f){clearInterval(timer);return}
+      clearInterval(timer);
+      history.replaceState(null,"",location.pathname);
+      const blob=await f.r.blob();
+      msOpen();
+      await msRefreshList();
+      const drop=async()=>{await f.c.delete("share-image");msShut()};
+      const rows=msList.filter(x=>x.status==="ok"&&!x.blocked).map(x=>msRow("👤",msName(x),async()=>{
+        try{
+          const photo=await shPhoto(blob,88000);
+          await msCall({id:x.id,photo});
+          await drop();
+          msOpenConv(x);
+        }catch(e){alert(msErr(e))}
+      }));
+      const url=URL.createObjectURL(blob);
+      msSheet(H("img",{src:url,style:"display:block;max-width:100%;max-height:30vh;margin:0 auto 8px"}),
+        ...(rows.length?rows:[H("p",{cls:"mu"},ms().empty)]),
+        msRow("✖",msL("Aoka ihany","Annuler","Cancel"),drop));
+    }catch(e){alert(msErr(e))}
+    finally{busy=false}
+  },500);
 })();
 </script>
 
