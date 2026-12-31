@@ -4856,6 +4856,29 @@ html body #ms-q button,html body #ms-ov #ms-q button{width:auto!important;margin
 #ms-ov .ms-rh:has(.ms-sq)+.ms-b,#ms-ov .ms-rh:has(.ms-sq)+.ms-row,#ms-ov .ms-sc+.ms-b,#ms-ov .ms-sc+.ms-row{margin-top:-18px!important;position:relative;z-index:1}
 </style>
 <script src="jeux.js"></script>
+<script>
+(function(){
+  async function aroShareIn(){
+    if(!/[?&]share=1/.test(location.search))return;
+    history.replaceState(null,"",location.pathname);
+    try{
+      let blob=null,cache=null;
+      for(const k of await caches.keys()){const c=await caches.open(k);const r=await c.match("share-image");if(r){blob=await r.blob();cache=c;break}}
+      if(!blob)return;
+      await cache.delete("share-image");
+      const photo=await shPhoto(new File([blob],"sary.jpg",{type:blob.type||"image/jpeg"}),88000);
+      await msOpen();
+      const rows=(msList||[]).filter(x=>x.status==="ok"&&!x.blocked).map(x=>msRow("👤",msName(x),async()=>{
+        msShut();
+        try{await msCall({id:x.id,photo});msOpenConv(x)}catch(e){msSetErr(msErr(e))}
+      }));
+      msSheet(...(rows.length?rows:[H("p",{cls:"mu"},ms().empty)]));
+    }catch(e){alert(msErr(e))}
+  }
+  window.addEventListener("load",()=>setTimeout(aroShareIn,800));
+})();
+</script>
+
 </body></html>
 <!-- ARO : Fifandraisana (Facebook sy WhatsApp) -->
 <div id="aro-fifandraisana" style="text-align:center; padding:16px 12px; margin-top:16px;">
