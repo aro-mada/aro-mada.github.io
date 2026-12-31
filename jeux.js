@@ -14,6 +14,29 @@ const range=n=>[...Array(n).keys()];
 /* ---------- Teny telo: [mg, fr, en] ---------- */
 const same=s=>[s,s,s];
 const S=s=>{const a=String(s).split("|");return a.length===3?a:same(a[0])};
+/* Teny ampiasaina: mitovy amin'ny teny ao amin'ny app (mg / fr / en) */
+const jxLang=()=>{try{return LANG}catch(e){return "mg"}};
+const jxIdx=()=>({mg:0,fr:1,en:2})[jxLang()]??0;
+/* Chrome (lohateny, bokotra, anarana lalao): teny iray ihany araka ny app */
+const one=x=>Array.isArray(x)?(x[jxIdx()]||x[0]):x;
+const hd=(x,size)=>H("div",{style:"text-align:center;margin:12px 0;font-weight:800;line-height:1.35;font-size:"+(size||20)+"px"},one(x));
+const JX_CSS=`
+body.jx-open #adbox,body.jx-open .adbox{display:none!important}
+.jx-hero{position:relative;overflow:hidden;border-radius:22px;padding:22px 18px;margin:6px 0 16px;text-align:center;color:#fff;background:linear-gradient(135deg,#1d4ed8 0%,#7c3aed 55%,#db2777 100%);box-shadow:0 12px 30px rgba(79,70,229,.35)}
+.jx-hero b{display:block;font-size:26px;letter-spacing:.3px}
+.jx-hero span{display:block;opacity:.9;font-size:13px;margin-top:4px}
+.jx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.jx-tile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:14px;border-radius:20px;background:#fff;color:#0f172a;box-shadow:0 6px 18px rgba(15,23,42,.10);transition:transform .15s ease,box-shadow .15s ease;min-height:112px}
+.jx-tile:active{transform:scale(.97)}
+.jx-ic{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.jx-nm{font-size:14px;font-weight:700;line-height:1.3}
+.jx-back{width:100%;margin:0 0 10px;border:0;border-radius:14px;padding:12px;font-weight:800;font-size:15px;color:#fff;background:#0f172a;cursor:pointer}
+.jx-btn{border-radius:16px!important;box-shadow:0 3px 8px rgba(15,23,42,.08)!important;transition:transform .12s ease}
+.jx-btn:active{transform:scale(.98)}
+.jx-card{border-radius:18px;box-shadow:0 6px 18px rgba(15,23,42,.08)}
+@media (prefers-color-scheme:dark){.jx-tile{background:#1e293b;color:#f1f5f9}}
+`;
+if(typeof document!=="undefined"&&!document.getElementById("jx-css")){const st=document.createElement("style");st.id="jx-css";st.textContent=JX_CSS;document.head.appendChild(st)}
 function tri(x,big){
   if(x[0]===x[1]&&x[1]===x[2])return H("span",{style:"display:block;font-weight:800"+(big?";font-size:22px":"")},x[0]);
   return H("span",{style:"display:block"},["MG","FR","EN"].map((t,i)=>H("span",{style:"display:block;line-height:1.35;margin:"+(big?"5px":"1px")+" 0"+(big?";font-size:"+(i?16:18)+"px":"")},
@@ -33,10 +56,11 @@ const W={
 const fill=(t,...v)=>t.map((s,i)=>s.replace(/\{(\d)\}/g,(_,n)=>Array.isArray(v[n])?v[n][i]:v[n]));
 
 /* ---------- Endrika ---------- */
-const BT="width:auto;margin:0;padding:12px 6px;border:0;border-radius:14px;box-shadow:none;background:#e9ebf2!important;color:#0f172a!important;font-size:17px;font-weight:700;min-width:0";
+const BT="width:auto;margin:0;padding:12px 6px;border:0;border-radius:16px;box-shadow:0 3px 8px rgba(15,23,42,.08);background:#e9ebf2!important;color:#0f172a!important;font-size:17px;font-weight:700;min-width:0";
 const btn=(c,fn,extra)=>H("button",{type:"button",style:BT+(extra||""),on:{click:fn}},c);
 const wide=(x,fn)=>btn(Array.isArray(x)?tri(x):x,fn,";width:100%;margin-top:8px;text-align:left;padding:11px 14px;font-size:15px");
 const grid=(n,...k)=>H("div",{style:"display:grid;grid-template-columns:repeat("+n+",minmax(0,1fr));gap:8px;margin-top:12px"},...k);
+const hr=x=>H("div",{style:"text-align:center;margin:12px 0"},H("span",{style:"font-weight:800;font-size:22px;display:block"},one(x)));
 const head=x=>H("div",{style:"text-align:center;margin:12px 0"},tri(x,true));
 const big=s=>H("div",{style:"font-size:30px;font-weight:800;text-align:center;margin:12px 0"},s);
 const note=()=>H("div",{style:"text-align:center;margin-top:10px"});
@@ -44,7 +68,7 @@ const say=(el,...k)=>el.replaceChildren(...k);
 
 let box,body,atMenu=true,run=0;
 const show=(...k)=>{atMenu=false;body.replaceChildren(...k);box.scrollTop=0};
-const again=fn=>grid(2,btn(tri(W.again),fn),btn(tri(W.games),menu));
+const again=fn=>grid(2,btn(one(W.again),fn,";font-weight:800"),btn(one(W.games),menu,";font-weight:800"));
 const end=(el,fn)=>el.append(again(fn));
 /* isa: ny server no mametra ny 15 isan'andro */
 const reward=(g,p,cid)=>{if(p>0&&typeof window.gReport==="function")window.gReport(g,p,cid)};
@@ -71,11 +95,11 @@ function pick(g,ids,n){
 function reportBtn(game,id,text){
   const out=note();
   if(String(id).startsWith("x")&&window.api)window.api("/api/qbank/report",{method:"POST",body:JSON.stringify({ref:id,text:String(text).slice(0,300)})}).catch(()=>{});
-  const b=btn(tri(W.report),async()=>{
+  const b=btn(one(W.report),async()=>{
     b.disabled=true;
     try{const j=await window.api("/api/support",{method:"POST",body:JSON.stringify({text:("[Jeux] "+game+" · "+id+" · "+text).slice(0,900)})});
-      if(!j||j.error)throw j;say(out,tri(W.sent));b.remove()}
-    catch(e){b.disabled=false;say(out,tri(W.notsent))}
+      if(!j||j.error)throw j;say(out,one(W.sent));b.remove()}
+    catch(e){b.disabled=false;say(out,one(W.notsent))}
   },";width:100%;margin-top:14px;font-size:12px;background:transparent!important;opacity:.7");
   return H("div",null,b,out);
 }
@@ -97,7 +121,7 @@ function quiz(game,bank,self,o={}){
   const next=()=>{
     if(i===ids.length){
       if(o.cat)reward(o.cat,Math.round(ok*5/ids.length),game+":"+ids.join(","));
-      return show(head(W.score),big(ok+" / "+ids.length),again(self));
+      return show(hr(W.score),big(ok+" / "+ids.length),again(self));
     }
     const it=byId.get(ids[i++]);remember(game,it.id);
     const opts=it.keep?[it.r,...it.w]:mix([it.r,...it.w]);
@@ -105,7 +129,7 @@ function quiz(game,bank,self,o={}){
     const els=opts.map(v=>wide(v,()=>{
       if(done)return;done=true;const good=v===it.r;if(good)ok++;
       els.forEach((e,k)=>{if(opts[k]===it.r)e.style.setProperty("background","#86efac","important");else if(opts[k]===v)e.style.setProperty("background","#fca5a5","important")});
-      after.append(head(good?W.good:W.bad),H("div",{style:"background:#f1f5f9;border-radius:12px;padding:10px"},tri(it.e||fill(S("Ny valiny marina: {0}|La bonne réponse : {0}|The correct answer: {0}"),it.r))),
+      after.append(hr(good?W.good:W.bad),H("div",{style:"background:#f1f5f9;border-radius:12px;padding:10px"},tri(it.e||fill(S("Ny valiny marina: {0}|La bonne réponse : {0}|The correct answer: {0}"),it.r))),
         wide(W.next,next),reportBtn(game,it.id,it.q[1]+" → "+it.r[1]));
     }));
     show(H("div",{style:"font-weight:700"},i+" / "+ids.length),it.img?big(it.img):"",head(it.q),...els,after);
@@ -421,16 +445,16 @@ function memoire(){
   const my=++run;
   const E=mix([..."🐶🐱🐘🦋🌺🍌🚗⚽🐢🍍🌵⭐🔑🎒🐝🦀"]).slice(0,8),cards=mix(E.concat(E));
   let open=[],moves=0,found=0,lock=true;
-  const info=note();const count=()=>say(info,tri(W.moves),big(String(moves)));count();
+  const info=note();const count=()=>say(info,one(W.moves),big(String(moves)));count();
   const after=note();
   const els=cards.map((c,i)=>btn(c,()=>{
     const el=els[i];if(lock||el.textContent!=="❓")return;
     el.textContent=c;open.push(el);if(open.length<2)return;
     moves++;count();const [a,b]=open;open=[];
-    if(a.textContent===b.textContent){if(++found===8){say(after,head(W.win));reward("mem",5);end(after,memoire)}return}
+    if(a.textContent===b.textContent){if(++found===8){say(after,hr(W.win));reward("mem",5);end(after,memoire)}return}
     lock=true;setTimeout(()=>{a.textContent=b.textContent="❓";lock=false},800);
   },";font-size:28px"));
-  show(head(S("Tadidio ny sary, avy eo tadiavo ny mitovy.|Mémorisez les images puis trouvez les paires.|Memorise the pictures, then find the pairs.")),grid(4,...els),info,after);
+  show(hd(S("Tadidio ny sary, avy eo tadiavo ny mitovy.|Mémorisez les images puis trouvez les paires.|Memorise the pictures, then find the pairs.")),grid(4,...els),info,after);
   setTimeout(()=>{if(my!==run)return;els.forEach(e=>e.textContent="❓");lock=false},3000);
 }
 function pendu(){
@@ -449,7 +473,7 @@ function pendu(){
       if(won)reward("pendu",3,"pendu:"+id);end(info,pendu);
     }else say(info,H("div",null,"❤️ ".repeat(6-err)+"🖤 ".repeat(err)));
   };
-  show(head(S("Tadiavo ny teny, litera tsirairay (tsy asiana tsindrim-peo).|Trouvez le mot lettre par lettre (sans accents).|Find the word one letter at a time (no accents).")),hint(o),word,info,grid(7,...keys));draw();
+  show(hd(S("Tadiavo ny teny, litera tsirairay (tsy asiana tsindrim-peo).|Trouvez le mot lettre par lettre (sans accents).|Find the word one letter at a time (no accents).")),hint(o),word,info,grid(7,...keys));draw();
 }
 function melange(){
   const bank=wordList(4,10),id=pick("anagram",bank.map(o=>o.id),1)[0],o=bank.find(x=>x.id===id);remember("anagram",id);
@@ -458,9 +482,9 @@ function melange(){
   const reset=()=>{if(over)return;cur="";out.textContent="…";say(m);keys.forEach(k=>{k.disabled=false;k.style.opacity=1})};
   const keys=[...x].map(l=>btn(l,()=>{}));
   keys.forEach(k=>k.addEventListener("click",()=>{if(k.disabled||over)return;k.disabled=true;k.style.opacity=".3";cur+=k.textContent;out.textContent=cur;
-    if(cur.length===w.length){if(cur===w){over=true;say(m,head(W.win),tri(o.x.n),reportBtn("anagram",id,o.x.n.join(" / ")));reward("other",3,"anagram:"+id);end(m,melange)}
+    if(cur.length===w.length){if(cur===w){over=true;say(m,hr(W.win),tri(o.x.n),reportBtn("anagram",id,o.x.n.join(" / ")));reward("other",3,"anagram:"+id);end(m,melange)}
       else say(m,head(S("Mbola diso, fafao dia andramo indray.|Ce n'est pas ça, effacez et réessayez.|Not quite, erase and try again.")))}}));
-  show(head(S("Alaharo ireo litera.|Remettez les lettres dans l'ordre.|Put the letters in order.")),hint(o),out,grid(5,...keys),grid(1,btn("⌫",reset)),m);
+  show(hd(S("Alaharo ireo litera.|Remettez les lettres dans l'ordre.|Put the letters in order.")),hint(o),out,grid(5,...keys),grid(1,btn("⌫",reset)),m);
 }
 function motsCaches(depth=0){
   const N=8,lang=rnd(3);
@@ -483,7 +507,7 @@ function motsCaches(depth=0){
   if(!g){
     /* Tsy nahomby ny famoronana: andramo indray, fa tsy mijanona ny efijery */
     if(depth<5)return motsCaches(depth+1);
-    return show(head(S("Tsy afaka namorona ny tabilao. Andramo indray.|Impossible de générer la grille. Réessayez.|Could not build the grid. Try again.")),wide(W.again,()=>motsCaches()));
+    return show(hd(S("Tsy afaka namorona ny tabilao. Andramo indray.|Impossible de générer la grille. Réessayez.|Could not build the grid. Try again.")),wide(W.again,()=>motsCaches()));
   }
   chosen.forEach(o=>remember("search"+lang,o.id));
   const cid="search:"+chosen.map(o=>o.id).join(",");
@@ -497,10 +521,10 @@ function motsCaches(depth=0){
     const ids=[];for(let k=a;k<=b;k+=step)ids.push(k);
     const s=ids.map(k=>els[k].textContent).join("");if(!words.includes(s)||found.has(s))return;
     found.add(s);ids.forEach(k=>els[k].style.setProperty("background","#86efac","important"));draw();
-    if(found.size===words.length){over=true;say(after,head(W.win));reward("other",3,cid);end(after,()=>motsCaches())}
+    if(found.size===words.length){over=true;say(after,hr(W.win));reward("other",3,cid);end(after,()=>motsCaches())}
   },";padding:9px 0;border-radius:6px"));
   const gr=grid(N,...els);gr.style.gap="3px";
-  show(head(S("Tsindrio ny litera voalohany, avy eo ny farany.|Touchez la première puis la dernière lettre.|Tap the first letter, then the last one.")),head(LN[lang]),gr,after,list);draw();
+  show(hd(S("Tsindrio ny litera voalohany, avy eo ny farany.|Touchez la première puis la dernière lettre.|Tap the first letter, then the last one.")),head(LN[lang]),gr,after,list);draw();
 }
 /* Sudoku: valiny tokana ihany */
 function sudokuCount(v,limit){
@@ -529,9 +553,9 @@ function sudoku(){
     const bad=()=>v.some((x,i)=>x&&v.some((y,j)=>i!==j&&x===y&&(i%9===j%9||(i/9|0)===(j/9|0)||((i/27|0)===(j/27|0)&&((i%9)/3|0)===((j%9)/3|0)))));
     const put=d=>{if(sel<0||won)return;v[sel]=d;els[sel].textContent=d||"";
       if(bad())return say(m,head(S("Misy tarehimarika miverina.|Un chiffre est en double.|A digit is repeated.")));
-      say(m);if(v.every(Boolean)){won=true;say(m,head(W.win));reward("logic",5);end(m,sudoku)}};
+      say(m);if(v.every(Boolean)){won=true;say(m,hr(W.win));reward("logic",5);end(m,sudoku)}};
     const g=grid(9,...els);g.style.gap="2px";
-    show(head(S("Fenoy 1 hatramin'ny 9: tsy miverina isaky ny andalana, tsanganana ary efajoro.|Placez 1 à 9 sans répétition par ligne, colonne et carré.|Place 1 to 9 with no repeat in any row, column or box.")),g,grid(5,...[1,2,3,4,5,6,7,8,9].map(d=>btn(String(d),()=>put(d))),btn("⌫",()=>put(0))),m);
+    show(hd(S("Fenoy 1 hatramin'ny 9: tsy miverina isaky ny andalana, tsanganana ary efajoro.|Placez 1 à 9 sans répétition par ligne, colonne et carré.|Place 1 to 9 with no repeat in any row, column or box.")),g,grid(5,...[1,2,3,4,5,6,7,8,9].map(d=>btn(String(d),()=>put(d))),btn("⌫",()=>put(0))),m);
   });
   show(head(same("Sudoku")),lvl(W.easy,32),lvl(W.mid,42),lvl(W.hard,50));
 }
@@ -542,29 +566,29 @@ function laby(){
   let pos=0,won=false;const after=note();
   const cells=w.map((o,i)=>H("div",{style:"aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-style:solid;border-color:#0f172a;border-width:"+[i-N,i%N<N-1?i+1:-1,i+N,i%N?i-1:-1].map(j=>o.has(j)?"0":"1px").join(" ")}));
   const draw=()=>cells.forEach((c,i)=>c.textContent=i===pos?"🔵":i===N*N-1?"🏁":"");
-  const go=d=>{const j=pos+d;if(won||!w[pos].has(j))return;pos=j;draw();if(pos===N*N-1){won=true;say(after,head(W.win));reward("other",3);end(after,laby)}};
+  const go=d=>{const j=pos+d;if(won||!w[pos].has(j))return;pos=j;draw();if(pos===N*N-1){won=true;say(after,hr(W.win));reward("other",3);end(after,laby)}};
   const g=grid(N,...cells);g.style.gap="0";
-  show(head(S("Ento any amin'ny 🏁 ny 🔵.|Amenez le 🔵 jusqu'au 🏁.|Bring the 🔵 to the 🏁.")),g,grid(3,H("span"),btn("⬆️",()=>go(-N)),H("span"),btn("⬅️",()=>go(-1)),btn("⬇️",()=>go(N)),btn("➡️",()=>go(1))),after);draw();
+  show(hd(S("Ento any amin'ny 🏁 ny 🔵.|Amenez le 🔵 jusqu'au 🏁.|Bring the 🔵 to the 🏁.")),g,grid(3,H("span"),btn("⬆️",()=>go(-N)),H("span"),btn("⬅️",()=>go(-1)),btn("⬇️",()=>go(N)),btn("➡️",()=>go(1))),after);draw();
 }
 function simon(){
   const my=++run,C=["🔴","🟢","🔵","🟡"],seq=[];let k=0,lock=true;const s=note(),lamp=big("⚫"),after=note();
   const play=()=>{lock=true;seq.push(rnd(4));k=0;s.textContent=seq.length;
     seq.forEach((c,i)=>setTimeout(()=>{if(my!==run)return;lamp.textContent=C[c];setTimeout(()=>{lamp.textContent="⚫";if(i===seq.length-1)lock=false},450)},700*i+600))};
-  show(head(S("Jereo ny loko, avy eo avereno araka ny filaharany.|Regardez les couleurs puis répétez dans le même ordre.|Watch the colours, then repeat them in order.")),s,lamp,
+  show(hd(S("Jereo ny loko, avy eo avereno araka ny filaharany.|Regardez les couleurs puis répétez dans le même ordre.|Watch the colours, then repeat them in order.")),s,lamp,
     grid(2,...C.map((c,i)=>btn(c,()=>{if(lock)return;
-      if(seq[k]!==i){lock=true;say(after,head(W.lose),head(W.score),big(String(seq.length-1)));reward("logic",Math.min(5,seq.length-1));return end(after,simon)}
+      if(seq[k]!==i){lock=true;say(after,hr(W.lose),hr(W.score),big(String(seq.length-1)));reward("logic",Math.min(5,seq.length-1));return end(after,simon)}
       if(++k===seq.length){lock=true;setTimeout(()=>{if(my===run)play()},400)}},";font-size:40px"))),after);play();
 }
 function diff(){
   const E=[..."🐶🐱🐘🦋🌺🍌🚗⚽🎈🍎🐢🌵"],a=range(16).map(()=>E[rnd(E.length)]),b=[...a],d=new Set(mix(range(16)).slice(0,3));
   d.forEach(i=>b[i]=mix(E.filter(x=>x!==a[i]))[0]);let n=0;const m=note();const c=()=>say(m,big(n+" / 3"));c();
   const top=grid(4,...a.map(x=>H("div",{style:"text-align:center;font-size:26px;padding:6px 0"},x)));
-  show(head(S("Tadiavo ny fahasamihafana 3, tsindrio ao amin'ny sary ambany.|Trouvez les 3 différences et touchez-les dans l'image du bas.|Find the 3 differences and tap them in the bottom picture.")),top,H("hr"),
-    grid(4,...b.map((x,i)=>btn(x,ev=>{if(!d.delete(i))return;ev.currentTarget.style.outline="3px solid #16a34a";n++;c();if(n===3){say(m,head(W.win));reward("other",3);end(m,diff)}},";font-size:26px"))),m);
+  show(hd(S("Tadiavo ny fahasamihafana 3, tsindrio ao amin'ny sary ambany.|Trouvez les 3 différences et touchez-les dans l'image du bas.|Find the 3 differences and tap them in the bottom picture.")),top,H("hr"),
+    grid(4,...b.map((x,i)=>btn(x,ev=>{if(!d.delete(i))return;ev.currentTarget.style.outline="3px solid #16a34a";n++;c();if(n===3){say(m,hr(W.win));reward("other",3);end(m,diff)}},";font-size:26px"))),m);
 }
 function ppc(){
   let me=0,pc=0;const E=["✊","✋","✌️"],score=big("0 - 0"),res=note();
-  show(head(S("Vato ✊ · Taratasy ✋ · Hety ✌️|Pierre ✊ · Papier ✋ · Ciseaux ✌️|Rock ✊ · Paper ✋ · Scissors ✌️")),score,grid(3,...E.map((x,i)=>btn(x,()=>{
+  show(hd(S("Vato ✊ · Taratasy ✋ · Hety ✌️|Pierre ✊ · Papier ✋ · Ciseaux ✌️|Rock ✊ · Paper ✋ · Scissors ✌️")),score,grid(3,...E.map((x,i)=>btn(x,()=>{
     const j=rnd(3),d=(i-j+3)%3;if(d===1)me++;if(d===2)pc++;
     score.textContent=me+" - "+pc;say(res,big(x+" / "+E[j]),head(d===0?W.draw:d===1?W.win:W.lose));
   },";font-size:40px"))),res);
@@ -574,10 +598,10 @@ function nombre(){
   const input=H("input",{type:"number",min:"1",max:"100",inputmode:"numeric",style:"width:100%;box-sizing:border-box;padding:12px;font-size:20px;border-radius:12px;border:1px solid #94a3b8"});
   const tries=big("7");
   const go=()=>{const v=Number(input.value);if(over||!Number.isInteger(v)||v<1||v>100)return;left--;tries.textContent=left;input.value="";
-    if(v===t){over=true;say(m,head(W.win));reward("guess",3)}
-    else{log.prepend(H("div",null,v+(v<t?" ⬆️":" ⬇️")));if(!left){over=true;say(m,head(W.lose),head(fill(S("Ny isa dia {0}.|Le nombre était {0}.|The number was {0}."),t)))}}
+    if(v===t){over=true;say(m,hr(W.win));reward("guess",3)}
+    else{log.prepend(H("div",null,v+(v<t?" ⬆️":" ⬇️")));if(!left){over=true;say(m,hr(W.lose),head(fill(S("Ny isa dia {0}.|Le nombre était {0}.|The number was {0}."),t)))}}
     if(over)end(m,nombre)};
-  show(head(S("Tombano ny isa eo anelanelan'ny 1 sy 100 (andrana 7).|Devinez le nombre entre 1 et 100 (7 essais).|Guess the number from 1 to 100 (7 tries).")),tries,input,wide(S("Hamarino|Valider|Check"),go),m,log);
+  show(hd(S("Tombano ny isa eo anelanelan'ny 1 sy 100 (andrana 7).|Devinez le nombre entre 1 et 100 (7 essais).|Guess the number from 1 to 100 (7 tries).")),tries,input,wide(S("Hamarino|Valider|Check"),go),m,log);
 }
 
 /* ---------- Échecs (roque, prise en passant, pat, nulle) ---------- */
@@ -660,10 +684,36 @@ function echecs(){
       if(p!=="."){e.style.setProperty("color",white(p)?"#fff":"#000","important");e.style.textShadow=white(p)?"0 0 3px #000,0 0 1px #000":"none"}});
   }
   const g=grid(8,...els);g.style.gap="0";
-  show(head(S("Ianao no fotsy. Tsindrio ny piesy dia ny toerana haleha.|Vous jouez les blancs. Touchez une pièce puis sa case.|You play White. Tap a piece, then its square.")),g,m);draw();
+  show(hd(S("Ianao no fotsy. Tsindrio ny piesy dia ny toerana haleha.|Vous jouez les blancs. Touchez une pièce puis sa case.|You play White. Tap a piece, then its square.")),g,m);draw();
 }
 
 /* ---------- Menu ---------- */
+/* Torolàlana isaky ny lalao (mg|fr|en) — aseho ny teny nofidin'ny mpampiasa */
+const TUTO={
+ calcul:"Kajy an-tsaina: safidio ny sokajy, avy eo mamaly ny kajy aseho haingana. Ny valiny marina dia mahazo.|Calcul mental : choisissez la catégorie, puis répondez vite aux calculs affichés. Chaque bonne réponse compte.|Mental maths: pick a level, then answer the sums quickly. Each correct answer counts.",
+ memoire:"Fitadidiana: tsindrio karatra roa isan-kerim-potoana. Raha mitovy izy dia miseho; raha tsy mitovy dia miverina ambany. Mahita ny karatra rehetra amin'ny fanandramana vitsy indrindra.|Mémoire : retournez deux cartes à la fois. Si elles sont identiques, elles restent visibles ; sinon elles se retournent. Trouvez toutes les paires en peu de coups.|Memory: flip two cards at a time. If they match they stay open; otherwise they flip back. Find all pairs in as few moves as possible.",
+ quizMixed:"Quiz mifangaro: fanontaniana amin'ny lohahevitra samihafa. Safidio ny valiny marina amin'ny safidy. Ny valiny marina dia aseho aorian'ny safidy.|Quiz mixte : des questions sur des thèmes variés. Choisissez la bonne réponse parmi les propositions. La bonne réponse s'affiche après votre choix.|Mixed quiz: questions on many topics. Pick the right answer from the options. The correct answer is shown after you choose.",
+ pendu:"Pendu: mitady ny teny litera tsirairay. Litera ao amin'ny teny dia aseho; litera tsy ao amin'ny teny dia mampihena ny fo. Raha very ny fo rehetra dia resy ny teny.|Le pendu : trouvez le mot lettre par lettre. Une bonne lettre est affichée ; une mauvaise vous coûte un cœur. Perdre tous les cœurs = perdu.|Hangman: find the word letter by letter. A right letter appears; a wrong one costs a heart. Lose all hearts and the word is lost.",
+ devinettes:"Ankamantatra: vakio ny fanontaniana, avy eo safidio ny valiny mety. Ny fanazavana dia manampy hahatakatra.|Devinettes : lisez la question et choisissez la bonne réponse. L'explication vous aide à comprendre.|Riddles: read the riddle and choose the right answer. The explanation helps you understand.",
+ vraiFaux:"Marina sa diso: vakio ny filazana, avy eo safidio raha marina na diso. Ny valiny dia aseho avy hatrany miaraka amin'ny fanazavana.|Vrai ou faux : lisez l'affirmation et dites si elle est vraie ou fausse. La réponse s'affiche aussitôt avec une explication.|True or false: read the statement and say whether it is true or false. The answer appears at once with an explanation.",
+ sudoku:"Sudoku: apetraho ny isa 1 ka hatramin'ny 9 tsirairay andalana, tsanganana ary bloc 3×3, tsy misy mitovy. Tsindrio ny cellule, avy eo ny isa.|Sudoku : placez les chiffres de 1 à 9 pour que chaque ligne, colonne et bloc 3×3 en contienne un seul de chaque. Touchez une case puis un chiffre.|Sudoku: fill the grid with 1 to 9 so each row, column and 3×3 box has each digit once. Tap a cell, then a number.",
+ motsCaches:"Teny miafina: hitao ny teny efatra ao amin'ny tabilao litera. Tsindrio ny litera voalohany sy ny farany ; ny teny eo anelanelany no voaisy. Eny an-kilemaka na an-tsisiny ihany.|Mots cachés : trouvez les quatre mots dans la grille. Touchez la première lettre puis la dernière : le mot entre les deux est sélectionné. Horizontal ou vertical seulement.|Word search: find the four words in the grid. Tap the first letter, then the last one: the word between them is selected. Horizontal or vertical only.",
+ ppc:"Vato-Taratasy-Hety: mifanandrina amin'ny solosaina. Safidio vato, taratasy na hety ; ny vato dia mandresy ny hety, ny hety mandresy ny taratasy, ny taratasy mandresy ny vato.|Pierre-Papier-Ciseaux : affrontez l'ordinateur. Pierre bat ciseaux, ciseaux bat papier, papier bat pierre.|Rock-Paper-Scissors: play against the computer. Rock beats scissors, scissors beat paper, paper beats rock.",
+ diff:"Fahasamihafana: jereo ny sary roa ary tadiavo ny fahasamihafana. Tsindrio ny toerana misy fahasamihafana.|Les différences : comparez les deux images et trouvez les différences. Touchez l'endroit où se trouve une différence.|Spot the difference: compare the two pictures and find the differences. Tap where a difference is.",
+ melange:"Teny mifangaro: litera mifangaro, alaharo ho teny mety. Tsindrio ny litera araka ny filaharana ; ⌫ dia manala ny farany.|Mots mélangés : remettez les lettres dans le bon ordre pour former le mot. Touchez les lettres dans l'ordre ; ⌫ efface la dernière.|Word scramble: put the letters back in order to make the word. Tap the letters in order; ⌫ erases the last one.",
+ casse:"Olana lojika: mamaha olana lojika, filaharana na piozila. Safidio ny valiny marina amin'ny safidy.|Casse-tête logique : résolvez l'énigme, la suite ou le puzzle. Choisissez la bonne réponse.|Brain teaser: solve the logic puzzle, sequence or riddle. Pick the right answer.",
+ laby:"Labyrinthe: tadiavo ny lalana hivoahana amin'ny labyrinthe. Mandehana tsikelikely ary aza miverina.|Labyrinthe : trouvez la sortie du labyrinthe. Avancez pas à pas.|Maze: find the way out of the maze. Move step by step.",
+ echecs:"Échecs: ianao no mpilalao fotsy. Tsindrio ny piesy, avy eo ny toerana haleha. Tanjona: mamoy ny mpanjaka an'ny mpifanandrina.|Échecs : vous jouez les blancs. Touchez une pièce puis la case d'arrivée. But : mettre le roi adverse échec et mat.|Chess: you play White. Tap a piece, then its destination. Goal: checkmate the opponent's king.",
+ suite:"Filaharana lojika: mahita ny singa manaraka amin'ny filaharana araka ny fitsipika. Safidio ny valiny mety.|Suite logique : trouvez l'élément suivant selon la règle. Choisissez la bonne réponse.|Number sequence: find the next item following the rule. Choose the right answer.",
+ progressive:"Quiz miakatra: fanontaniana mihasarotra tsikelikely. Mandrosoa araka ny fahaizanao.|Quiz progressif : les questions deviennent de plus en plus difficiles. Avancez à votre rythme.|Progressive quiz: questions get harder step by step. Go at your own pace.",
+ pays:"Firenena inona?: mamantatra firenena amin'ny sarintany, saina na renivohitra. Safidio ny valiny marina.|Quel pays ? : identifiez le pays grâce au drapeau, à la carte ou à la capitale. Choisissez la bonne réponse.|Guess the country: identify the country from its flag, map or capital. Pick the right answer.",
+ image:"Inona ilay sary?: mamantatra zavatra, biby, toerana na singa aseho amin'ny sary. Safidio ny valiny marina.|Devine l'image : identifiez l'objet, l'animal ou le lieu montré. Choisissez la bonne réponse.|Guess the picture: identify the object, animal or place shown. Pick the right answer.",
+ assoc:"Fampifandraisana: mahita ny fifandraisana eo amin'ny zavatra roa aseho amin'ny emoji. Safidio ny valiny mifanaraka.|Associations : trouvez le lien entre les deux éléments en emoji. Choisissez la bonne réponse.|Associations: find the link between the two emoji. Pick the matching answer.",
+ geo:"Jeografia: mamantatra toerana, renirano, tendrombohitra na firenena amin'ny sarintany. Safidio ny valiny marina.|Géographie : repérez un lieu, fleuve, montagne ou pays sur la carte. Choisissez la bonne réponse.|Geography: locate a place, river, mountain or country on the map. Pick the right answer.",
+ qui:"Iza moa?: mamantatra olona na zavatra amin'ny alalan'ny famantarana. Ampiasao ny fanontaniana sy ny fanoroana hahita ny marina.|Qui est qui ? : identifiez la personne ou l'objet grâce aux indices. Posez les bonnes questions pour trouver.|Who is it?: identify the person or object using clues. Ask the right questions to find it.",
+ simon:"Avereno ny filaharana: jereo ny loko na hetsika aseho, avy eo averino araka ny filaharana. Mitombo tsikelikely ny filaharana.|Répète la séquence : regardez les couleurs ou actions, puis reproduisez-les dans le même ordre. La séquence s'allonge peu à peu.|Repeat the sequence: watch the colours or actions, then repeat them in the same order. The sequence grows step by step.",
+ nombre:"Tombano ny isa: ny isa dia ao anatin'ny elanelana. Ampidiro tombanana ; ny fanampiana « ambony » na « ambany » dia manampy hahita azy.|Devine le nombre : le nombre se trouve dans un intervalle. Proposez une valeur ; « plus » ou « moins » vous guident.|Guess the number: the number is in a range. Make a guess; 'higher' or 'lower' helps you find it.",
+}
 const MENU=[
  ["🧮","Kajy an-tsaina|Calcul mental|Mental maths",calcul],["🃏","Fitadidiana|Mémoire|Memory",memoire],["❓","Quiz mifangaro|Quiz mixte|Mixed quiz",quizMixed],
  ["🔤","Pendu|Le pendu|Hangman",pendu],["🧩","Ankamantatra|Devinettes|Riddles",devinettes],["✅","Marina sa diso|Vrai ou faux|True or false",vraiFaux],
@@ -674,17 +724,32 @@ const MENU=[
  ["🔗","Fampifandraisana|Associations|Associations",assoc],["🗺️","Jeografia|Géographie|Geography",geo],["🕵️","Iza moa?|Qui est qui ?|Who is it?",qui],
  ["🚦","Avereno ny filaharana|Répète la séquence|Repeat the sequence",simon],["🎯","Tombano ny isa|Devine le nombre|Guess the number",nombre]
 ];
+function tutoShow(fn){
+  const T=TUTO[fn.name]||"";
+  const card=H("div",{class:"jx-card",style:"background:#f8fafc;padding:16px;margin:10px 0;line-height:1.55;font-size:15px"},one(S(T)));
+  show(hd(S("Torolàlana|Règles|How to play"),22),card,
+    wide(one(S("Hanomboka|Commencer|Start")),()=>fn()),
+    wide(one(W.back),()=>menu()));
+}
+const tutoOnce=fn=>{const k="aro_tuto_"+fn.name;let seen=false;try{seen=!!localStorage.getItem(k);if(!seen)localStorage.setItem(k,"1")}catch(e){}return seen};
+const JX_COLORS=["#3b82f6","#8b5cf6","#ec4899","#f97316","#10b981","#eab308","#06b6d4","#ef4444"];
 function menu(){
   ++run;
-  show(H("div",{style:"font-size:22px;font-weight:800;text-align:center;margin:14px 0"},"🎮 ARO Jeux"),
-    ...MENU.map(([i,n,fn])=>btn([H("span",{style:"font-size:24px;margin-right:12px"},i),H("span",{style:"flex:1"},tri(S(n)))],fn,";width:100%;margin-top:8px;display:flex;align-items:center;text-align:left;padding:10px 14px;font-size:14px")));
+  const hero=H("div",{class:"jx-hero"},H("b",null,"🎮 ARO Jeux"),H("span",null,one(S("Lalao · Jeux · Games|Lalao · Jeux · Games|Lalao · Jeux · Games"))));
+  const tiles=MENU.map(([i,n,fn],k)=>H("button",{class:"jx-tile",type:"button",on:{click:()=>{if(tutoOnce(fn))fn();else tutoShow(fn)}}},
+    H("span",{class:"jx-ic",style:"background:"+JX_COLORS[k%JX_COLORS.length]+"22;color:"+JX_COLORS[k%JX_COLORS.length]},i),
+    H("span",{class:"jx-nm"},one(S(n))),
+    H("span",{style:"font-size:12px;opacity:.6;align-self:flex-end;padding:2px 6px",on:{click:e=>{e.stopPropagation();tutoShow(fn)}}},"ⓘ")));
+  show(hero,H("div",{class:"jx-grid"},...tiles));
   atMenu=true;
 }
 window.aroJeux=()=>{
   if(box&&box.isConnected)box.remove();
+  document.body.classList.add("jx-open");
   body=H("div",{style:"max-width:480px;margin:0 auto;white-space:pre-line"});
   box=H("div",{class:"ui-page",style:"position:fixed;inset:0;z-index:9060;overflow:auto;background:#fff;color:#0f172a;padding:16px"});
-  box.append(wide(W.back,()=>{if(atMenu){++run;box.remove()}else menu()}),body);
+  const close=()=>{++run;box.remove();document.body.classList.remove("jx-open")};
+  box.append(H("button",{class:"jx-back",type:"button",on:{click:()=>{if(atMenu)close();else menu()}}},one(W.back)),body);
   document.body.appendChild(box);menu();
 };
 /* ho an'ny fitsapana */
