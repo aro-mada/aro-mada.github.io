@@ -4293,7 +4293,7 @@ async function msMod(tab,arg){
     }else if(tab==="acts"){
       const msSeen=(el,type,x)=>{if(x.seen)return;x.seen=true;el.style.opacity=".6";el.style.borderLeft="4px solid #16a34a";el.style.paddingLeft="8px";el.append(H("div",{cls:"mu"},"✅ "+msL("efa jerena","Vu","Seen")));msCall({mod:"seen",type,ids:[x.id]}).catch(()=>{})};
       const type=arg||"story",sel=new Set(),boxes=[],list=H("div",null);let lastId=0,topId=0;
-      const types=[["msg",msL("Hafatra","Messages","Messages")],["gmsg","Groupes"],["post","Publications"],["story","Story"],["good","Tsena"],["pcom",msL("Hevitra profil","Commentaires profil","Profile comments")],["gcom",msL("Hevitra Tsena","Commentaires Tsena","Shop comments")]];
+      const types=[["msg",msL("Hafatra","Messages","Messages")],["gmsg","Groupes"],["post","Publications"],["story","Story"],["good","Tsena"],["pcom",msL("Hevitra profil","Commentaires profil","Profile comments")],["gcom",msL("Hevitra Tsena","Commentaires Tsena","Shop comments")],["apost",msL("Lahatsoratra ARO","Publications ARO","ARO posts")],["acom",msL("Hevitra ARO","Commentaires ARO","ARO comments")],["jeux",msL("Lalao","Jeux","Games")]];
       const del=H("button",{style:BS+";flex:1;color:#dc2626"});
       const sync=()=>{del.textContent="🗑️ "+msL("Fafao ny voafidy","Supprimer la sélection","Delete selected")+" ("+sel.size+")";del.disabled=!sel.size};
       const all=H("button",{style:BS+";flex:1",on:{click:()=>{const on=boxes.some(b=>!b.checked);boxes.forEach(b=>{b.checked=on;on?sel.add(+b.value):sel.delete(+b.value)});sync()}}},"☑️ "+msL("Safidio daholo","Tout sélectionner","Select all"));
