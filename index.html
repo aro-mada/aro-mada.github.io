@@ -5017,11 +5017,13 @@ html body #ms-q button,html body #ms-ov #ms-q button{width:auto!important;margin
     }catch(e){}
     return list.filter(f=>{const s=f.date,e=f.end||s;return f.yearly?y>=+s.slice(0,4)&&md>=s.slice(5)&&md<=e.slice(5):iso>=s&&iso<=e});
   }
+  /* Anarana manomboka amin'ny emoji (ohatra 🕯️): tsy asiana 🎉 */
+  const head1=s=>/^\p{Extended_Pictographic}/u.test(s)?s:"🎉 "+s;
   /* Lohateny sy hafatra ho an'ny fety iray */
   function message(part,y){
     const name=part.name,key=part.key,x=part.x;
     let title,text;
-    if(x&&x.text_mg)return{title:"🎉 "+pick(...name),text:pick(x.text_mg,x.text_fr||x.text_mg,x.text_en||x.text_mg)};
+    if(x&&x.text_mg)return{title:head1(pick(...name)),text:pick(x.text_mg,x.text_fr||x.text_mg,x.text_en||x.text_mg)};
     if(key==="01-01"){
       title=pick("Arahaba tratry ny taona vaovao "+y+"!","Bonne et heureuse année "+y+" !","Happy New Year "+y+"!");
       text=pick(
@@ -5063,7 +5065,7 @@ html body #ms-q button,html body #ms-ov #ms-q button{width:auto!important;margin
     let title,text;
     const fill=()=>{
       const m=parts.map(p=>message(p,y));
-      title=m.length===1?m[0].title:"🎉 "+parts.map(p=>pick(...p.name)).join(" · ");
+      title=m.length===1?m[0].title:head1(parts.map(p=>pick(...p.name)).join(" · "));
       text=m.map(x=>x.text).join("\n\n———\n\n");
       head.textContent=title;body.textContent=text;b.textContent=pick("Misaotra","Merci","Thank you");
     };
