@@ -4,7 +4,7 @@
 <title>ARO</title>
 <meta name="description" content="ARO: fitantanana ny volanao sy ny fifandraisanao, amin'ny finday. Misoratra anarana maimaim-poana.">
 <link rel="manifest" href="manifest.webmanifest">
-<script>window.ARO_VERSION="1.1.2.0";</script>
+<script>window.ARO_VERSION="1.1.4.0";</script>
 <meta name="application-name" content="ARO"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ARO"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>html,body{background:#cfe0fb}html:not(.light) body{background:#0b1222}#splash{background:#cfe0fb}</style>
 
@@ -2398,7 +2398,7 @@ function render(){
 /* ===== ARO · Lot 1 : version, inona vaovao, manamarika olana, fangatahana famafana kaonty ===== */
 
 /* 1) Dikan'ny ARO sy "Inona vaovao" (ovay eto ny soratra rehefa misy fanavaozana vaovao) */
-const VERSIONS={site:window.ARO_VERSION,apk:"1.1.2.0",api:"—"}; /* "—" = tsy aseho */
+const VERSIONS={site:window.ARO_VERSION,apk:"1.1.4.0",api:"—"}; /* "—" = tsy aseho */
 const NEWS={
   v:window.ARO_VERSION,
   mg:["Bokotra Facebook sy WhatsApp ao amin'ny Fanampiana","Manamarika olana (misy laharana fanondroana)","Famafana kaonty: fangatahana mila fanekena avy amin'ny ekipa"],
@@ -4891,6 +4891,49 @@ html body #ms-q button,html body #ms-ov #ms-q button{width:auto!important;margin
     }catch(e){alert(msErr(e))}
     finally{busy=false}
   },500);
+})();
+</script>
+<script>
+(function(){
+  const T={mg:["Fanavaozana ARO","Havaozy","Aoriana"],fr:["Mise à jour ARO","Mettre à jour","Plus tard"],en:["ARO update","Update","Later"]};
+  let shown="";
+  async function check(){
+    let d;
+    try{const r=await fetch("version.json",{cache:"no-store"});if(!r.ok)return;d=await r.json()}catch(e){return}
+    if(!d||!d.version||!d.news)return;
+    window.ARO_VERSION=d.version;VERSIONS.site=d.version;VERSIONS.apk=d.apk||VERSIONS.apk;
+    NEWS.v=d.version;Object.assign(NEWS,d.news);
+    let seen="";try{seen=localStorage.getItem("aro_seen_ver")||""}catch(e){}
+    if(seen===d.version||shown===d.version)return;
+    shown=d.version;
+    const lang=T[LANG]?LANG:"mg",L=T[lang],items=d.news[lang]||d.news.mg||[];
+    const box=document.createElement("div");
+    box.style.cssText="position:fixed;left:12px;right:12px;bottom:90px;z-index:9900;background:#fff;color:#0b1b44;border:2px solid #2563eb;border-radius:16px;padding:14px;max-height:50vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.35)";
+    const add=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;box.appendChild(el);return el};
+    add("b","✨ "+L[0]+" "+d.version);
+    items.forEach(x=>add("div","• "+x).style.marginTop="6px");
+    const done=()=>{try{localStorage.setItem("aro_seen_ver",d.version)}catch(e){}box.remove()};
+    const btn="margin-top:10px;margin-right:8px;padding:10px 16px;border-radius:10px;border:0;font-weight:700;";
+    add("button",L[1]).style.cssText=btn+"background:#2563eb;color:#fff";
+    box.lastChild.onclick=async()=>{
+      done();
+      try{for(const k of await caches.keys()){const c=await caches.open(k);await c.delete(location.origin+location.pathname);await c.delete("./index.html")}}catch(e){}
+      location.href="ARO.apk";
+      setTimeout(()=>location.reload(),4000);
+    };
+    add("button",L[2]).style.cssText=btn+"background:#e5e9f5;color:#0b1b44";
+    box.lastChild.onclick=()=>{box.remove();shown=""};
+    document.body.appendChild(box);
+    try{
+      if("Notification" in window&&Notification.permission==="granted"&&navigator.serviceWorker){
+        const reg=await navigator.serviceWorker.ready;
+        reg.showNotification(L[0]+" "+d.version,{body:items.join("\n"),icon:"icon-192.png",tag:"aro-maj-"+d.version});
+      }
+    }catch(e){}
+  }
+  let n=0;
+  const t=setInterval(()=>{if((TOK&&ME)||++n>=20){clearInterval(t);check()}},500);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});
 })();
 </script>
 

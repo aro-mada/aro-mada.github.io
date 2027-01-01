@@ -1,0 +1,21 @@
+{
+  "version": "1.1.4.0",
+  "apk": "1.1.4.0",
+  "news": {
+    "mg": [
+      "Afaka mizara sary mankany amin'ny ARO (Partager), dia mifidy ny handefasana azy",
+      "Mitsitsy fitadidiana ny fandefasana sary",
+      "Fampandrenesana rehefa misy fanavaozana vaovao"
+    ],
+    "fr": [
+      "Partagez une photo vers ARO puis choisissez le destinataire",
+      "Envoi de photos moins gourmand en mémoire",
+      "Message à l'ouverture quand une mise à jour est disponible"
+    ],
+    "en": [
+      "Share a photo to ARO, then choose who receives it",
+      "Photo sending uses less memory",
+      "A message on opening when an update is available"
+    ]
+  }
+}
