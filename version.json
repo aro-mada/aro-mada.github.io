@@ -1,21 +1,146 @@
 {
-  "version": "1.1.4.0",
+  "version": "1.1.4.1",
   "apk": "1.1.4.0",
   "news": {
     "mg": [
-      "Afaka mizara sary mankany amin'ny ARO (Partager), dia mifidy ny handefasana azy",
-      "Mitsitsy fitadidiana ny fandefasana sary",
-      "Fampandrenesana rehefa misy fanavaozana vaovao"
+      "Journal ny version rehetra ao amin'ny \"Momba ny ARO\"",
+      "Firarian-tsoa amin'ny andro fety nasionaly sy iraisam-pirenena"
     ],
     "fr": [
-      "Partagez une photo vers ARO puis choisissez le destinataire",
-      "Envoi de photos moins gourmand en mémoire",
-      "Message à l'ouverture quand une mise à jour est disponible"
+      "Journal de toutes les versions dans « À propos d'ARO »",
+      "Vœux lors des fêtes nationales et internationales"
     ],
     "en": [
-      "Share a photo to ARO, then choose who receives it",
-      "Photo sending uses less memory",
-      "A message on opening when an update is available"
+      "History of all versions in \"About ARO\"",
+      "Greetings on national and international holidays"
     ]
-  }
+  },
+  "history": [
+    {
+      "version": "1.1.4.1",
+      "date": "2027-01-01",
+      "items": {
+        "mg": [
+          "Journal ny version rehetra ao amin'ny \"Momba ny ARO\"",
+          "Firarian-tsoa amin'ny andro fety nasionaly sy iraisam-pirenena"
+        ],
+        "fr": [
+          "Journal de toutes les versions dans « À propos d'ARO »",
+          "Vœux lors des fêtes nationales et internationales"
+        ],
+        "en": [
+          "History of all versions in \"About ARO\"",
+          "Greetings on national and international holidays"
+        ]
+      }
+    },
+    {
+      "version": "1.1.4.0",
+      "date": "2026-12-31",
+      "items": {
+        "mg": [
+          "Afaka mizara sary mankany amin'ny ARO (Zarao)",
+          "Mitsitsy fitadidiana ny fandefasana sary",
+          "Fampandrenesana rehefa misy fanavaozana vaovao"
+        ],
+        "fr": [
+          "Partage d'une photo vers ARO",
+          "Envoi de photos moins gourmand en mémoire",
+          "Message quand une mise à jour est disponible"
+        ],
+        "en": [
+          "Share a photo to ARO",
+          "Photo sending uses less memory",
+          "Message when an update is available"
+        ]
+      }
+    },
+    {
+      "version": "1.1.2.0",
+      "date": "",
+      "items": {
+        "mg": [
+          "Bokotra Facebook sy WhatsApp ao amin'ny Fanampiana",
+          "Manamarika olana (misy laharana fanondroana)",
+          "Famafana kaonty: fangatahana mila fanekena avy amin'ny ekipa",
+          "Torolalana tsikelikely eo amin'ny fandraisana",
+          "Fanamby isan'andro misy isa sy mari-pankasitrahana",
+          "PDF madio kokoa: logo, daty, vanim-potoana ary laharana fanondroana",
+          "Safidy fampahatsiahivana sy ora fahanginana"
+        ],
+        "fr": [
+          "Boutons Facebook et WhatsApp dans l'aide",
+          "Signaler un problème (avec référence)",
+          "Suppression de compte : demande soumise à l'équipe",
+          "Guide pas à pas sur l'accueil",
+          "Défi quotidien avec points et badges",
+          "PDF plus propre : logo, date, période et numéro de référence",
+          "Choix des rappels et heures de silence"
+        ],
+        "en": [
+          "Facebook and WhatsApp buttons in Help",
+          "Report a problem (with reference)",
+          "Account deletion: request reviewed by the team",
+          "Step-by-step guide on the home screen",
+          "Daily challenge with points and badges",
+          "Cleaner PDF: logo, date, period and reference number",
+          "Choice of reminders and quiet hours"
+        ]
+      }
+    }
+  ],
+  "fety": [],
+  "hamarinina": [
+    {
+      "id": "taombaovao-2027",
+      "before": "2027-03-01",
+      "text": "Taombaovao Malagasy (Alahamady Be) 9–11 Martsa 2027: mbola tsy voamarina.",
+      "fety": {
+        "date": "2027-03-09",
+        "end": "2027-03-11",
+        "mg": "Taombaovao Malagasy (Alahamady Be)",
+        "fr": "Nouvel An malagasy (Alahamady Be)",
+        "en": "Malagasy New Year (Alahamady Be)"
+      }
+    },
+    {
+      "id": "aid-fitr-2027",
+      "before": "2027-03-07",
+      "text": "Aïd al-Fitr: vinavina 9 na 10 Martsa 2027. Andraso ny fanambarana ofisialy, ovay ny daty raha ilaina.",
+      "fety": {
+        "date": "2027-03-09",
+        "mg": "Aïd al-Fitr",
+        "fr": "Aïd al-Fitr",
+        "en": "Eid al-Fitr"
+      }
+    },
+    {
+      "id": "feries-2027",
+      "before": "2027-03-01",
+      "text": "Lisitry ny andro tsy fiasana 2027: ampitahao amin'ny lahatsoratra ofisialy."
+    },
+    {
+      "id": "afrika-2027",
+      "before": "2027-05-18",
+      "text": "25 Mey, Andron'i Afrika: mbola tsy ao amin'ny ARO. Hampiana ve?",
+      "fety": {
+        "date": "2027-05-25",
+        "mg": "Andron'i Afrika",
+        "fr": "Journée de l'Afrique",
+        "en": "Africa Day"
+      }
+    },
+    {
+      "id": "aid-adha-2027",
+      "before": "2027-05-09",
+      "text": "Aïd al-Adha: vinavina 16 na 17 Mey 2027. Andraso ny fanambarana ofisialy, ovay ny daty raha ilaina.",
+      "from": "2027-04-01",
+      "fety": {
+        "date": "2027-05-16",
+        "mg": "Aïd al-Adha",
+        "fr": "Aïd al-Adha",
+        "en": "Eid al-Adha"
+      }
+    }
+  ]
 }

@@ -4,7 +4,7 @@
 <title>ARO</title>
 <meta name="description" content="ARO: fitantanana ny volanao sy ny fifandraisanao, amin'ny finday. Misoratra anarana maimaim-poana.">
 <link rel="manifest" href="manifest.webmanifest">
-<script>window.ARO_VERSION="1.1.4.0";</script>
+<script>window.ARO_VERSION="1.1.4.1";</script>
 <meta name="application-name" content="ARO"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ARO"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>html,body{background:#cfe0fb}html:not(.light) body{background:#0b1222}#splash{background:#cfe0fb}</style>
 
@@ -1794,7 +1794,7 @@ async function copyShare(){
 function msgsView(){
   return `<h2>📩 ${t("msgs")}</h2>
   <div class="card">${MSGS.length
-    ?MSGS.map(x=>`<div class="r"><div><b>${esc(x.from_name)}</b><div>${esc(x.text)}</div><div class="mu">${fmtDT(x.created)}</div></div></div>`).join("")
+    ?MSGS.map(x=>`<div class="r"><div><b>${esc(x.from_name)}</b><div style="white-space:pre-line">${esc(x.text)}</div><div class="mu">${fmtDT(x.created)}</div></div></div>`).join("")
     :`<div class="mu">${t("noMsgs")}</div>`}</div>`;
 }
 
@@ -2183,7 +2183,7 @@ function notifView(){
   const remH=rem.map(r=>`<div class="nrow"><span class="nic" style="background:#fee2e2">${ICO("calendar","#dc2626",22)}</span><div style="flex:1;min-width:0"><b>${t("n_due")}</b><div class="mu">${t("reimb")(esc(r.x.n))} — ${money(remOf(r.x))}</div></div><div class="nd ${r.d<0?"neg":""}">${dayLabel(r.d)}</div></div>`);
   const payH=pays.map(e=>`<div class="nrow"><span class="nic" style="background:#dcfce7">${ICO("check","#16a34a",22)}</span><div style="flex:1;min-width:0"><b>${t("n_paid")}</b><div class="mu pos">+${money(e.amt)} · ${esc(e.name)}</div></div><div class="nd">${e.ts?fmtDate(e.ts):""}</div></div>`);
   const news=[`<div class="nrow"><span class="nic" style="background:#dbeafe">${ICO("info","#2563eb",22)}</span><div style="flex:1;min-width:0"><b>${t("n_new")}</b><div class="mu">${t("n_new_txt")}</div></div></div>`]
-    .concat(MSGS.map(m=>`<div class="nrow"><span class="nic" style="background:#ede9fe">${ICO("megaphone","#7c3aed",22)}</span><div style="flex:1;min-width:0"><b>${esc(m.from_name||"ARO")}</b><div class="mu">${esc(m.text)}</div></div><div class="nd">${m.created?fmtDT(m.created):""}</div></div>`));
+    .concat(MSGS.map(m=>`<div class="nrow"><span class="nic" style="background:#ede9fe">${ICO("megaphone","#7c3aed",22)}</span><div style="flex:1;min-width:0"><b>${esc(m.from_name||"ARO")}</b><div class="mu" style="white-space:pre-line">${esc(m.text)}</div></div><div class="nd">${m.created?fmtDT(m.created):""}</div></div>`));
   const list=NT_T==="rem"?remH:NT_T==="news"?news:remH.concat(payH,news);
   return `<div class="ptitle">${ICO("bell","#1d4ed8",26)} ${t("nav_notif")}</div>
   <div class="tabs3">${[["all","n_all"],["rem","n_rem"],["news","n_news"]].map(([v,k])=>`<button class="${NT_T===v?"on":""}" onclick="NT_T='${v}';render()">${t(k)}</button>`).join("")}</div>
@@ -4942,6 +4942,220 @@ html body #ms-q button,html body #ms-ov #ms-q button{width:auto!important;margin
   let n=0;
   const t=setInterval(()=>{if((TOK&&ME)||++n>=20){clearInterval(t);check()}},500);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});
+})();
+</script>
+<script>
+(function(){
+  const pick=(mg,fr,en)=>LANG==="fr"?fr:LANG==="en"?en:mg;
+  const mk=(tag,text,css)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(css)e.style.cssText=css;return e};
+  const BTN="margin-top:12px;padding:10px 16px;border-radius:10px;border:0;font-weight:700;background:#2563eb;color:#fff";
+  function overlay(){
+    const bg=mk("div","","position:fixed;inset:0;z-index:9950;background:rgba(0,10,40,.65);display:flex;align-items:center;justify-content:center;padding:16px");
+    const card=mk("div","","background:#fff;color:#0b1b44;border-radius:18px;padding:18px;max-width:480px;max-height:80vh;overflow:auto;line-height:1.5");
+    bg.appendChild(card);document.body.appendChild(bg);return{bg,card};
+  }
+
+  /* Journal ny version */
+  window.aroJournal=async function(){
+    let d;
+    try{const r=await fetch("version.json",{cache:"no-store"});d=await r.json()}
+    catch(e){alert(pick("Tsy azo ny lisitra. Hamarino ny connexion.","Liste indisponible. Vérifiez la connexion.","List unavailable. Check your connection."));return}
+    const {bg,card}=overlay(),lang=LANG==="fr"||LANG==="en"?LANG:"mg";
+    card.appendChild(mk("h3","📜 "+pick("Journal ny version","Journal des versions","Version history")));
+    (d.history||[]).forEach((v,i)=>{
+      const date=v.date?v.date.split("-").reverse().join("/"):pick("daty tsy voarakitra","date non enregistrée","date not recorded");
+      card.appendChild(mk("b","Version "+v.version+" · "+date+(i===0?" ✅ "+pick("farany","actuelle","current"):""),"display:block;margin-top:12px"));
+      (v.items[lang]||v.items.mg||[]).forEach(x=>card.appendChild(mk("div","• "+x)));
+    });
+    const b=mk("button",pick("Hidio","Fermer","Close"),BTN);b.onclick=()=>bg.remove();card.appendChild(b);
+  };
+  const _news=newsCard;
+  newsCard=()=>_news()+'<div class="card"><button class="o" onclick="aroJournal()">📜 '+pick("Journal ny version rehetra","Journal de toutes les versions","All versions")+'</button></div>';
+
+  /* Firarian-tsoa */
+  function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;return new Date(y,Math.floor(n/31)-1,n%31+1)}
+  const FIXED={
+    "01-01":["Taom-baovao","Nouvel An","New Year"],
+    "03-08":["Andro iraisam-pirenena ho an'ny vehivavy","Journée internationale des femmes","International Women's Day"],
+    "03-29":["Fahatsiarovana ny 29 Martsa 1947","Commémoration du 29 mars 1947","29 March 1947 Commemoration"],
+    "05-01":["Fetin'ny asa","Fête du Travail","Labour Day"],
+    "06-26":["Fetim-pirenena Malagasy","Fête nationale malagasy","Malagasy Independence Day"],
+    "08-15":["Asompsiona","Assomption","Assumption Day"],
+    "10-14":["Fahatsiarovana ny nanambarana ny Repoblika Voalohany (1958)","Proclamation de la Première République (1958)","Proclamation of the First Republic (1958)"],
+    "11-01":["Fetin'ny Olomasina","Toussaint","All Saints' Day"],
+    "04-07":["Andro maneran-tany ho an'ny fahasalamana","Journée mondiale de la santé","World Health Day"],
+    "06-01":["Andro iraisam-pirenena ho an'ny ankizy","Journée internationale de l'enfance","International Children's Day"],
+    "06-05":["Andro maneran-tany ho an'ny tontolo iainana","Journée mondiale de l'environnement","World Environment Day"],
+    "09-21":["Andro iraisam-pirenena ho an'ny fandriampahalemana","Journée internationale de la paix","International Day of Peace"],
+    "10-05":["Andro maneran-tany ho an'ny mpampianatra","Journée mondiale des enseignants","World Teachers' Day"],
+    "12-10":["Andro iraisam-pirenena ho an'ny zon'olombelona","Journée des droits de l'homme","Human Rights Day"],
+    "12-11":["Fetin'ny Repoblika","Fête de la République","Republic Day"],
+    "12-25":["Krismasy","Noël","Christmas"]
+  };
+  function feast(now){
+    const p=v=>("0"+v).slice(-2),y=now.getFullYear(),key=p(now.getMonth()+1)+"-"+p(now.getDate());
+    const e=easter(y),today=new Date(y,now.getMonth(),now.getDate()),day=Math.round((today-e)/864e5);
+    const moving={0:["Paska","Pâques","Easter"],39:["Fiakarana","Ascension","Ascension Day"],50:["Alatsinain'ny Pentekosta","Lundi de Pentecôte","Whit Monday"]};
+    let mum=new Date(y,4,31);mum.setDate(31-mum.getDay());
+    if(Math.round((mum-e)/864e5)===49)mum=new Date(y,5,1+(7-new Date(y,5,1).getDay())%7);
+    const dad=new Date(y,5,1+(7-new Date(y,5,1).getDay())%7+14);
+    let name=FIXED[key]||moving[day];
+    if(!name&&+today===+mum)name=["Fetin'ny reny","Fête des mères","Mother's Day"];
+    if(!name&&+today===+dad)name=["Fetin'ny ray","Fête des pères","Father's Day"];
+    return{key,name};
+  }
+  /* Daty sy firarian-tsoa ekena ao amin'ny panneau admin (sy "fety" ao amin'ny version.json) */
+  const dmy=d=>d?d.split("-").reverse().join("/"):"";
+  async function custom(now){
+    const p=v=>("0"+v).slice(-2),y=now.getFullYear(),md=p(now.getMonth()+1)+"-"+p(now.getDate()),iso=y+"-"+md;
+    let list=[];
+    try{list=(await api("/api/fety")).items||[];try{localStorage.setItem("aro_fety_list",JSON.stringify(list))}catch(e){}}
+    catch(e){try{list=JSON.parse(localStorage.getItem("aro_fety_list")||"[]")}catch(x){}}
+    try{
+      const d=await (await fetch("version.json",{cache:"no-store"})).json();
+      (d.fety||[]).forEach(f=>{if(f.date===iso&&f.mg&&!list.some(x=>x.mg===f.mg))list.push({id:"v"+f.mg,date:f.date,mg:f.mg,fr:f.fr,en:f.en})});
+    }catch(e){}
+    return list.filter(f=>{const s=f.date,e=f.end||s;return f.yearly?y>=+s.slice(0,4)&&md>=s.slice(5)&&md<=e.slice(5):iso>=s&&iso<=e});
+  }
+  /* Lohateny sy hafatra ho an'ny fety iray */
+  function message(part,y){
+    const name=part.name,key=part.key,x=part.x;
+    let title,text;
+    if(x&&x.text_mg)return{title:"🎉 "+pick(...name),text:pick(x.text_mg,x.text_fr||x.text_mg,x.text_en||x.text_mg)};
+    if(key==="01-01"){
+      title=pick("Arahaba tratry ny taona vaovao "+y+"!","Bonne et heureuse année "+y+" !","Happy New Year "+y+"!");
+      text=pick(
+        "Ry mpikambana hajaina ato amin'ny ARO,\n\nAmim-panajana sy hafaliana no iarahabanay anareo tratry ny taona. Enga anie ianareo sy ny ankohonanareo samy hahazo fahasalamana, fiadanana, fahombiazana amin'ny asa ary fitahiana be dia be. Ho tanteraka anie ny tetikasanareo, ary hihamafy ny fifampitokisantsika sy ny firaisankinantsika. Mirary soa ho anareo koa izahay amin'ny fety sy ny andro rehetra ho avy.\n\nMisaotra anareo noho ny fitokisanareo.\nNy ekipan'ny ARO",
+        "Chers membres d'ARO,\n\nNous vous présentons avec respect et joie nos meilleurs vœux. Que cette année vous apporte, ainsi qu'à vos familles, santé, paix, réussite et bénédictions. Que vos projets se réalisent et que la confiance et la solidarité entre nous grandissent. Nos vœux vous accompagnent aussi pour toutes les fêtes et tous les jours à venir.\n\nMerci de votre confiance.\nL'équipe ARO",
+        "Dear ARO members,\n\nWith respect and joy, we wish you a wonderful new year. May it bring you and your families health, peace, success and many blessings. May your plans come true, and may trust and solidarity among us grow. Our good wishes are with you for every celebration and every day to come.\n\nThank you for your trust.\nThe ARO team");
+    }else{
+      const n=pick(...name);
+      title="🎉 "+n;
+      text=pick("Ry mpikambana hajaina,\nAndroany dia "+n+". Mirary fahasalamana, fiadanana ary fahasambarana ho anareo sy ny ankohonanareo izahay.\n\nNy ekipan'ny ARO",
+        "Chers membres, en ce jour ("+n+"), nous vous souhaitons, ainsi qu'à vos familles, santé, paix et bonheur.\n\nL'équipe ARO",
+        "Dear members, on the occasion of "+n+", we wish you and your families health, peace and happiness.\n\nThe ARO team");
+    }
+    if(key==="03-29"){
+      title=pick(...name);
+      text=pick("Ry mpikambana hajaina, amim-panajana no ahatsiarovantsika ireo namoy ny ainy tamin'ny tolona tamin'ny 1947. Ho fiadanana sy firaisan-kina anie ho an'ny firenena.\n\nNy ekipan'ny ARO",
+        "Chers membres, nous honorons avec respect la mémoire des victimes de la lutte de 1947. Que la paix et l'unité accompagnent la nation.\n\nL'équipe ARO",
+        "Dear members, we respectfully honour the memory of those who lost their lives in the 1947 struggle. May peace and unity be with the nation.\n\nThe ARO team");
+    }
+    if(key==="06-26"){
+      title=pick("Arahaba tratry ny fetim-pirenena!","Bonne fête nationale !","Happy Independence Day!");
+      text=pick("Ry mpikambana hajaina ato amin'ny ARO,\n\nAmin'izao fankalazana ny fahaleovantenan'i Madagasikara izao, dia amim-panajana no iarahabanay anareo sy ny ankohonanareo. Enga anie ny firenentsika hiadana, hivoatra ary hiray hina hatrany.\n\nNy ekipan'ny ARO",
+        "Chers membres d'ARO,\n\nEn ce jour anniversaire de l'indépendance de Madagascar, nous vous adressons avec respect nos meilleurs vœux, ainsi qu'à vos familles. Que notre nation vive dans la paix, le progrès et l'unité.\n\nL'équipe ARO",
+        "Dear ARO members,\n\nOn this anniversary of Madagascar's independence, we respectfully send our best wishes to you and your families. May our nation live in peace, progress and unity.\n\nThe ARO team");
+    }
+    if(name[0].indexOf("Taombaovao Malagasy")===0){
+      title=pick("Arahaba tratry ny Taombaovao Malagasy!","Bon Nouvel An malagasy !","Happy Malagasy New Year!");
+      text=pick("Ry mpikambana hajaina ato amin'ny ARO,\n\nAmin'izao Alahamady Be izao, dia amim-panajana no iarahabanay anareo sy ny ankohonanareo. Samia homem-pahasalamana, fiadanana ary fitahiana, ary hihamafy anie ny fihavanana.\n\nNy ekipan'ny ARO",
+        "Chers membres d'ARO,\n\nÀ l'occasion de l'Alahamady Be, le Nouvel An traditionnel malagasy, nous vous adressons avec respect nos meilleurs vœux, ainsi qu'à vos familles. Santé, paix et bénédictions à tous, et que le fihavanana se renforce.\n\nL'équipe ARO",
+        "Dear ARO members,\n\nOn Alahamady Be, the traditional Malagasy New Year, we respectfully send our best wishes to you and your families. May you all have health, peace and blessings, and may our fihavanana grow stronger.\n\nThe ARO team");
+    }
+    return{title,text};
+  }
+  const names=f=>[f.mg,f.fr||f.mg,f.en||f.mg];
+  let open=false;
+  function show(parts,y,onOk){
+    const {bg,card}=overlay();
+    const head=mk("h3",""),body=mk("div","","white-space:pre-line"),b=mk("button","",BTN);
+    let title,text;
+    const fill=()=>{
+      const m=parts.map(p=>message(p,y));
+      title=m.length===1?m[0].title:"🎉 "+parts.map(p=>pick(...p.name)).join(" · ");
+      text=m.map(x=>x.text).join("\n\n———\n\n");
+      head.textContent=title;body.textContent=text;b.textContent=pick("Misaotra","Merci","Thank you");
+    };
+    fill();card.append(head,body,b);
+    let lang=LANG;const sync=setInterval(()=>{if(lang!==LANG){lang=LANG;fill()}},500);
+    b.onclick=()=>{bg.remove();clearInterval(sync);if(onOk)onOk()};
+    return{title,text};
+  }
+  async function greet(){
+    if(open)return;open=true;
+    let shown=false;
+    try{
+      const now=new Date(),y=now.getFullYear(),f=feast(now),xs=await custom(now);
+      let seen=[];
+      try{seen=JSON.parse(localStorage.getItem("aro_fety_seen")||"[]");const o=localStorage.getItem("aro_fety3");if(o)seen.push(o)}catch(e){}
+      const parts=[];
+      if(f.name&&!xs.some(x=>x.solo))parts.push({id:y+"-"+f.key,key:f.key,name:f.name});
+      xs.forEach(x=>parts.push({id:y+"-f"+x.id,name:names(x),x}));
+      const todo=parts.filter(p=>!seen.includes(p.id));
+      if(!todo.length)return;
+      shown=true;
+      const m=show(todo,y,()=>{try{localStorage.setItem("aro_fety_seen",JSON.stringify(seen.concat(todo.map(p=>p.id)).slice(-60)))}catch(e){}open=false});
+      try{
+        if("Notification" in window&&Notification.permission==="granted"&&navigator.serviceWorker){
+          const reg=await navigator.serviceWorker.ready;
+          reg.showNotification(m.title,{body:m.text,icon:"icon-192.png",tag:"aro-fety-"+todo.map(p=>p.id).join("_")});
+        }
+      }catch(e){}
+    }finally{if(!shown)open=false}
+  }
+
+  /* Panneau admin: Ekena / Lavina / Ampiana */
+  const INP="display:block;width:100%;box-sizing:border-box;margin:4px 0 10px;padding:10px;border:1px solid #94a3b8;border-radius:10px;background:#fff;color:#0b1b44;font:inherit";
+  const SM="margin:6px 6px 0 0;padding:9px 12px;border-radius:10px;border:0;font-weight:700;";
+  const button=(text,bg,fg,fn)=>{const b=mk("button",text,SM+"background:"+bg+";color:"+fg);b.type="button";b.onclick=fn;return b};
+  window.aroFetyAdmin=async function(){
+    const {bg,card}=overlay();card.style.width="100%";
+    const post=async o=>{await api("/api/admin/fety",{method:"POST",body:JSON.stringify(o)})};
+    const fail=e=>alert(e&&e.code==="bad_input"?pick("Hamarino ny daty sy ny anarana.","Vérifiez la date et le nom.","Check the date and name."):errMsg(e));
+    async function list(){
+      let d;
+      try{d=await api("/api/admin/fety")}catch(e){fail(e);bg.remove();return}
+      card.textContent="";
+      card.append(mk("h3","🎉 "+pick("Fety sy fahatsiarovana","Fêtes et commémorations","Holidays")),
+        button("➕ "+pick("Ampiana daty vaovao","Ajouter une date","Add a date"),"#2563eb","#fff",()=>form({})),
+        button(pick("Hidio","Fermer","Close"),"#e5e9f5","#0b1b44",()=>bg.remove()));
+      d.items.forEach(x=>{
+        const box=mk("div","","border-top:1px solid #cbd5e1;margin-top:12px;padding-top:10px");
+        const st=x.status==="ok"?"✅ "+pick("Ekena","Validé","Approved"):x.status==="no"?"❌ "+pick("Lavina","Refusé","Rejected"):"⏳ "+pick("Miandry","En attente","Pending");
+        box.append(mk("b",(x.mg||pick("Fanamarinana","Vérification","Check"))+" — "+st,"display:block"));
+        if(x.date)box.append(mk("div","📅 "+dmy(x.date)+(x.end?" → "+dmy(x.end):"")+(x.yearly?" · "+pick("isan-taona","chaque année","yearly"):"")));
+        if(x.note&&x.status==="pending")box.append(mk("div",x.note,"font-size:14px;opacity:.8"));
+        const decide=status=>async()=>{
+          if(!confirm((status==="ok"?"✅ Ekena":"❌ Lavina")+" : "+(x.mg||x.note)+(x.date?"\n"+dmy(x.date)+(x.end?" → "+dmy(x.end):""):"")+" ?"))return;
+          try{await post({op:"status",id:x.id,status});await list()}catch(e){fail(e)}
+        };
+        if(d.canDecide&&x.status!=="ok")box.append(button("✅ Ekena","#15803d","#fff",decide("ok")));
+        if(d.canDecide&&x.status!=="no")box.append(button("❌ Lavina","#b91c1c","#fff",decide("no")));
+        if(x.kind==="fety")box.append(button("✏️ "+pick("Ovay","Modifier","Edit"),"#e5e9f5","#0b1b44",()=>form(x)),
+          button("👁 "+pick("Jereo","Aperçu","Preview"),"#e5e9f5","#0b1b44",()=>show([{name:names(x),x}],+x.date.slice(0,4))));
+        card.append(box);
+      });
+    }
+    function form(x){
+      card.textContent="";
+      card.append(mk("h3",x.id?pick("Ovay ny daty","Modifier","Edit"):pick("Daty sy firarian-tsoa vaovao","Nouvelle date et vœux","New date and greeting")));
+      const F={};
+      const field=(k,label,type)=>{
+        const el=document.createElement(type==="area"?"textarea":"input");
+        if(type==="area")el.rows=4;else el.type=type||"text";
+        el.value=x[k]||"";el.style.cssText=INP;F[k]=el;card.append(mk("label",label,"display:block;font-weight:700"),el);
+      };
+      const check=(k,label)=>{const l=mk("label","","display:block;margin:6px 0"),el=document.createElement("input");el.type="checkbox";el.checked=!!x[k];el.style.cssText="margin-right:8px;width:auto";F[k]=el;l.append(el,document.createTextNode(label));card.append(l)};
+      field("date",pick("Daty *","Date *","Date *"),"date");
+      field("end",pick("Hatramin'ny (raha andro maromaro)","Jusqu'au (si plusieurs jours)","Until (optional)"),"date");
+      check("yearly",pick("Miverina isan-taona amin'io daty io","Revient chaque année","Every year"));
+      check("solo",pick("Soloy ny firarian-tsoa efa ao amin'ny ARO amin'io andro io","Remplacer le message déjà prévu ce jour-là","Replace the built-in greeting"));
+      field("mg","Anarana (Malagasy) *");field("fr","Nom (français)");field("en","Name (English)");
+      field("text_mg","Firarian-tsoa (Malagasy)","area");field("text_fr","Vœux (français)","area");field("text_en","Greeting (English)","area");
+      const read=()=>{const o={};for(const k in F)o[k]=F[k].type==="checkbox"?F[k].checked:F[k].value.trim();return o};
+      card.append(button("💾 "+pick("Tehirizo","Enregistrer","Save"),"#2563eb","#fff",async()=>{try{await post(Object.assign(read(),{op:"save",id:x.id}));await list()}catch(e){fail(e)}}),
+        button("👁 "+pick("Jereo","Aperçu","Preview"),"#e5e9f5","#0b1b44",()=>{const o=read();if(!o.mg){alert(pick("Soraty aloha ny anarana.","Saisissez d'abord le nom.","Enter the name first."));return}show([{name:names(o),x:o}],new Date().getFullYear())}),
+        button(pick("Miverina","Retour","Back"),"#e5e9f5","#0b1b44",list));
+    }
+    await list();
+  };
+  const _extra=adminExtra;
+  adminExtra=()=>_extra()+'<div class="card"><h3>🎉 '+pick("Fety sy fahatsiarovana","Fêtes et commémorations","Holidays")+'</h3><button onclick="aroFetyAdmin()">'+pick("Ekena / Lavina / Ampiana daty","Valider / Ajouter","Approve / Add")+'</button></div>';
+
+  let n=0;
+  const t=setInterval(()=>{if((TOK&&ME)||++n>=20){clearInterval(t);greet()}},500);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)greet()});
 })();
 </script>
 
