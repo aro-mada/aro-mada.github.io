@@ -4897,14 +4897,23 @@ html body #ms-q button,html body #ms-ov #ms-q button{width:auto!important;margin
 (function(){
   const T={mg:["Fanavaozana ARO","Havaozy","Aoriana"],fr:["Mise à jour ARO","Mettre à jour","Plus tard"],en:["ARO update","Update","Later"]};
   let shown="";
+  const done_={mg:"Efa nampidiriko",fr:"Déjà installée",en:"Already installed"};
+  const older=(a,b)=>{const x=String(a).split("."),y=String(b).split(".");for(let i=0;i<4;i++){const d=(+x[i]||0)-(+y[i]||0);if(d)return d<0}return false};
+  async function installed(){
+    try{const l=await navigator.getInstalledRelatedApps();const a=l.find(x=>x.id==="io.github.aro_mada.twa");return a&&a.version||""}catch(e){return ""}
+  }
   async function check(){
     let d;
     try{const r=await fetch("version.json",{cache:"no-store"});if(!r.ok)return;d=await r.json()}catch(e){return}
     if(!d||!d.version||!d.news)return;
     window.ARO_VERSION=d.version;VERSIONS.site=d.version;VERSIONS.apk=d.apk||VERSIONS.apk;
     NEWS.v=d.version;Object.assign(NEWS,d.news);
-    let seen="";try{seen=localStorage.getItem("aro_seen_ver")||""}catch(e){}
-    if(seen===d.version||shown===d.version)return;
+    if(shown===d.version)return;
+    const target=d.apk||d.version,have=await installed();
+    if(have&&!older(have,target))return;
+    let ok="";try{ok=localStorage.getItem("aro_apk_ok")||""}catch(e){}
+    if(!have&&ok===target)return;
+    if(shown===d.version)return;
     shown=d.version;
     const lang=T[LANG]?LANG:"mg",L=T[lang],items=d.news[lang]||d.news.mg||[];
     const box=document.createElement("div");
@@ -4912,17 +4921,16 @@ html body #ms-q button,html body #ms-ov #ms-q button{width:auto!important;margin
     const add=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;box.appendChild(el);return el};
     add("b","✨ "+L[0]+" "+d.version);
     items.forEach(x=>add("div","• "+x).style.marginTop="6px");
-    const done=()=>{try{localStorage.setItem("aro_seen_ver",d.version)}catch(e){}box.remove()};
+    if(have)add("div","APK: "+have+" → "+target).style.marginTop="6px";
     const btn="margin-top:10px;margin-right:8px;padding:10px 16px;border-radius:10px;border:0;font-weight:700;";
     add("button",L[1]).style.cssText=btn+"background:#2563eb;color:#fff";
-    box.lastChild.onclick=async()=>{
-      done();
-      try{for(const k of await caches.keys()){const c=await caches.open(k);await c.delete(location.origin+location.pathname);await c.delete("./index.html")}}catch(e){}
-      location.href="ARO.apk";
-      setTimeout(()=>location.reload(),4000);
-    };
+    box.lastChild.onclick=()=>{location.href="ARO.apk"};
     add("button",L[2]).style.cssText=btn+"background:#e5e9f5;color:#0b1b44";
     box.lastChild.onclick=()=>{box.remove();shown=""};
+    if(!have){
+      add("button",done_[lang]).style.cssText=btn+"background:transparent;color:#2563eb";
+      box.lastChild.onclick=()=>{try{localStorage.setItem("aro_apk_ok",target)}catch(e){}box.remove()};
+    }
     document.body.appendChild(box);
     try{
       if("Notification" in window&&Notification.permission==="granted"&&navigator.serviceWorker){
