@@ -4924,7 +4924,7 @@ html body #ms-q button,html body #ms-ov #ms-q button{width:auto!important;margin
     if(have)add("div","APK: "+have+" → "+target).style.marginTop="6px";
     const btn="margin-top:10px;margin-right:8px;padding:10px 16px;border-radius:10px;border:0;font-weight:700;";
     add("button",L[1]).style.cssText=btn+"background:#2563eb;color:#fff";
-    box.lastChild.onclick=()=>{location.href="ARO.apk"};
+    box.lastChild.onclick=()=>{const l=document.createElement("a");l.href="ARO.apk?v="+target;l.download="ARO.apk";document.body.appendChild(l);l.click();l.remove()};
     add("button",L[2]).style.cssText=btn+"background:#e5e9f5;color:#0b1b44";
     box.lastChild.onclick=()=>{box.remove();shown=""};
     if(!have){
